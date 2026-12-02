@@ -560,7 +560,8 @@ AX.MODES=MODES;
 /* 開放條件：這個群島的「第三單元」小島金旗全部升起才能玩（老師給的個人今日密碼也可以）*/
 function who(){try{const S=window.cSess&&cSess();if(S)return {cls:String(S.cls),seat:String(S.seat)};if(typeof me!=='undefined'&&me&&me.cls)return {cls:String(me.cls),seat:String(me.seat)}}catch(e){}return null}
 function passKey(w){try{return GDAY()+'|'+w.cls+'-'+w.seat}catch(e){return ''}}
-function lockInfo(){try{if(window.XF||window.GR===40||window.TESTMODE||typeof islStars!=='function'||(typeof isTeacher==='function'&&isTeacher()))return {locked:false};
+/* 🎉 挑戰競技場全面開放：不用先完成第三單元（要恢復限制，把 AX_OPEN 改成 false） */const AX_OPEN=true;
+function lockInfo(){try{if(AX_OPEN||window.XF||window.GR===40||window.TESTMODE||typeof islStars!=='function'||(typeof isTeacher==='function'&&isTeacher()))return {locked:false};
   const Us=GUN();if(Us.length<1)return {locked:false};const U=Us[Math.min(2,Us.length-1)];const L=GISL().filter(I=>I.U===U||(I.U&&I.U.key===U.key));if(!L.length)return {locked:false};
   const n=L.filter(I=>islStars(I.id)===4).length;const w=who();let pass=false;try{pass=!!w&&localStorage.getItem('nature-gg')===passKey(w)}catch(e){}
   return {locked:n<L.length&&!pass,U,L,n,tot:L.length}}catch(e){return {locked:false}}}
