@@ -518,7 +518,7 @@ function lockUI(L,li){L.innerHTML='<button class="x" type="button" data-q aria-l
   const q=()=>AX.close();$('[data-q]',L).onclick=q;$('[data-q2]',L).onclick=q;
   const sy=$('#axSync',L);if(sy)sy.onclick=async()=>{sy.disabled=true;sy.textContent='讀取中…';try{if(typeof cSess==='function'&&cSess()&&typeof cStale==='function'){window.__staleFix=0;await cStale(null)}else{toast('這台平板沒有登入雲端帳號，請先登入','#ffd23f')}}catch(e){}setTimeout(()=>{window.__staleFix=0;AX.hub()},1200)};
   $('#axPwGo',L).onclick=()=>{const w=who();const v=$('#axPw',L).value.trim();let ok=false;try{ok=!!w&&typeof ggCode==='function'&&v===ggCode(w.cls,w.seat)}catch(e){}
-    if(ok){try{localStorage.setItem('nature-gg',passKey(w))}catch(e){}snd('l');AX.hub()}else{$('#axPwM',L).textContent=w?'密碼不對，再試一次（每個人每天的密碼都不一樣）':'請先登入帳號（班級、座號）才能用密碼解鎖';$('#axPw',L).value=''}}}
+    if(ok){try{localStorage.setItem('nature-gg',passKey(w))}catch(e){}snd('l');AX.hub()}else{$('#axPwM',L).innerHTML=w?'密碼不對。請確認是<b>'+E(w.cls)+' 班 '+E(w.seat)+' 號</b>自己的密碼；確定沒錯的話請 <button type="button" class="btn gray" style="padding:3px 10px;font-size:13px" onclick="location.reload()">🔄 重新整理</button> 更新到最新版再試':'請先登入帳號（班級、座號）才能用密碼解鎖';$('#axPw',L).value=''}}}
 const HUB={};
 function hubEnter(L){const li=lockInfo();if(li.locked){const sc0=new T.Scene();sc0.background=new T.Color(0x05070f);const c0=new T.PerspectiveCamera(40,innerWidth/innerHeight,.1,100);sc0.add(sparks(300,8,0x7fdcff,.06));useScene(sc0,c0,false);return lockUI(L,li)}const sc=new T.Scene();sc.background=new T.Color(0x05070f);sc.fog=new T.Fog(0x05070f,9,26);
   const cam=new T.PerspectiveCamera(40,innerWidth/innerHeight,0.1,100);
