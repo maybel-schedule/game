@@ -101,7 +101,7 @@ Object.assign(AX,{MS,GL,BS,M,label,gridTex,noiseTex,sparks,burst,ring});
 
 /* ---------- 畫面：全螢幕競技場、3D 繪圖、光暈 ---------- */
 const CSS=`
-#ax *{text-wrap:pretty}#ax{position:fixed;inset:0;z-index:9500;background:#04060d;color:#eaf6ff;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+#ax .axm small,#ax .axm p{text-wrap:pretty}#ax{position:fixed;inset:0;z-index:9500;background:#04060d;color:#eaf6ff;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
 #ax[hidden]{display:none}
 #gfx{z-index:9800!important}
 #axc{position:absolute;inset:0;width:100%;height:100%;display:block}
