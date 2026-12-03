@@ -194,7 +194,7 @@ function releaseR(){try{if(R){R.dispose();if(R.forceContextLoss){perf.lost=0;con
 AX.releaseR=releaseR;
 function resize(){if(!R||!root||root.hidden)return;const w=innerWidth,h=innerHeight;R.setSize(w,h,false);if(C){C.aspect=w/h;C.updateProjectionMatrix()}if(CMP){CMP.setSize(w,h)}if(mode&&mode.resize)mode.resize(w,h)}
 function useScene(sc,cam,bl,env){S=sc;C=cam;if(ENVT&&!sc.environment&&env!==false)sc.environment=ENVT;CMP=null;BLOOM=null;
-  if(bl!==false&&Q.bloom&&!perf.nb&&T.EffectComposer&&T.UnrealBloomPass&&T.RenderPass){try{CMP=new T.EffectComposer(R);CMP.addPass(new T.RenderPass(sc,cam));const b=bl||[0.85,0.55,0.78];BLOOM=new T.UnrealBloomPass(new T.Vector2(innerWidth/2,innerHeight/2),b[0],b[1],b[2]);CMP.addPass(BLOOM)}catch(e){CMP=null}}
+  if(bl!==false&&Q.bloom&&!perf.nb&&T.EffectComposer&&T.UnrealBloomPass&&T.RenderPass){try{CMP=new T.EffectComposer(R);CMP.addPass(new T.RenderPass(sc,cam));const b0=bl||[0.85,0.55,0.78];const b=[b0[0]*.6,Math.min(.35,b0[1]),Math.max(.88,b0[2])];BLOOM=new T.UnrealBloomPass(new T.Vector2(innerWidth/2,innerHeight/2),b[0],b[1],b[2]);CMP.addPass(BLOOM)}catch(e){CMP=null}}
   resize();if(perf.lite)setTimeout(()=>{try{litePass()}catch(e){}},0)}
 function disposeScene(sc){if(!sc)return;sc.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.map&&m.map!==DOT)m.map.dispose();m.dispose()})}})}
 function loop(now){if(!running)return;requestAnimationFrame(loop);const dt=Math.min(0.05,(now-last)/1000||0.016);last=now;if(document.hidden)return;
@@ -207,7 +207,7 @@ function tune(fps){if(fps>=50){perf.good=(perf.good||0)+1;if(perf.good>=3&&perf.
   if(CMP&&fps<46){CMP=null;BLOOM=null;perf.nb=1;return}
   if(R.shadowMap.enabled&&fps<36){R.shadowMap.enabled=false;S&&S.traverse(o=>{if(o.material)o.material.needsUpdate=true});perf.low=true;return}
   if(!perf.lite&&fps<40){perf.lite=true;litePass();return}
-  if(perf.pr>0.7&&fps<34){perf.pr=Math.max(0.65,perf.pr-0.2);R.setPixelRatio(perf.pr);resize()}}
+  if(perf.pr>1.01&&fps<30){perf.pr=Math.max(1,perf.pr-0.25);R.setPixelRatio(perf.pr);resize()}}
 /* 輕量畫質（平板或偵測到卡頓）：把 PBR 材質換成便宜的 Lambert（顏色、發光、透明都保留），點光源最多留 2 盞 */
 const LM=new WeakMap();
 function liteMat(m){if(!m||!m.isMeshStandardMaterial)return m;let n=LM.get(m);if(n)return n;
@@ -361,7 +361,7 @@ function ask(o){o=o||{};if(!$('#axQcss')){const s=document.createElement('style'
     else{let ca='';if(ty==='match')ca=x.pairs.map(p=>'<div>• '+E(p[0])+' ↔ <b>'+E(p[1])+'</b></div>').join('');else if(ty==='drag')ca=x.lines.map(t=>'<div>'+E(t).replace(/\[([^\]]+)\]/g,(m,a)=>'<b>'+E(a)+'</b>')+'</div>').join('');else ca='<b>'+FMT(x.ans,x.rich)+'</b>'+(x.e?'<div style="margin-top:4px;color:#d9e6ff">'+E(x.e)+'</div>':'');
       const ex=document.createElement('div');ex.className='ex';ex.innerHTML=(timeout?'⏰ 時間到！':'❌ 答錯了！')+' 正確答案：'+ca+'<div style="margin-top:6px;color:#ffd86b;font-size:13px">🔁 下一題會出<b>類似題</b>，看清楚再挑戰！</div>';q.insertBefore(ex,$('.qf',q));
       const go=document.createElement('button');go.className='btn';go.type='button';go.textContent='看懂了 ▶';$('.qf',q).appendChild(go);let fired=false;const nx=()=>{if(fired)return;fired=true;closeQ();res(out)};go.onclick=nx;setTimeout(nx,o.exMs||(ty==='mc'?(x.e?7000:3800):9000));ex.scrollIntoView&&ex.scrollIntoView({block:'nearest'})}};
-  if(ty==='mc'||ty==='read')$$('.op button',q).forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(done||gone.has(i))return;if(free){sel=i;$$('.op button',q).forEach(z=>z.classList.toggle('sel',z===b));if(o.onPick)o.onPick(i);snd('c');/* 選好答案後最多再等 20 秒就公布 */if(left>20){left=20;time=Math.max(time,20)}}else finish(i)});
+  if(ty==='mc'||ty==='read')$$('.op button',q).forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(done||gone.has(i))return;if(free){sel=i;$$('.op button',q).forEach(z=>z.classList.toggle('sel',z===b));if(o.onPick)o.onPick(i);snd('c');/* 選好答案後最多再等 10 秒就公布 */if(left>10){left=10;time=Math.max(time,10)}}else finish(i)});
   if(cf)cf.onclick=()=>finish(-1,false);
   const skb=$('.sk',q);skb.onclick=()=>{if(G.uses<=0||done)return;G.uses--;$('span',skb).textContent=G.uses;if(G.uses<=0)skb.disabled=true;snd('r');
     if(h.sk==='x2'){G.x2=1;toast('⚡ 雷霆一擊準備！答對 ×2','#00e5ff')}
@@ -686,7 +686,7 @@ function lockUI(L,li){L.innerHTML='<button class="x" type="button" data-q aria-l
   $('#axPwGo',L).onclick=()=>{const w=who();const v=$('#axPw',L).value.trim();let ok=false;try{ok=typeof ggCheck==='function'?ggCheck(v):(!!w&&v===ggCode(w.cls,w.seat))}catch(e){}
     if(ok){try{const w2=w||{cls:'0',seat:'0'};localStorage.setItem('nature-gg',passKey(w2))}catch(e){}snd('l');AX.hub()}else{$('#axPwM',L).innerHTML=w?'密碼不對。請確認是<b>'+E(w.cls)+' 班 '+E(w.seat)+' 號</b>自己的密碼；確定沒錯的話請 <button type="button" class="btn gray" style="padding:3px 10px;font-size:13px" onclick="location.reload()">🔄 重新整理</button> 更新到最新版再試':'請先登入帳號（班級、座號）才能用密碼解鎖';$('#axPw',L).value=''}}}
 const HUB={};
-function hubEnter(L){const li=lockInfo();if(li.locked){const sc0=new T.Scene();sc0.background=new T.Color(0x05070f);const c0=new T.PerspectiveCamera(40,innerWidth/innerHeight,.1,100);sc0.add(sparks(300,8,0x7fdcff,.06));useScene(sc0,c0,false);return lockUI(L,li)}const sc=new T.Scene();sc.background=new T.Color(0x05070f);sc.fog=new T.Fog(0x05070f,9,26);
+function hubEnter(L){const li=lockInfo();if(li.locked){const sc0=new T.Scene();sc0.background=new T.Color(0x05070f);const c0=new T.PerspectiveCamera(40,innerWidth/innerHeight,.1,100);sc0.add(sparks(300,8,0x7fdcff,.06));useScene(sc0,c0,false);return lockUI(L,li)}const sc=new T.Scene();sc.background=new T.Color(0x05070f);sc.fog=new T.Fog(0x05070f,16,48);
   const cam=new T.PerspectiveCamera(40,innerWidth/innerHeight,0.1,100);
   sc.add(new T.HemisphereLight(0x6fa8ff,0x0a0614,.55));const key=new T.DirectionalLight(0xffffff,1.1);key.position.set(3,6,5);key.castShadow=true;key.shadow.mapSize.set(1024,1024);sc.add(key);
   const rim1=new T.PointLight(0x00e5ff,2.2,12);rim1.position.set(-3,2.5,-2);sc.add(rim1);const rim2=new T.PointLight(0xff3df0,1.8,12);rim2.position.set(3,2,-2.5);sc.add(rim2);
@@ -881,7 +881,7 @@ const CR={c:[0xd8e6f5,'普通','#d8e6f5'],r:[0x3fa9ff,'稀有','#3fa9ff'],e:[0xb
 const X={};AX._X=X;const B=33,BAG=8;let TOTAL=240;const EXP=[[-B+4,-B+4],[B-4,-B+4],[B-4,B-6]];
 function obst(x,z,w,d,h,mat,sc){const m=M(new T.BoxGeometry(w,h,d),mat);m.position.set(x,h/2,z);sc.add(m);X.obs.push({x,z,hw:w/2,hd:d/2});return m}
 function free(x,z,r){if(Math.abs(x)>B-2||Math.abs(z)>B-2)return false;return !X.obs.some(o=>Math.abs(x-o.x)<o.hw+r&&Math.abs(z-o.z)<o.hd+r)}
-function enter(L){const SG=X.sg=AX.stage||1;TOTAL=Math.max(180,240-SG*3);X.target=150+SG*15;X.bossSt=SG%5===0;const sc=new T.Scene();sc.background=new T.Color(0x070b18);sc.fog=new T.Fog(0x070b18,22,58);X.sc=sc;X.obs=[];X.crates=[];X.drones=[];X.bag=[];X.hp=3;X.t=TOTAL;X.state='play';X.busy=false;X.keys={};X.tgt=null;X.ex=0;X.kills=0;X.alarm=0;
+function enter(L){const SG=X.sg=AX.stage||1;TOTAL=Math.max(180,240-SG*3);X.target=150+SG*15;X.bossSt=SG%5===0;const sc=new T.Scene();sc.background=new T.Color(0x070b18);sc.fog=new T.Fog(0x070b18,34,80);X.sc=sc;X.obs=[];X.crates=[];X.drones=[];X.bag=[];X.hp=3;X.t=TOTAL;X.state='play';X.busy=false;X.keys={};X.tgt=null;X.ex=0;X.kills=0;X.alarm=0;
   const cam=new T.PerspectiveCamera(50,innerWidth/innerHeight,0.1,200);X.cam=cam;
   sc.add(new T.HemisphereLight(0x7a98d8,0x201810,1.0));const moon=new T.DirectionalLight(0xc8d8ff,1.05);moon.position.set(-12,24,8);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);const sc2=moon.shadow.camera;sc2.left=-26;sc2.right=26;sc2.top=26;sc2.bottom=-26;sc2.far=80;sc.add(moon);sc.add(moon.target);X.moon=moon;
   const gt=noiseTex('#1b1f27',.07,3000);gt.repeat.set(10,10);const gr=M(new T.PlaneGeometry(B*2+20,B*2+20),MS(0xffffff,{map:gt,roughness:.95,metalness:0}));gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;sc.add(gr);X.ground=gr;
@@ -946,7 +946,7 @@ const bagVal=()=>X.bag.reduce((s,b)=>s+b[1],0);
 function nearCrate(){const p=X.hero.position;let best=null,bd=2.4;X.crates.forEach(c=>{if(c.open)return;const d=Math.hypot(c.x-p.x,c.z-p.z);if(d<bd){bd=d;best=c}});return best}
 async function act(){if(X.sec&&!X.sec.got&&Math.hypot(X.sec.x-X.hero.position.x,X.sec.z-X.hero.position.z)<2.2){X.sec.got=1;burst(X.sc,new T.Vector3(X.sec.x,1,X.sec.z),0xc77dff,80,6,1.2);AX.secret('ext');return}const c=nearCrate();if(!c||X.busy||X.state!=='play')return;if(c.lock>0){toast('🔒 警報冷卻中…再等 '+Math.ceil(c.lock)+' 秒','#ff6b81');return}if(X.bag.length>=BAG){toast('🎒 背包滿了！快去撤離','#ffcc33');return}
   X.busy=true;X.tgt=null;X.mk.visible=false;$('#xAct').style.display='none';
-  const r=await ask({title:c.t==='l'?'💎 傳說保險箱（要連續答對 '+c.need+' 題）':'🔓 破解'+CR[c.t][1]+'物資箱',time:22});if(X.state!=='play')return;
+  let r;try{r=await ask({title:c.t==='l'?'💎 傳說保險箱（要連續答對 '+c.need+' 題）':'🔓 破解'+CR[c.t][1]+'物資箱',time:22})}catch(e){console.error(e);X.busy=false;return}if(X.state!=='play')return;
   if(r.ok){c.got++;if(c.got<c.need){X.busy=false;toast('🔓 第一道鎖解開！再答對一題','#ffcc33');return act()}
     c.open=true;c.lid.rotation.x=-1.9;c.bm.visible=false;c.lb.visible=false;const it=pick(LOOT[c.t]);const v=Math.round(it[1]*r.mult);X.bag.push([it[0],v,c.t]);burst(X.sc,new T.Vector3(c.x,1,c.z),CR[c.t][0],60,6);ring(X.sc,new T.Vector3(c.x,.1,c.z),CR[c.t][0],.3,4);
     toast('＋ '+CR[c.t][1]+'：'+it[0]+'（◆'+v+'）'+(r.mult>1?' ×'+r.mult:''),CR[c.t][2]);snd(c.t==='l'||c.t==='e'?'l':'r')}
@@ -954,7 +954,7 @@ async function act(){if(X.sec&&!X.sec.got&&Math.hypot(X.sec.x-X.hero.position.x,
   X.busy=false;hud()}
 function hurt(msg){X.hp--;toast(msg,'#ff3d5a');const v=$('#xVig');if(v){v.style.boxShadow='inset 0 0 160px rgba(255,0,40,.75)';setTimeout(()=>v.style.boxShadow='',400)}hud();if(X.hp<=0)end(false,'你被擊倒了！')}
 async function spotted(d){X.busy=true;X.tgt=null;d.ey.material.emissiveIntensity=5;banner('被發現了！','無人機鎖定你','#ff3d5a');
-  const r=await ask({title:d.boss?'👑 首領無人機（還要打 '+d.hp+' 次）':'🚁 無人機鎖定！答對就能擊落它',time:18});if(X.state!=='play')return;
+  let r;try{r=await ask({title:d.boss?'👑 首領無人機（還要打 '+d.hp+' 次）':'🚁 無人機鎖定！答對就能擊落它',time:18})}catch(e){console.error(e);X.busy=false;return}if(X.state!=='play')return;
   if(r.ok&&d.boss&&--d.hp>0){d.cd=2;burst(X.sc,d.g.position.clone(),0xff7a18,60,7,1);toast('💥 首領無人機受傷！剩 '+d.hp+' 次','#ff9a3d');X.busy=false;hud();return}
   if(r.ok){d.alive=false;if(d.boss){X.bossD=null;banner('首領無人機擊落！','撤離點解除封鎖','#2bff9a');X.exits.forEach(e=>(e.rg.material.emissive.setHex(0x2bff9a),e.rg.material.color.setHex(0x2bff9a)))}burst(X.sc,d.g.position.clone(),0xff7a18,80,8,1.2);ring(X.sc,new T.Vector3(d.g.position.x,.1,d.g.position.z),0xff7a18,.3,5);X.sc.remove(d.g);X.sc.remove(d.spot);X.kills++;
     if(X.bag.length<BAG){const v=Math.round(20*r.mult);X.bag.push(['無人機晶片',v,'r']);toast('💥 擊落無人機！撿到無人機晶片（◆'+v+'）','#ff9a3d')}else toast('💥 擊落無人機！','#ff9a3d');snd('r')}
@@ -966,11 +966,12 @@ function end(ok,why){if(X.state!=='play')return;X.state='end';closeQ();const n=X
     stars,stage:X.sg,next:ok&&X.sg<20?X.sg+1:0,rew:[rew,ok?X.wb:''].filter(Boolean).join('・'),rows:['🗺 第 '+X.sg+' 關'+(X.bossSt?' 👑':''),'🎒 物資 ◆'+raw+' / 目標 ◆'+X.target,'🎯 答對 '+G.ok+'/'+G.n,'🚁 擊落無人機 '+X.kills,'❤️ 剩餘血量 '+Math.max(0,X.hp),ok&&petBonus()?'🐾 寵物加成 +'+Math.round(petBonus()*100)+'%':''].filter(Boolean),coin:ok?coin:0,again:'ext',
     extra:ok&&n?'<div style="font-size:13px;color:#bcd2ee;margin-top:6px">'+X.bag.map(b=>'<span style="color:'+CR[b[2]][2]+'">'+E(b[0])+'</span>').join('、')+'</div>':''}),ok?900:600)}
 function update(dt,t){if(!X.hero)return;const p=X.hero.position;let mv=0;
+  /* 防卡住：鎖住移動但畫面上沒有題目超過 2.5 秒 → 自動解鎖 */if(X.busy&&X.state==='play'){const q=document.querySelector('#axQ.on');if(q)X.bz=0;else{X.bz=(X.bz||0)+dt;if(X.bz>2.5){X.busy=false;X.bz=0}}}else X.bz=0;
   if(X.state==='play'&&!X.busy){X.t-=dt;if(X.t<=0){X.t=0;hud();return end(false,'時間到，沒來得及撤離！')}
     if(Math.floor(X.t+dt)!==Math.floor(X.t)){hud();if(Math.ceil(X.t)===60){banner('最後 60 秒！','快去撤離點','#ff3d5a');snd('up')}}
     const k=X.keys;let vx=(k.d?1:0)-(k.a?1:0),vz=(k.s?1:0)-(k.w?1:0);if(X.joy&&(X.joy.x||X.joy.y)){vx=X.joy.x;vz=-X.joy.y}
     if(vx||vz){X.tgt=null;X.mk.visible=false}else if(X.tgt){vx=X.tgt.x-p.x;vz=X.tgt.z-p.z;if(Math.hypot(vx,vz)<.3){X.tgt=null;X.mk.visible=false;vx=vz=0}}
-    const l=Math.hypot(vx,vz);if(l>0){const sp=6.2;const nx=p.x+vx/l*sp*dt,nz=p.z+vz/l*sp*dt;if(free(nx,p.z,.45))p.x=nx;if(free(p.x,nz,.45))p.z=nz;const ang=Math.atan2(vx,vz);let da=ang-X.hero.rotation.y;while(da>Math.PI)da-=Math.PI*2;while(da<-Math.PI)da+=Math.PI*2;X.hero.rotation.y+=da*Math.min(1,dt*12);mv=1}
+    const l=Math.hypot(vx,vz);if(l>0){const sp=6.2;const nx=p.x+vx/l*sp*dt,nz=p.z+vz/l*sp*dt;const stuck=!free(p.x,p.z,.45);/* 卡在障礙物裡：讓他可以走出來 */if(stuck||free(nx,p.z,.45))p.x=clamp(nx,-B+2.2,B-2.2);if(stuck||free(p.x,nz,.45))p.z=clamp(nz,-B+2.2,B-2.2);const ang=Math.atan2(vx,vz);let da=ang-X.hero.rotation.y;while(da>Math.PI)da-=Math.PI*2;while(da<-Math.PI)da+=Math.PI*2;X.hero.rotation.y+=da*Math.min(1,dt*12);mv=1}
     /* 物資提示 */
     const c=nearCrate();const ab=$('#xAct');const ns=X.sec&&!X.sec.got&&Math.hypot(X.sec.x-p.x,X.sec.z-p.z)<2.2;if(ns&&ab){ab.style.display='block';ab.innerHTML='❓ 這個舊箱子怪怪的…（E）'}else if(ab){ab.style.display=c?'block':'none';if(c)ab.innerHTML=c.lock>0?'🔒 冷卻中 '+Math.ceil(c.lock)+' 秒':(c.t==='l'?'💎 破解傳說保險箱（E）':'🔓 搜刮'+CR[c.t][1]+'物資（E）')}
     /* 撤離 */
@@ -1001,7 +1002,7 @@ const NAMES=['布丁蛋','閃電蛋','呆萌蛋','火箭蛋','棉花蛋','忍者
 function skyMat(){return new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{a:{value:new T.Color(0x2b7bff)},b:{value:new T.Color(0xffb3e6)}},vertexShader:'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform vec3 a;uniform vec3 b;varying vec3 p;void main(){float t=clamp(p.y*1.4+.35,0.,1.);gl_FragColor=vec4(mix(b,a,t),1.);}'})}
 function cloud(sc,x,y,z,s){const g=new T.Group();const m=MS(0xffffff,{roughness:1,metalness:0});for(let i=0;i<5;i++){const c=M(new T.SphereGeometry(rnd(1,1.8),12,10),m,false);c.position.set(rnd(-2,2),rnd(-.3,.5),rnd(-1,1));g.add(c)}g.position.set(x,y,z);g.scale.setScalar(s);sc.add(g);return g}
 function enter(L){Y.sg=AX.stage||1;Y.bossSt=Y.sg%5===0;const sc=new T.Scene();Y.sc=sc;Y.state='intro';Y.round=0;Y.ppl=[];Y.n=0;Y.jumps=0;Y.bonus=0;
-  const sky=new T.Mesh(new T.SphereGeometry(120,24,16),skyMat());sc.add(sky);sc.fog=new T.Fog(0xffc8ee,40,110);
+  const sky=new T.Mesh(new T.SphereGeometry(120,24,16),skyMat());sc.add(sky);sc.fog=new T.Fog(0xffc8ee,80,200);
   const cam=new T.PerspectiveCamera(48,innerWidth/innerHeight,.1,300);Y.cam=cam;
   sc.add(new T.HemisphereLight(0xffffff,0x8a6bd6,.85));const sun=new T.DirectionalLight(0xffffff,1);sun.position.set(8,18,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);const s2=sun.shadow.camera;s2.left=-14;s2.right=14;s2.top=14;s2.bottom=-14;sc.add(sun);
   Y.clouds=[];for(let i=0;i<16;i++)Y.clouds.push(cloud(sc,rnd(-60,60),rnd(-22,-8),rnd(-60,40),rnd(1,2.6)));
@@ -1141,7 +1142,7 @@ function unit(team,kind,x){const lv=Z.diff;const st={norm:[130,12,3],super:[320,
 function structure(team,x,core){const o=mkTower(team,core);o.position.set(x,0,0);Z.sc.add(o);const u={team,str:true,core,o,x,z:0,hp:core?1500:950,max:core?1500:950,cd:0,range:7.5,dmg:46};u.bar=hpBar(3,team?RED:BLUE);u.bar.position.y=core?7.2:6.4;o.add(u.bar);Z.units.push(u);return u}
 function enter(L){const sc=new T.Scene();Z.sc=sc;Z.units=[];Z.proj=[];Z.state='play';Z.t=0;Z.wave=2;Z.ecast=9;Z.n=0;Z.dead=[];Z.combo=0;Z.ult=0;
   const rk=rankOf(A().rk);Z.diff=1.15+rk.i*.12;Z.rk0=A().rk;
-  sc.background=new T.Color(0x0b1424);sc.fog=new T.Fog(0x0b1424,30,80);const cam=new T.PerspectiveCamera(45,innerWidth/innerHeight,.1,200);Z.cam=cam;
+  sc.background=new T.Color(0x0b1424);sc.fog=new T.Fog(0x0b1424,55,130);const cam=new T.PerspectiveCamera(45,innerWidth/innerHeight,.1,200);Z.cam=cam;
   sc.add(new T.HemisphereLight(0x9cc4ff,0x1a2410,.7));const sun=new T.DirectionalLight(0xfff0d8,1.05);sun.position.set(-10,25,14);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);const s2=sun.shadow.camera;s2.left=-38;s2.right=38;s2.top=14;s2.bottom=-14;s2.far=70;sc.add(sun);
   const gt=noiseTex('#1f3a25',.25,6000);gt.repeat.set(12,4);const gr=M(new T.PlaneGeometry(90,40),MS(0xffffff,{map:gt,roughness:.95,metalness:0}));gr.rotation.x=-Math.PI/2;sc.add(gr);
   const lt=noiseTex('#5a5246',.2,4000);lt.repeat.set(16,1);const ln=M(new T.PlaneGeometry(70,6.5),MS(0xffffff,{map:lt,roughness:.9,metalness:0}),false);ln.rotation.x=-Math.PI/2;ln.position.y=.02;ln.receiveShadow=true;sc.add(ln);
@@ -1284,7 +1285,7 @@ function mkB(k,lv){const g=new T.Group();if(!lv){const r=M(new T.RingGeometry(1.
   const lr=M(new T.TorusGeometry(1.45,.05,6,32),acc,false);lr.rotation.x=Math.PI/2;lr.position.y=.26;g.add(lr);
   const lb=label(BL.find(b=>b.k===k).nm+' Lv.'+lv,{color:gold?'#ffcc33':'#fff',size:.42,bg:'rgba(10,20,40,.6)'});lb.position.y=k==='tower'?5:3.6;g.add(lb);g.scale.setScalar(.85+lv*.08);return g}
 function enter(L){I.view=AX.visit||null;AX.visit=null;if(!I.view)settle();const sc=new T.Scene();I.sc=sc;
-  sc.background=new T.Color(0x8ec5ff);sc.fog=new T.Fog(0xbfe0ff,40,120);const cam=new T.PerspectiveCamera(45,innerWidth/innerHeight,.1,300);I.cam=cam;I.yaw=.6;I.drag=null;
+  sc.background=new T.Color(0x8ec5ff);sc.fog=new T.Fog(0xbfe0ff,60,160);const cam=new T.PerspectiveCamera(45,innerWidth/innerHeight,.1,300);I.cam=cam;I.yaw=.6;I.drag=null;
   const sky=new T.Mesh(new T.SphereGeometry(140,24,16),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{a:{value:new T.Color(0x3d7bff)},b:{value:new T.Color(0xffd6a8)}},vertexShader:'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform vec3 a;uniform vec3 b;varying vec3 p;void main(){gl_FragColor=vec4(mix(b,a,clamp(p.y*1.5+.3,0.,1.)),1.);}'}));sc.add(sky);
   sc.add(new T.HemisphereLight(0xffffff,0x6a5a8a,.85));const sun=new T.DirectionalLight(0xfff2dd,1.1);sun.position.set(10,20,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);const s2=sun.shadow.camera;s2.left=-12;s2.right=12;s2.top=12;s2.bottom=-12;sc.add(sun);
   const gt=noiseTex('#3fae5a',.2,4000);gt.repeat.set(4,4);const top=M(new T.CylinderGeometry(9,8.6,1,40),MS(0xffffff,{map:gt,roughness:.9,metalness:0}));top.position.y=-.5;sc.add(top);
@@ -1520,7 +1521,7 @@ function mkBoss(b){const g=new T.Group(),P={};const body=MS(b.c1,{roughness:.6,m
   const rg=[];for(let i=0;i<3;i++){const r=M(new T.TorusGeometry(4.2+i*.9,.05,6,64),new T.MeshBasicMaterial({color:b.c2,transparent:true,opacity:.5,blending:T.AdditiveBlending,depthWrite:false}),false);r.position.y=5;r.rotation.x=Math.PI/2+rnd(-.3,.3);g.add(r);rg.push(r)}P.rings=rg;
   g.userData.P=P;return g}
 function enter(L){const b=AX.bossOf();B.b=b;B.dmg=0;B.n=0;B.max=8;B.state='load';B.shake=0;B.atk=0;B.hit=0;
-  const sc=new T.Scene();B.sc=sc;sc.background=new T.Color(b.sky);sc.fog=new T.Fog(b.sky,20,70);const cam=new T.PerspectiveCamera(50,innerWidth/innerHeight,.1,200);B.cam=cam;
+  const sc=new T.Scene();B.sc=sc;sc.background=new T.Color(b.sky);sc.fog=new T.Fog(b.sky,40,120);const cam=new T.PerspectiveCamera(50,innerWidth/innerHeight,.1,200);B.cam=cam;
   sc.add(new T.HemisphereLight(0x9fb8ff,0x200a08,.8));const dl=new T.DirectionalLight(0xffffff,.9);dl.position.set(6,14,10);dl.castShadow=true;dl.shadow.mapSize.set(1024,1024);sc.add(dl);const bl=new T.PointLight(b.c2,3,30);bl.position.set(0,6,4);sc.add(bl);
   const ft=gridTex('#0a0a12','#'+b.c2.toString(16).padStart(6,'0'),12,true);ft.repeat.set(5,5);const fl=M(new T.CircleGeometry(30,48),MS(0xffffff,{map:ft,metalness:.6,roughness:.4}));fl.rotation.x=-Math.PI/2;sc.add(fl);
   for(let i=0;i<14;i++){const a=i/14*Math.PI*2;const p=M(new T.CylinderGeometry(.5,.8,rnd(4,9),6),MS(0x1a1a24,{flatShading:true}),false);p.position.set(Math.cos(a)*18,2,Math.sin(a)*18-4);sc.add(p);const c=M(new T.OctahedronGeometry(.4),GL(b.c2,2),false);c.position.set(Math.cos(a)*18,p.geometry.parameters.height/2+2.6,Math.sin(a)*18-4);sc.add(c)}
@@ -1589,7 +1590,7 @@ const MEDN=[['鑽石','#7ff0ff',100],['金牌','#ffcc33',70],['銀牌','#dfe6ef'
 function enter(L){W.daily=!!AX.daily;W.sg=W.daily?0:(AX.stage||1);W.bossSt=!W.daily&&W.sg%5===0;N=W.daily?10:Math.min(14,8+Math.floor(W.sg/3));W.par=0;W.allOk=true;W.bon=0;W.act=0;W.hx=0;W.hy=0;W.obs=[];
   if(W.daily){let h=0;String(window.WKEY||'nature').split('').forEach(c=>h=(h*31+c.charCodeAt(0))>>>0);AX.seed((DAY()*7919+h)>>>0)}else AX.seed(null);
   const sc=new T.Scene();W.sc=sc;W.state='intro';W.i=0;W.el=0;W.pen=0;W.z=0;W.tz=0;W.spd=0;W.miss=0;
-  sc.background=new T.Color(0x030412);sc.fog=new T.Fog(0x030412,20,90);const cam=new T.PerspectiveCamera(62,innerWidth/innerHeight,.1,400);W.cam=cam;
+  sc.background=new T.Color(0x030412);sc.fog=new T.Fog(0x030412,40,140);const cam=new T.PerspectiveCamera(62,innerWidth/innerHeight,.1,400);W.cam=cam;
   sc.add(new T.HemisphereLight(0x7f9cff,0x100818,.6));const dl=new T.DirectionalLight(0xffffff,.8);dl.position.set(4,10,6);sc.add(dl);
   /* 星空 */
   const sg=new T.BufferGeometry(),sp=new Float32Array(3000);for(let i=0;i<1000;i++){const r=rnd(80,160),a=rnd(0,6.28),b=rnd(-1,1);sp[i*3]=Math.cos(a)*r*Math.sqrt(1-b*b);sp[i*3+1]=b*r*.6+20;sp[i*3+2]=Math.sin(a)*r*Math.sqrt(1-b*b)-GAP*N/2}sg.setAttribute('position',new T.BufferAttribute(sp,3));sc.add(new T.Points(sg,new T.PointsMaterial({color:0xffffff,size:.5,transparent:true,opacity:.8})));
