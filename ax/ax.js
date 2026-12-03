@@ -180,8 +180,8 @@ function el(){if(root)return root;const st=document.createElement('style');st.te
   addEventListener('resize',resize);document.addEventListener('keydown',e=>{if(!root.hidden&&mode&&mode.key)mode.key(e,true)});document.addEventListener('keyup',e=>{if(!root.hidden&&mode&&mode.key)mode.key(e,false)});
   return root}
 function initR(){if(R)return true;let cv=$('#axc');if(!cv){cv=document.createElement('canvas');cv.id='axc';root.insertBefore(cv,root.firstChild)}
-  try{R=new T.WebGLRenderer({canvas:cv,antialias:!LOWDEV,powerPreference:LOWDEV?'default':'high-performance',preserveDrawingBuffer:false})}catch(e){return false}
-  perf.pr=LOWDEV?1:Math.min(1.25,devicePixelRatio||1);R.setPixelRatio(perf.pr);R.shadowMap.enabled=!LOWDEV;R.shadowMap.type=LOWDEV?T.BasicShadowMap:T.PCFSoftShadowMap;perf.nb=LOWDEV?1:perf.nb;if(LOWDEV)perf.lite=true;
+  try{R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:LOWDEV?'default':'high-performance',preserveDrawingBuffer:false})}catch(e){return false}
+  perf.pr=LOWDEV?Math.min(1.5,devicePixelRatio||1):Math.min(1.5,devicePixelRatio||1);R.setPixelRatio(perf.pr);R.shadowMap.enabled=!LOWDEV;R.shadowMap.type=LOWDEV?T.BasicShadowMap:T.PCFSoftShadowMap;perf.nb=LOWDEV?1:perf.nb;if(LOWDEV)perf.lite=true;
   /* 黑屏保護：繪圖環境遺失時，自動重建並回到大廳（進度、晶幣都有存） */
   cv.addEventListener('webglcontextlost',e=>{e.preventDefault();perf.lost=1;try{const b=$('#axBn');toast('畫面重新整理中…','#ffd23f')}catch(_){}setTimeout(()=>{if(perf.lost)rebuild()},1500)},false);
   cv.addEventListener('webglcontextrestored',()=>{if(perf.lost)rebuild()},false);
@@ -203,11 +203,11 @@ function loop(now){if(!running)return;requestAnimationFrame(loop);const dt=Math.
   if(S&&C){if(CMP)CMP.render(dt);else R.render(S,C)}
   perf.n++;if(!perf.t)perf.t=now;else if(now-perf.t>2500){const fps=perf.n*1000/(now-perf.t);perf.n=0;perf.t=now;perf.fps=fps;if(!window.AX_NOLOW)tune(fps)}}
 /* 自動調整畫質：先關光暈、再關陰影、再降解析度，維持流暢 */
-function tune(fps){if(fps>=46){perf.good=(perf.good||0)+1;return}perf.good=0;
+function tune(fps){if(fps>=50){perf.good=(perf.good||0)+1;if(perf.good>=3&&perf.lite&&perf.pr<Math.min(1.5,devicePixelRatio||1)-.01){perf.good=0;perf.pr=Math.min(1.5,devicePixelRatio||1,perf.pr+.15);R.setPixelRatio(perf.pr);resize()}return}if(fps>=40){perf.good=0;return}perf.good=0;
   if(CMP&&fps<46){CMP=null;BLOOM=null;perf.nb=1;return}
   if(R.shadowMap.enabled&&fps<36){R.shadowMap.enabled=false;S&&S.traverse(o=>{if(o.material)o.material.needsUpdate=true});perf.low=true;return}
   if(!perf.lite&&fps<40){perf.lite=true;litePass();return}
-  if(perf.pr>0.7&&fps<30){perf.pr=Math.max(0.65,perf.pr-0.15);R.setPixelRatio(perf.pr);resize()}}
+  if(perf.pr>0.7&&fps<34){perf.pr=Math.max(0.65,perf.pr-0.2);R.setPixelRatio(perf.pr);resize()}}
 /* 輕量畫質（平板或偵測到卡頓）：把 PBR 材質換成便宜的 Lambert（顏色、發光、透明都保留），點光源最多留 2 盞 */
 const LM=new WeakMap();
 function liteMat(m){if(!m||!m.isMeshStandardMaterial)return m;let n=LM.get(m);if(n)return n;
@@ -350,7 +350,7 @@ function ask(o){o=o||{};if(!$('#axQcss')){const s=document.createElement('style'
     else{const oa=dOK();x.ans.forEach((a,k)=>{const s=$('.sl[data-k="'+k+'"]',q);s.classList.add(oa[k]?'ok':'ng')});$$('.ch',q).forEach(c=>c.disabled=true)}
     if(cf)cf.remove();
     let mult=1,shield=false;G.n++;G.types[ty]=(G.types[ty]||0)+1;
-    try{AX.fever(fin?G.combo+1:0)}catch(e){}
+    try{AX.fever(fin?G.combo+1:0)}catch(e){}try{AX.axGain(fin,fin?G.combo+1:0)}catch(e){}
     if(fin){G.ok++;G.combo++;G.maxc=Math.max(G.maxc,G.combo);if(G.x2){mult*=2;G.x2=0}if(G.fury>0){mult*=1.5;G.fury--}if(x.sim)toast('👍 類似題答對了，觀念抓到了！','#2bff9a');snd(G.combo>=3?'r':'c')}
     else{G.combo=0;if(G.shield){G.shield=0;shield=true;toast('🛡️ 能量護盾抵擋了懲罰！','#39ff88')}
       G.lw={type:ty,I:x.I,qid:x.qid,raw:x.raw,psg:x.psg,bi:x.bi,xg:x.xg,xc:x.xc,must:ty==='match'?x.pairs.map((p,l)=>link[l]===l?-1:p[2]).filter(v=>v>=0):null}}
@@ -402,6 +402,26 @@ Object.assign(AX,{ask,closeQ});
    tm=setTimeout(()=>{if(e.className!=='f2')e.className=e.className},100)};
  /* 離開競技場就清掉 */
  setInterval(()=>{const r=document.getElementById('ax');if(el&&(!r||r.hidden))el.className=''},1500)})();
+
+/* ⬆️ 競技場等級（Lv.1～50）＋答對也給少量人物經驗（每天最多 15） */
+(function(){const MAXL=50,XPD=15;const need=l=>80+l*20;
+  const lvOf=x=>{let l=1;x=x||0;while(l<MAXL&&x>=need(l)){x-=need(l);l++}return {l,cur:x,nx:l>=MAXL?0:need(l)}};AX.axLv=()=>lvOf(A().axp||0);
+  const today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
+  AX.axGain=function(ok,combo){const a=A();const l0=lvOf(a.axp).l;const g=ok?10+Math.min(10,(combo||0)*2):2;a.axp=(a.axp||0)+g;
+    gsave();const L=lvOf(a.axp);try{const c=document.getElementById('axLvC');if(c)c.outerHTML=AX.axLvHTML()}catch(e){}
+    try{const p=document.getElementById('axLvP');if(p){p.textContent='+'+g+' 競技場經驗'+(ok&&((A().xd||{}).n||0)<80?'・人物經驗 +1':'');p.classList.remove('go');void p.offsetWidth;p.classList.add('go')}else{popXP(g);const p2=document.getElementById('axLvP');if(p2&&ok&&((A().xd||{}).n||0)<80)p2.textContent+='・人物經驗 +1'}}catch(e){}
+    if(L.l>l0){addCoin(0);setTimeout(()=>levelUp(L.l),(combo||0)>=3?1150:150)}};
+  function popXP(g){const r=document.getElementById('ax');if(!r)return;const d=document.createElement('div');d.id='axLvP';d.className='go';d.textContent='+'+g+' 競技場經驗';r.appendChild(d)}
+  function levelUp(l){const rw=30+l*10+(l%10===0?300:0);addCoin(rw);gsave();try{AX.hudCoins()}catch(e){}
+    const r=document.getElementById('ax');if(!r)return;const d=document.createElement('div');d.className='axLU';d.innerHTML='<div class="r"></div><b>⬆️ 競技場 Lv.'+l+'！</b><small>獎勵 ◆'+rw+(l%10===0?'・🎉 每 10 級大獎！':'')+'</small>';r.appendChild(d);
+    for(let i=0;i<26;i++){const c=document.createElement('i');c.className='axCf';c.style.left=(Math.random()*100)+'%';c.style.background=['#ffcc33','#ff4d8d','#2bff9a','#3da5ff','#c77dff'][i%5];c.style.animationDelay=(Math.random()*.4)+'s';c.style.setProperty('--dx',(Math.random()*200-100)+'px');d.appendChild(c)}
+    try{snd('l')}catch(e){}setTimeout(()=>d.remove(),2600)}
+  AX.axLvHTML=()=>{const L=AX.axLv();const pc=L.nx?Math.round(L.cur/L.nx*100):100;return '<div class="glass" id="axLvC" title="競技場等級：答對題目就會升級，每升一級送晶幣" style="padding:5px 12px;min-width:120px"><b style="color:#9fe8ff">⚔️ 競技場 Lv.'+L.l+'</b><div style="height:7px;border-radius:5px;background:rgba(0,0,0,.45);margin-top:3px;overflow:hidden"><i style="display:block;height:100%;width:'+pc+'%;background:linear-gradient(90deg,#3da5ff,#2bff9a)"></i></div><small style="font-size:11px;color:#bcd2ee">'+(L.nx?L.cur+' / '+L.nx:'MAX')+'</small></div>'};
+  const st=document.createElement('style');st.textContent='#axLvP{position:absolute;left:50%;top:22%;transform:translateX(-50%);z-index:31;pointer-events:none;font-weight:900;font-size:20px;color:#9fe8ff;text-shadow:0 0 10px #3da5ff,0 2px 0 #000;opacity:0}#axLvP.go{animation:axLvA 1.2s ease-out}@keyframes axLvA{0%{opacity:0;transform:translate(-50%,10px)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-40px)}}'
+   +'.axLU{position:absolute;inset:0;z-index:32;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}.axLU b{font-size:clamp(36px,7vw,72px);font-weight:900;font-style:italic;color:#fff;-webkit-text-stroke:2px #000;text-shadow:0 0 30px #2bff9a,0 6px 0 #000;animation:axLuB 2.6s cubic-bezier(.2,1.6,.4,1) forwards}.axLU small{font-size:20px;font-weight:900;color:#ffe066;text-shadow:0 2px 0 #000;animation:axLuB 2.6s .1s cubic-bezier(.2,1.6,.4,1) both}'
+   +'.axLU .r{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px;border-radius:50%;border:6px solid #2bff9a;box-shadow:0 0 30px #2bff9a;animation:axLuR 1s ease-out forwards}@keyframes axLuR{to{transform:scale(18);opacity:0}}'
+   +'@keyframes axLuB{0%{transform:scale(.2);opacity:0}15%{transform:scale(1.15);opacity:1}25%{transform:scale(1)}85%{opacity:1}100%{opacity:0;transform:translateY(-30px)}}'
+   +'.axCf{position:absolute;top:-10px;width:10px;height:16px;border-radius:2px;animation:axCfA 2.2s linear forwards}@keyframes axCfA{to{transform:translate(var(--dx),110vh) rotate(720deg)}}';document.head.appendChild(st)})();
 /* ================= 🎮 答對後的「自由操作時間」（約 15 秒）：搖桿／方向鍵移動＋動作鍵 ================= */
 const ACT={on:false};AX.ACT=ACT;
 const ACSS='#axAct{position:absolute;inset:0;z-index:18;pointer-events:none}'
@@ -458,6 +478,14 @@ function act(o){return new Promise(done=>{
   /* 保險：就算畫面卡住或切到背景，時間到也一定會結束，不會卡在操作時間 */
   const safe=setInterval(()=>{if(fin){clearInterval(safe);return}if(performance.now()-t0>(sec+2)*1000){clearInterval(safe);stop(false)}},1000)})}
 AX.act=act;
+
+/* 🕹 常駐搖桿（整場遊戲都能用）：AX.joy(layer,{col}) → {x,y,destroy}；y 往上是正 */
+AX.joy=function(L,o){o=o||{};if(!$('#axJoyCss')){const st=document.createElement('style');st.id='axJoyCss';st.textContent='.axJoy{position:absolute;left:22px;bottom:22px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.08),rgba(255,255,255,.18));border:2px solid rgba(255,255,255,.45);pointer-events:auto;touch-action:none;z-index:6;box-shadow:0 0 18px rgba(0,0,0,.35)}.axJoy i{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--jc));box-shadow:0 0 16px var(--jc);transition:transform .06s}.axJoy.dn{border-color:#fff}#ax.acting .axJoy{display:none}@media (max-width:700px){.axJoy{width:116px;height:116px}}';document.head.appendChild(st)}
+  const J={x:0,y:0};const el=document.createElement('div');el.className='axJoy';el.style.setProperty('--jc',o.col||'#00e5ff');el.innerHTML='<i></i>';L.appendChild(el);const kn=el.firstChild;let id=null;
+  const mv=e=>{const r=el.getBoundingClientRect(),R=r.width/2;let dx=e.clientX-r.left-R,dy=e.clientY-r.top-R;const l=Math.hypot(dx,dy);if(l>R){dx*=R/l;dy*=R/l}kn.style.transform='translate('+dx+'px,'+dy+'px)';const m=Math.hypot(dx,dy)/R;const dz=m<.12?0:1;J.x=dx/R*dz;J.y=-dy/R*dz};
+  el.addEventListener('pointerdown',e=>{id=e.pointerId;try{el.setPointerCapture(id)}catch(_){}el.classList.add('dn');mv(e);e.preventDefault();e.stopPropagation()});el.addEventListener('pointermove',e=>{if(e.pointerId===id)mv(e)});
+  const up=e=>{if(e.pointerId!==id)return;id=null;J.x=J.y=0;kn.style.transform='';el.classList.remove('dn')};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+  J.el=el;J.destroy=()=>{el.remove();J.x=J.y=0};return J};
 
 /* ---------- 3D 英雄（全部用基本形狀組成的原創角色）---------- */
 function mkWeapon(h,tier,gm,am,dm){const W=new T.Group();const big=1+tier*0.15;
@@ -686,7 +714,7 @@ function hubUI(L){const a=A(),h=hero(),r=rankOf(a.rk);const best=a.best||{};
   const stx=k=>{const S=AX.M2().stg[k];const n=Object.values(S.s).reduce((x,y)=>x+y,0);return '🗺 闖關第 '+Math.min(20,S.max)+' / 20 關・★'+n+'/60'};const bestTx=k=>k==='ext'||k==='egg'||k==='run'?stx(k):k==='moba'?r.nm+' '+(r.max?r.st+'★':'★'+r.st)+'｜'+(a.rkw||0)+' 勝 '+(a.rkl||0)+' 敗':k==='isl'?'建築 '+Object.values(a.bld).reduce((s,v)=>s+v,0)+' 級・寵物 '+Object.keys(a.pets).length+' 隻':(best.run?'最佳 '+(best.run/1000).toFixed(1)+' 秒':'還沒有紀錄');
   L.innerHTML='<button class="x" type="button" data-q aria-label="離開競技場">✕</button>'
    +'<div id="axHd" style="position:absolute;left:16px;top:12px;right:70px;display:flex;align-items:center;gap:14px;flex-wrap:wrap"><div><div class="tt" style="font-size:clamp(24px,4vw,36px);line-height:1">⚡ 挑戰競技場</div><div style="font-size:12px;color:#8fb3d9;letter-spacing:3px">CHALLENGE ARENA・題目來自本群島題庫</div></div>'
-   +'<div class="glass" style="padding:4px 12px 4px 4px;display:flex;align-items:center;gap:8px">'+AX.avatarHTML(AX.M2().frame,40)+'<span style="line-height:1.15"><b>'+E((AX.sess()&&AX.sess().name)||(window.me&&me.name)||'挑戰者')+'</b><br><small style="color:#ffd86b;font-weight:900">'+(AX.M2().title?'「'+E(AX.TITLES[AX.M2().title])+'」':'還沒有稱號')+'</small></span></div>'+'<div class="glass" style="padding:6px 14px">'+coinHTML()+'</div><div class="glass" style="padding:4px 12px">'+rankBadge(a.rk,34)+'</div></div>'+'<div id="axAct" style="position:absolute;right:14px;top:72px;display:flex;flex-direction:column;gap:8px;align-items:flex-end;z-index:5"><button type="button" class="btn gold" data-x="pass">🎫 賽季通行證<i class="axdot" hidden></i></button><button type="button" class="btn red" data-x="boss">🐉 全班世界 BOSS</button><button type="button" class="btn" data-x="daily">🏆 今日極速排行</button><button type="button" class="btn gray" data-x="eggs">🏅 稱號・彩蛋</button></div>'
+   +'<div class="glass" style="padding:4px 12px 4px 4px;display:flex;align-items:center;gap:8px">'+AX.avatarHTML(AX.M2().frame,40)+'<span style="line-height:1.15"><b>'+E((AX.sess()&&AX.sess().name)||(window.me&&me.name)||'挑戰者')+'</b><br><small style="color:#ffd86b;font-weight:900">'+(AX.M2().title?'「'+E(AX.TITLES[AX.M2().title])+'」':'還沒有稱號')+'</small></span></div>'+'<div class="glass" style="padding:6px 14px">'+coinHTML()+'</div><div class="glass" style="padding:4px 12px">'+rankBadge(a.rk,34)+'</div>'+(AX.axLvHTML?AX.axLvHTML():'')+'</div>'+'<div id="axAct" style="position:absolute;right:14px;top:72px;display:flex;flex-direction:column;gap:8px;align-items:flex-end;z-index:5"><button type="button" class="btn gold" data-x="pass">🎫 賽季通行證<i class="axdot" hidden></i></button><button type="button" class="btn red" data-x="boss">🐉 全班世界 BOSS</button><button type="button" class="btn" data-x="daily">🏆 今日極速排行</button><button type="button" class="btn gray" data-x="eggs">🏅 稱號・彩蛋</button></div>'
    +'<div id="axModes" style="position:absolute;left:14px;top:92px;bottom:96px;width:min(380px,calc(100% - 28px));display:flex;flex-direction:column;gap:9px;overflow:auto;padding:4px 6px 4px 2px">'
    +MODES.map((m,i)=>{const lk=modeLock(m.k);return '<button type="button" class="glass axm" data-m="'+m.k+'" style="--mc:'+m.c+';animation-delay:'+(i*0.06)+'s'+(lk?';opacity:.55':'')+'"><span class="mi">'+(lk?'🔒':m.ic)+'</span><span class="mt"><b>'+m.nm+'<em>'+m.en+'</em></b><span>'+m.d+'</span><small>'+(lk?'🔒 '+lk:E(bestTx(m.k)))+'</small></span><span class="mg">'+(lk?'🔒':'▶')+'</span></button>'}).join('')+'</div>'
    +'<div class="glass" id="axHero" style="position:absolute;right:14px;bottom:14px;padding:12px 16px;min-width:250px;max-width:calc(100% - 28px)"><div style="font-size:12px;color:#8fb3d9;letter-spacing:2px">出戰英雄・'+E(h.cls)+'</div><div style="font-size:24px;font-weight:900">'+E(h.ti)+'・'+E(h.nm)+'</div>'
@@ -908,8 +936,8 @@ function enter(L){const SG=X.sg=AX.stage||1;TOTAL=Math.max(180,240-SG*3);X.targe
    +'<button type="button" class="btn gold" id="xAct" style="position:absolute;left:50%;bottom:28px;transform:translateX(-50%);font-size:20px;padding:14px 28px;display:none">🔓 搜刮物資（E）</button>'
    +'<div class="glass" id="xBoss" style="position:absolute;left:50%;top:62px;transform:translateX(-50%);padding:6px 14px;font-weight:900;color:#ff9aa8;display:none;z-index:16;pointer-events:none"></div>'+'<div class="glass" id="xEx" style="position:absolute;left:50%;top:38%;transform:translateX(-50%);padding:12px 20px;font-size:20px;font-weight:900;display:none;color:#7dffb8;text-align:center"></div>'
    +'<div id="xVig" style="position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 120px rgba(255,0,40,.0);transition:box-shadow .3s"></div>'
-   +'<div class="glass" id="xHelp" style="position:absolute;left:12px;bottom:12px;padding:10px 14px;font-size:13px;line-height:1.6;max-width:330px">🎯 <b>任務</b>：搜刮發光的物資箱（答對才打得開），<b>'+Math.round(TOTAL/6)/10+' 分鐘內</b>跑到綠色<b>撤離點</b>站 3 秒。<br>🕹 <b>移動</b>：點地面、或用 WASD／方向鍵<br>🚁 被無人機紅光照到要答題，答錯扣血；血量歸零或時間到，背包的東西會<b>全部掉光</b>！</div>';
-  $('[data-q]',L).onclick=()=>{X.state='end';AX.hub()};$('#xAct',L).onclick=act;setTimeout(()=>{const h=$('#xHelp');if(h)h.style.opacity='.55'},9000);
+   +'<div class="glass" id="xHelp" style="position:absolute;left:12px;bottom:176px;transition:opacity .5s;padding:10px 14px;font-size:13px;line-height:1.6;max-width:330px">🎯 <b>任務</b>：搜刮發光的物資箱（答對才打得開），<b>'+Math.round(TOTAL/6)/10+' 分鐘內</b>跑到綠色<b>撤離點</b>站 3 秒。<br>🕹 <b>移動</b>：左下角搖桿、點地面、或 WASD<br>🚁 被無人機紅光照到要答題，答錯扣血；血量歸零或時間到，背包的東西會<b>全部掉光</b>！</div>';
+  $('[data-q]',L).onclick=()=>{X.state='end';AX.hub()};$('#xAct',L).onclick=act;X.joy=AX.joy(L,{col:'#00e5ff'});setTimeout(()=>{const h=$('#xHelp');if(h)h.style.opacity='.35'},12000);const xa=$('#xAct',L);if(xa){xa.style.left='auto';xa.style.right='18px';xa.style.transform='none';xa.style.bottom='34px';xa.style.maxWidth='min(300px,48vw)'};setTimeout(()=>{const h=$('#xHelp');if(h)h.style.opacity='.55'},9000);
   const cv=$('#axc');X.down=e=>{if(e.target!==cv||X.busy||X.state!=='play')return;const r=cv.getBoundingClientRect();const v=new T.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);const rc=new T.Raycaster();rc.setFromCamera(v,cam);const hit=rc.intersectObject(X.ground)[0];if(hit){X.tgt=hit.point.clone();X.mk.position.set(hit.point.x,.05,hit.point.z);X.mk.visible=true}};cv.addEventListener('pointerdown',X.down);
   hud();banner('第 '+SG+' 關'+(X.bossSt?' 👑 首領關':''),X.bossSt?'先擊落首領無人機才能撤離！':'目標：帶出 ◆'+X.target+' 的物資','#ff7a18')}
 function hud(){const h=$('#xHp');if(!h)return;h.innerHTML='HP '+[0,1,2].map(i=>'<i class="'+(i<X.hp?'':'off')+'"></i>').join('');const m=Math.max(0,Math.ceil(X.t));$('#xT').innerHTML='⏱ '+Math.floor(m/60)+':'+String(m%60).padStart(2,'0');$('#xT').style.color=X.t<60?'#ff6b81':'';
@@ -940,7 +968,7 @@ function end(ok,why){if(X.state!=='play')return;X.state='end';closeQ();const n=X
 function update(dt,t){if(!X.hero)return;const p=X.hero.position;let mv=0;
   if(X.state==='play'&&!X.busy){X.t-=dt;if(X.t<=0){X.t=0;hud();return end(false,'時間到，沒來得及撤離！')}
     if(Math.floor(X.t+dt)!==Math.floor(X.t)){hud();if(Math.ceil(X.t)===60){banner('最後 60 秒！','快去撤離點','#ff3d5a');snd('up')}}
-    const k=X.keys;let vx=(k.d?1:0)-(k.a?1:0),vz=(k.s?1:0)-(k.w?1:0);
+    const k=X.keys;let vx=(k.d?1:0)-(k.a?1:0),vz=(k.s?1:0)-(k.w?1:0);if(X.joy&&(X.joy.x||X.joy.y)){vx=X.joy.x;vz=-X.joy.y}
     if(vx||vz){X.tgt=null;X.mk.visible=false}else if(X.tgt){vx=X.tgt.x-p.x;vz=X.tgt.z-p.z;if(Math.hypot(vx,vz)<.3){X.tgt=null;X.mk.visible=false;vx=vz=0}}
     const l=Math.hypot(vx,vz);if(l>0){const sp=6.2;const nx=p.x+vx/l*sp*dt,nz=p.z+vz/l*sp*dt;if(free(nx,p.z,.45))p.x=nx;if(free(p.x,nz,.45))p.z=nz;const ang=Math.atan2(vx,vz);let da=ang-X.hero.rotation.y;while(da>Math.PI)da-=Math.PI*2;while(da<-Math.PI)da+=Math.PI*2;X.hero.rotation.y+=da*Math.min(1,dt*12);mv=1}
     /* 物資提示 */
