@@ -179,9 +179,14 @@ function el(){if(root)return root;const st=document.createElement('style');st.te
   root=document.createElement('div');root.id='ax';root.hidden=true;root.innerHTML='<canvas id="axc"></canvas><div class="ly" id="axL"></div><div id="axQ" class="glass"></div><div id="axBn"></div><div id="axTo"></div>';document.body.appendChild(root);
   addEventListener('resize',resize);document.addEventListener('keydown',e=>{if(!root.hidden&&mode&&mode.key)mode.key(e,true)});document.addEventListener('keyup',e=>{if(!root.hidden&&mode&&mode.key)mode.key(e,false)});
   return root}
+/* 解析度：螢幕密度 × 雙指放大倍率（放大時也要清晰），最高 2；卡頓時才往下調，但最低 1.25（高密度螢幕）／1 */
+function prWant(){let d=(window.devicePixelRatio||1);try{const vv=window.visualViewport;if(vv&&vv.scale>1.01)d*=vv.scale}catch(e){}return Math.max(1,Math.min(2,d,perf.cap||9))}
+function prSync(){if(!R)return;const w=prWant();if(Math.abs(w-perf.pr)>.01){perf.pr=w;R.setPixelRatio(w);const c=R.domElement;R.setSize(innerWidth,innerHeight,false);if(CMP)CMP.setSize(innerWidth,innerHeight)}}
+try{if(window.visualViewport)visualViewport.addEventListener('resize',()=>{try{prSync()}catch(e){}})}catch(e){}
+addEventListener('resize',()=>{try{prSync()}catch(e){}});
 function initR(){if(R)return true;let cv=$('#axc');if(!cv){cv=document.createElement('canvas');cv.id='axc';root.insertBefore(cv,root.firstChild)}
   try{R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:LOWDEV?'default':'high-performance',preserveDrawingBuffer:false})}catch(e){return false}
-  perf.pr=LOWDEV?Math.min(1.5,devicePixelRatio||1):Math.min(1.5,devicePixelRatio||1);R.setPixelRatio(perf.pr);R.shadowMap.enabled=!LOWDEV;R.shadowMap.type=LOWDEV?T.BasicShadowMap:T.PCFSoftShadowMap;perf.nb=LOWDEV?1:perf.nb;if(LOWDEV)perf.lite=true;
+  perf.cap=9;perf.pr=prWant();R.setPixelRatio(perf.pr);R.shadowMap.enabled=!LOWDEV;R.shadowMap.type=LOWDEV?T.BasicShadowMap:T.PCFSoftShadowMap;perf.nb=LOWDEV?1:perf.nb;if(LOWDEV)perf.lite=true;
   /* 黑屏保護：繪圖環境遺失時，自動重建並回到大廳（進度、晶幣都有存） */
   cv.addEventListener('webglcontextlost',e=>{e.preventDefault();perf.lost=1;try{const b=$('#axBn');toast('畫面重新整理中…','#ffd23f')}catch(_){}setTimeout(()=>{if(perf.lost)rebuild()},1500)},false);
   cv.addEventListener('webglcontextrestored',()=>{if(perf.lost)rebuild()},false);
@@ -203,11 +208,11 @@ function loop(now){if(!running)return;requestAnimationFrame(loop);const dt=Math.
   if(S&&C){if(CMP)CMP.render(dt);else R.render(S,C)}
   perf.n++;if(!perf.t)perf.t=now;else if(now-perf.t>2500){const fps=perf.n*1000/(now-perf.t);perf.n=0;perf.t=now;perf.fps=fps;if(!window.AX_NOLOW)tune(fps)}}
 /* 自動調整畫質：先關光暈、再關陰影、再降解析度，維持流暢 */
-function tune(fps){if(fps>=50){perf.good=(perf.good||0)+1;if(perf.good>=3&&perf.lite&&perf.pr<Math.min(1.5,devicePixelRatio||1)-.01){perf.good=0;perf.pr=Math.min(1.5,devicePixelRatio||1,perf.pr+.15);R.setPixelRatio(perf.pr);resize()}return}if(fps>=40){perf.good=0;return}perf.good=0;
+function tune(fps){if(fps>=50){perf.good=(perf.good||0)+1;if(perf.good>=3&&perf.cap<9){perf.good=0;perf.cap=perf.cap+.25>=2?9:perf.cap+.25;prSync()}return}if(fps>=40){perf.good=0;return}perf.good=0;
   if(CMP&&fps<46){CMP=null;BLOOM=null;perf.nb=1;return}
   if(R.shadowMap.enabled&&fps<36){R.shadowMap.enabled=false;S&&S.traverse(o=>{if(o.material)o.material.needsUpdate=true});perf.low=true;return}
   if(!perf.lite&&fps<40){perf.lite=true;litePass();return}
-  if(perf.pr>1.01&&fps<30){perf.pr=Math.max(1,perf.pr-0.25);R.setPixelRatio(perf.pr);resize()}}
+  if(perf.pr>1.26&&fps<30){perf.cap=Math.max(1.25,perf.pr-0.25);prSync()}}
 /* 輕量畫質（平板或偵測到卡頓）：把 PBR 材質換成便宜的 Lambert（顏色、發光、透明都保留），點光源最多留 2 盞 */
 const LM=new WeakMap();
 function liteMat(m){if(!m||!m.isMeshStandardMaterial)return m;let n=LM.get(m);if(n)return n;
@@ -1001,7 +1006,17 @@ const Y={};AX._Y=Y;const TC=[0xff4d6d,0x3da5ff,0xffcf3a,0x2bff9a],TP=[[-3.6,-3.6
 const NAMES=['布丁蛋','閃電蛋','呆萌蛋','火箭蛋','棉花蛋','忍者蛋','泡泡蛋','鑽石蛋','小熊蛋','彩虹蛋','爆米花蛋','星星蛋','雲朵蛋','海苔蛋'];
 function skyMat(){return new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{a:{value:new T.Color(0x2b7bff)},b:{value:new T.Color(0xffb3e6)}},vertexShader:'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform vec3 a;uniform vec3 b;varying vec3 p;void main(){float t=clamp(p.y*1.4+.35,0.,1.);gl_FragColor=vec4(mix(b,a,t),1.);}'})}
 function cloud(sc,x,y,z,s){const g=new T.Group();const m=MS(0xffffff,{roughness:1,metalness:0});for(let i=0;i<5;i++){const c=M(new T.SphereGeometry(rnd(1,1.8),12,10),m,false);c.position.set(rnd(-2,2),rnd(-.3,.5),rnd(-1,1));g.add(c)}g.position.set(x,y,z);g.scale.setScalar(s);sc.add(g);return g}
-function enter(L){Y.sg=AX.stage||1;Y.bossSt=Y.sg%5===0;const sc=new T.Scene();Y.sc=sc;Y.state='intro';Y.round=0;Y.ppl=[];Y.n=0;Y.jumps=0;Y.bonus=0;
+/* 👀 怎麼玩：上方狀態列隨時告訴你現在要做什麼＋開場三步驟說明 */
+function eggPill(){const L=AX.layer&&AX.layer();if(!L)return;let el=document.getElementById('eggPill');if(!el){el=document.createElement('div');el.id='eggPill';el.style.cssText='position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:8;padding:8px 18px;border-radius:99px;background:rgba(40,10,60,.78);border:2px solid #ffcf3a;color:#fff;font-weight:900;font-size:clamp(14px,2.2vw,18px);white-space:nowrap;box-shadow:0 0 16px rgba(255,207,58,.5);pointer-events:none;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis';L.appendChild(el)}
+  const qOn=!!document.querySelector('#axQ.on');const st=Y.state;let t='';
+  if(st==='intro')t='🥚 準備開始…';else if(st==='ask')t=Y.mePick==null?(qOn?'👆 點一個答案 → 你的蛋會跑到那塊平台！':'👆 打開題目，點答案選平台！'):'✅ 你站在「'+Y.pLet+'」平台・時間到才公布，還可以改選';else if(st==='reveal')t='📢 公布答案！錯的平台會掉下去';else if(st==='sweep')t='🌀 旋轉橫桿來了！看準時機按「跳！」';else if(st==='act')t='⭐ 操作時間！用搖桿搶星星、按「衝撞」';else if(st==='wait')t='⏳ 下一回合準備中…';else if(st==='end')t='';
+  if(el.textContent!==t){el.textContent=t;el.style.display=t?'block':'none'}}
+function eggHow(L){if(AX._eggHow)return;AX._eggHow=1;const d=document.createElement('div');d.style.cssText='position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(20,6,40,.55);pointer-events:auto';
+  d.innerHTML='<div style="width:min(440px,calc(100% - 30px));padding:18px 20px;border-radius:22px;background:linear-gradient(160deg,#ff9ed2,#9b6bff);border:3px solid #fff;color:#fff;box-shadow:0 10px 40px rgba(0,0,0,.4);text-align:left"><div style="font-size:26px;font-weight:900;text-align:center;margin-bottom:8px;text-shadow:0 2px 0 rgba(0,0,0,.3)">🥚 蛋蛋淘汰賽怎麼玩？</div>'
+   +'<div style="font-size:17px;line-height:1.7;font-weight:800;background:rgba(0,0,0,.18);border-radius:14px;padding:10px 14px">① 題目出現，<b style="color:#fff36b">點一個答案</b><br>② 你的蛋會跑到 <b style="color:#fff36b">A／B／C／D</b> 那塊平台<br>③ 時間到才公布，<b style="color:#ffd0d0">錯的平台掉下去</b>就出局！<br>④ 最後還站著的就是冠軍 🏆</div>'
+   +'<div style="font-size:14px;margin:8px 2px">💡 時間到之前都可以改選；答對後還有 15 秒可以用搖桿搶星星！</div><button type="button" class="btn gold" style="display:block;margin:6px auto 0;padding:10px 30px;font-size:18px">我懂了，開始！</button></div>';
+  L.appendChild(d);const go=()=>{if(!d.isConnected)return;d.remove();const f=Y.howGo;Y.howGo=null;if(f)setTimeout(f,500)};d.querySelector('button').onclick=go;setTimeout(go,12000)}
+function enter(L){setTimeout(()=>{try{eggHow(L)}catch(e){if(Y.howGo)Y.howGo()}},300);Y.sg=AX.stage||1;Y.bossSt=Y.sg%5===0;const sc=new T.Scene();Y.sc=sc;Y.state='intro';Y.round=0;Y.ppl=[];Y.n=0;Y.jumps=0;Y.bonus=0;
   const sky=new T.Mesh(new T.SphereGeometry(120,24,16),skyMat());sc.add(sky);sc.fog=new T.Fog(0xffc8ee,80,200);
   const cam=new T.PerspectiveCamera(48,innerWidth/innerHeight,.1,300);Y.cam=cam;
   sc.add(new T.HemisphereLight(0xffffff,0x8a6bd6,.85));const sun=new T.DirectionalLight(0xffffff,1);sun.position.set(8,18,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);const s2=sun.shadow.camera;s2.left=-14;s2.right=14;s2.top=14;s2.bottom=-14;sc.add(sun);
@@ -1032,13 +1047,13 @@ function enter(L){Y.sg=AX.stage||1;Y.bossSt=Y.sg%5===0;const sc=new T.Scene();Y.
    +'<button type="button" class="jbtn" id="yJ" style="display:none">跳！<br><small style="font-size:12px">空白鍵</small></button>'
    +'<div class="glass" id="yHelp" style="position:absolute;left:12px;bottom:12px;padding:10px 14px;font-size:13px;line-height:1.6;max-width:330px;transition:opacity .4s">🥚 <b>規則</b>：題目出現後，點選答案，英雄就會跑到那塊平台上。<b>時間到才公布</b>，錯的平台會<b>掉下去</b>！<br>⚠ 不選的話會留在中央白色台子，也會掉下去喔。<br>🌀 有時會出現<b>旋轉橫桿</b>，看準時機按「跳！」</div>';
   $('[data-q]',L).onclick=()=>{Y.state='end';AX.hub()};$('#yJ',L).onclick=()=>jump(Y.ppl[0]);
-  hud();banner('第 '+Y.sg+' 關'+(Y.bossSt?' 👑 首領關':''),Y.bossSt?'巨無霸蛋王登場！':'撐到最後就是冠軍！','#ff4dd2');setTimeout(()=>{if(Y.state==='intro')round()},2200)}
+  hud();banner('第 '+Y.sg+' 關'+(Y.bossSt?' 👑 首領關':''),Y.bossSt?'巨無霸蛋王登場！':'撐到最後就是冠軍！','#ff4dd2');const st0=()=>{if(Y.state==='intro')round()};if(AX._eggHow)setTimeout(st0,2200);else{Y.howGo=st0}}
 function alive(){return Y.ppl.filter(p=>p.alive)}
 function hud(){const r=$('#yR');if(!r)return;r.textContent='第 '+Math.max(1,Y.round)+' 回合';$('#yA').textContent='🥚 剩 '+alive().length+' 人'}
 function gather(){alive().forEach(p=>{const a=rnd(0,Math.PI*2),r=rnd(0,1.1);p.tx=Math.cos(a)*r;p.tz=Math.sin(a)*r})}
 function spotIn(i){return [TP[i][0]+rnd(-1.7,1.7),TP[i][1]+rnd(-1.7,1.7)]}
 function tileAt(x,z){for(let i=0;i<4;i++){if(Math.abs(x-TP[i][0])<=2.55&&Math.abs(z-TP[i][1])<=2.55)return i}return -1}
-async function round(){if(Y.state==='end')return;Y.round++;Y.state='ask';hud();gather();
+async function round(){if(Y.state==='end')return;Y.round++;Y.state='ask';Y.mePick=null;hud();gather();
   const P=AX.pools();const canPz=P.m.length||P.d.length;if(Y.round>1&&canPz&&Math.random()<.45)return puzzle();
   const x=AX.qNext(['mc','read']);const n=Math.min(4,x.opts.length);Y.tiles.forEach((t,i)=>{t.off=i>=n;t.lb.visible=!t.off;t.in_.material.emissiveIntensity=t.off?0:.25;t.top.material.color.setHex(t.off?0x6c6f80:TC[i]);t.in_.material.color.setHex(t.off?0x50535f:TC[i]);if(i<n){const tf=/^[○✕]/.test(x.opts[i]);const key=(tf?x.opts[i][0]:LET[i])+i;Y.lc=Y.lc||{};if(!Y.lc[key]){Y.lc[key]=label(tf?x.opts[i][0]:LET[i],{color:'#fff',glow:'#'+TC[i].toString(16).padStart(6,'0'),size:1.8,fs:96}).material}t.lb.material=Y.lc[key]}});
   const ci=x.opts.indexOf(x.ans);const pc=bacc();const time=Math.max(9,17-Y.sg*.25-Y.round*.6);
@@ -1046,7 +1061,7 @@ async function round(){if(Y.state==='end')return;Y.round++;Y.state='ask';hud();g
   alive().forEach(p=>{if(p.me)return;const ok=Math.random()<pc+p.iq;let i=ok?ci:pick([...Array(n).keys()].filter(k=>k!==ci));if(i==null)i=ci;p.dec=rnd(1.5,time-2);p.pick=i;p.moved=false;
     if(Math.random()<.25){p.dec2=p.dec+rnd(1,3);p.pick2=Math.random()<pc?ci:i}else p.dec2=null});
   Y.qt=0;
-  const r=await AX.ask({q:x,title:'第 '+Y.round+' 回合・站上正確答案！',time,free:true,onPick:i=>{const s=spotIn(i);Y.ppl[0].tx=s[0];Y.ppl[0].tz=s[1]},tick:left=>{Y.qt=time-left}});
+  const r=await AX.ask({q:x,title:'第 '+Y.round+' 回合・站上正確答案！',time,free:true,onPick:i=>{Y.mePick=i;Y.pLet=(/^[○✕]/.test(x.opts[i])?x.opts[i][0]:LET[i]);const s=spotIn(i);Y.ppl[0].tx=s[0];Y.ppl[0].tz=s[1]},tick:left=>{Y.qt=time-left}});
   if(Y.state==='end'||r.abort)return;reveal(ci,n,r)}
 function bacc(){return Math.max(.55,Math.min(.93,.74+Y.sg*.01)-Y.round*.02)}
 /* 🧩 解謎回合（配合題／拖拉填空）：答錯的人，腳下地板會塌陷 */
@@ -1090,7 +1105,7 @@ function finish(win){if(Y.state==='end')return;Y.state='end';closeQ();$('#yJ')&&
   a.best.egg=Math.min(a.best.egg||99,place);gsave();
   setTimeout(()=>AX.result({en:win?'CHAMPION':'ELIMINATED',title:win?'🏆 冠軍！':'第 '+place+' 名',col:win?'#ffd23f':'#ff4dd2',win,sub:win?'撐過 '+Y.round+' 回合，拿下冠軍！':'撐過 '+(Y.round-1)+' 回合，下次再拚冠軍！',
     stars,stage:Y.sg,next:stars&&Y.sg<20?Y.sg+1:0,rew:[rew,wb].filter(Boolean).join('・'),rows:['🗺 第 '+Y.sg+' 關'+(Y.bossSt?' 👑':''),'🎯 答對 '+G.ok+'/'+G.n+'（'+Math.round(acc*100)+'%）','🌀 成功跳過橫桿 '+Y.jumps+' 次','🔥 最高連擊 '+G.maxc],coin,again:'egg'}),win?2000:900)}
-function update(dt,t){if(!Y.sc)return;
+function update(dt,t){if(!Y.sc)return;eggPill();
   Y.clouds.forEach((c,i)=>{c.position.x+=dt*(.6+i%3*.2);if(c.position.x>70)c.position.x=-70});Y.deco.forEach((d,i)=>d.position.y+=Math.sin(t*2+i)*dt*.4);
   Y.tiles.forEach(tl=>{if(tl.fall){tl.vy-=22*dt;tl.g.position.y+=tl.vy*dt;tl.g.rotation.x+=dt*.8;tl.g.rotation.z+=dt*.5}else if(tl.rise){tl.g.position.y+=(0-tl.g.position.y)*Math.min(1,dt*6);if(Math.abs(tl.g.position.y)<.01){tl.g.position.y=0;tl.rise=false}}
     if(Y.state==='ask'&&!tl.off){tl.lb.position.y=3.2+Math.sin(t*3+tl.i)*.2}});
