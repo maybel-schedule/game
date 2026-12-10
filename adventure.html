@@ -72,6 +72,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .selhd h1{margin:0}
 .selhd .who{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;color:var(--dim);font-size:14px}
 .btn.mini{padding:2px 10px;min-height:0;font-size:13px}
+.btn.loginbig{display:flex;flex-direction:column;align-items:center;width:100%;font-size:21px;padding:12px 10px;margin:6px 0 2px;animation:lgGlow 2.2s ease-in-out infinite}
+.btn.loginbig small{font-size:13px;font-weight:600;opacity:.85;margin-top:2px}
+@keyframes lgGlow{0%,100%{box-shadow:0 0 0 0 rgba(255,210,120,.0)}50%{box-shadow:0 0 18px 2px rgba(255,210,120,.55)}}
+.btn.notme{padding:4px 12px;min-height:0;font-size:15px;font-weight:900;border-color:#ffd27a;color:#ffe9a8}
 .selhd .cst{font-size:12.5px;color:#9fe0a0}
 .slots.sel2{display:grid;gap:9px}
 .slot2{position:relative;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;text-align:left;padding:10px 12px;min-height:84px;border-radius:12px;border:1px solid #5a4630;background:linear-gradient(100deg,rgba(60,44,28,.9),rgba(20,15,11,.95) 60%);color:var(--txt);overflow:hidden;transition:transform .15s,box-shadow .2s}
@@ -857,7 +861,7 @@ async function reportWin(){save();const p=profOf(PROF.cur);const code=await pack
   $('rpCopy').onclick=()=>{const t=$('rpTa');t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}if(navigator.clipboard)navigator.clipboard.writeText(code).then(()=>toast('已複製回報碼'),()=>toast(ok?'已複製回報碼':'請長按文字框手動複製'));else toast(ok?'已複製回報碼':'請長按文字框手動複製')}}
 /* --- 標題畫面：誰要玩？ --- */
 function renderWho(tb){const L=PROF.list.slice().sort((a,b)=>String(a.c).localeCompare(String(b.c))||(+a.s)-(+b.s));
-  tb.innerHTML=`<h1>自然科冒險大陸</h1><p class="sub">誰要玩？點自己的名字</p><div class="slots">${L.map(p=>`<button class="slot" data-pf="${esc(p.id)}"><span class="ic">${esc(String(p.s))}</span><b>${esc(p.n)}</b><span>${esc(String(p.c))} 班 ${esc(String(p.s))} 號</span></button>`).join('')}<button class="slot empty" id="pfNew"><span class="ic">＋</span><b>${CLOUD?'登入／新同學登記':'新同學登記'}</b><span>${CLOUD?'用自然島的班級、座號、密碼':'第一次玩，或換了平板'}</span></button></div>
+  tb.innerHTML=`<h1>自然科冒險大陸</h1><button class="btn primary loginbig" id="pfNew">🔑 ${CLOUD?'登入／第一次註冊':'新同學登記'}<small>${CLOUD?'用自然島的班級、座號、4 位數密碼':'第一次玩，或換了平板'}</small></button>${L.length?'<p class="sub" style="margin:10px 0 4px">這台平板登入過的同學：點自己的名字</p>':''}<div class="slots">${L.map(p=>`<button class="slot" data-pf="${esc(p.id)}"><span class="ic">${esc(String(p.s))}</span><b>${esc(p.n)}</b><span>${esc(String(p.c))} 班 ${esc(String(p.s))} 號</span></button>`).join('')}</div>
    ${isTeacher||CLOUD?'<div class="btns"><button class="btn" id="pfT">👩‍🏫 教師後台</button></div>':''}<div class="btns"><button class="btn" id="pfGM">👑 島主登入（老師）</button></div><p class="note">每個人的角色、等級、裝備都分開保存，要輸入自己的 4 位數密碼才能進入。玩完記得在「選單」按「換人玩（登出）」。</p>`;
   for(const b of tb.querySelectorAll('[data-pf]'))b.onclick=()=>{pinFor=b.dataset.pf;tState='pin';renderTitle()};
   $('pfNew').onclick=()=>{regMsg='';tState='reg';renderTitle()};if($('pfT'))$('pfT').onclick=()=>CLOUD?cloudTeacher():teacherWin();if($('pfGM'))$('pfGM').onclick=()=>{tState='gm';renderTitle()};showPreview(null)}
@@ -2883,7 +2887,7 @@ const CLS_COL={lord:'#e8b84a',knight:'#9fb6d0',elf:'#7fd88a',mage:'#9a8aff',dark
 function wNameOf(s){const it=s&&s.eq&&s.eq.weapon;if(!it)return'空手';let n='';try{n=it.k?itemDef(it).n:(CLASSES[s.cls].weapons[it.t]||'')}catch(e){n=CLASSES[s.cls]?CLASSES[s.cls].weapons[0]:''}return(it.p?`+${it.p} `:'')+n}
 function maxPlusOf(s){return Object.values(s.eq||{}).filter(Boolean).reduce((a,it)=>Math.max(a,it.p||0),0)}
 function renderSelect(tb){const has=SLOTSV.some(Boolean),pr=profOf(PROF.cur);
-  tb.innerHTML=`<div class="selhd"><div class="crest">✦</div><h1>自然科冒險大陸</h1><div class="who"><span>${esc(profLabel(pr))}</span><button class="btn mini" id="tWho">換人玩</button>${isTeacher||CLOUD?` <button class="btn mini" id="tTch">教師後台</button>`:''}</div>${CLOUD?`<div class="cst">${esc(cloudStatus())}</div>`:''}</div>
+  tb.innerHTML=`<div class="selhd"><div class="crest">✦</div><h1>自然科冒險大陸</h1><div class="who"><span>目前登入：<b>${esc(profLabel(pr))}</b></span><button class="btn notme" id="tWho">🔑 不是我？換人登入</button>${isTeacher||CLOUD?` <button class="btn mini" id="tTch">教師後台</button>`:''}</div>${CLOUD?`<div class="cst">${esc(cloudStatus())}</div>`:''}</div>
    <div class="slots sel2">${SLOTSV.map((s,i)=>{if(!s)return`<button class="slot2 empty" data-s="${i}"><span class="em">＋</span><span class="tx"><b>建立新角色</b><small>空的角色欄位 ${i+1}</small></span></button>`;
      const r=rankOf(s.lv),C=CLASSES[s.cls];return`<button class="slot2 ${i===selSlot?'sel':''}" data-s="${i}" style="--rc:${r.c};--rg:${r.g};--cc:${CLS_COL[s.cls]||'#e8b84a'}"><span class="em">${CLS_IC[s.cls]||'✦'}</span><span class="tx"><b>${esc(s.name)}</b>${rankChip(s.lv,1)}<small>${C.n}・${s.sex==='f'?'女':'男'}・${VNAMES[s.homeV||0]}</small><small class="wp">⚔ ${esc(wNameOf(s))}</small></span><span class="lvb"><small>Lv</small>${s.lv}</span></button>`}).join('')}</div>
    <div class="btns selb"><button class="btn" id="tRen" ${SLOTSV[selSlot]?'':'disabled'}>改名</button><button class="btn" id="tDel" ${SLOTSV[selSlot]?'':'disabled'}>${delArm?'再按一次確認刪除':'刪除角色'}</button><button class="btn primary go" id="tGo" ${SLOTSV[selSlot]?'':'disabled'}>⚔ 進入遊戲</button></div>
