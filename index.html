@@ -11375,7 +11375,7 @@ if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout
     const low=x.toLowerCase();BAD.forEach(w=>{let i=low.indexOf(w),o=x;while(i>=0){o=o.slice(0,i)+'＊'.repeat(w.length)+o.slice(i+w.length);i=low.indexOf(w,i+w.length)}x=o});return x.replace(/幹/g,'＊')}
   window.chClean=clean;
   const RK=['青銅','白銀','黃金','白金','鑽石','星耀','傳說'],RKC=['#c98a52','#9aa8b8','#e0a800','#2bbf9f','#3b8ee0','#9b5de5','#ff4d6d'];
-  const M=new Map();let since=0,pin=null,open=true,top=[],rpsT=[],bossT=[],tab='chat',iv=null,first=true,busy=false,cool=0,lastStat='',statAt=0;
+  const M=new Map();let since=0,pin=null,open=true,top=[],tierT=[],rpsT=[],bossT=[],tab='chat',iv=null,first=true,busy=false,cool=0,lastStat='',statAt=0;
   const seen=()=>{try{return +localStorage.getItem('chSeen')||0}catch(e){return 0}};const setSeen=t=>{try{localStorage.setItem('chSeen',String(t))}catch(e){}};
   const st=document.createElement('style');st.textContent=`
 #btnCH{position:relative}#btnCH .chdot{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#ff7a00;color:#fff;font-size:12px;font-weight:900;line-height:20px;font-style:normal;box-shadow:0 0 0 2px #fff}
@@ -11409,7 +11409,7 @@ if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout
   async function poll(){if(!ok()||busy||document.hidden){btn();return}busy=true;
     try{const r=await cPost({a:'chget',since:since,key:tkey()||undefined});
       if(r&&r.ok){const news=[];(r.list||[]).forEach(m=>{if(!M.has(m.id)){M.set(m.id,m);if(!first&&(m.k==='n'||m.k==='t')&&m.t>Date.now()-5*60000)news.push(m)}since=Math.max(since,m.t)});
-        (r.del||[]).forEach(id=>M.delete(id));pin=r.pin||null;open=r.open!==false;top=r.top||[];rpsT=r.rps||[];bossT=r.boss||[];
+        (r.del||[]).forEach(id=>M.delete(id));pin=r.pin||null;open=r.open!==false;top=r.top||[];tierT=r.tier||[];rpsT=r.rps||[];bossT=r.boss||[];
         if(news.length&&!isOpen())ticker(news[news.length-1].x);first=false;if(isOpen())draw()}}catch(e){}
     busy=false;btn();stat()}
   function stat(){const S=sess();if(!S)return;const P=window.prog||{};const a=P.ax||{};const rk=a.rk||0;let lv=0;try{lv=window.AX&&AX.axLv?AX.axLv().l:(+localStorage.getItem('chLv')||0);if(lv)localStorage.setItem('chLv',lv)}catch(e){}
@@ -11437,7 +11437,7 @@ if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout
     else if(tab==='news'){const ns=all.filter(m=>m.k!=='c').reverse();L.dataset.t='news';I.innerHTML='';
       L.innerHTML=(ns.length?ns.map(item).join(''):'<div class="tip">還沒有最新戰報。<br>贏島主猜拳、打倒魔王、拿到傳說裝備或坐騎、競技場升段，都會上榜！</div>')}
     else{L.dataset.t='lb';I.innerHTML='';
-      L.innerHTML='<div class="tip" style="text-align:left;padding:6px 4px 10px;color:#4a6a8a">📖 <b>怎麼看排行？</b>　排名看右邊的 <b style="color:#1f5fa8">Lv（競技場等級）</b>，等級一樣再比段位。<br>彩色標籤（青銅→白銀→黃金→白金→鑽石→星耀→傳說）是「峽谷推塔」打出來的<b>段位</b>。</div>'+lbList('⚔️ 競技場最強（依等級排名）',top.slice().sort((a,b)=>((b[3]||0)-(a[3]||0))||((b[2]||0)-(a[2]||0))),r=>{const i=Math.min(6,Math.floor((r[2]||0)/5));return '<span class="rk" style="background:'+RKC[i]+'">'+E(r[1]||RK[i])+'</span><span class="v">Lv.'+(r[3]||0)+'</span>'},'還沒有人上榜，快去競技場！')
+      L.innerHTML='<div class="tip" style="text-align:left;padding:6px 4px 10px;color:#4a6a8a">📖 <b>兩個榜不一樣喔！</b><br>📈 <b style="color:#1f5fa8">等級榜</b>：比 <b>Lv（競技場等級）</b>，在競技場任何玩法答對題目都會升級。<br>⚔️ <b style="color:#b0306a">段位榜</b>：比「峽谷推塔」打出來的<b>段位</b>（青銅→白銀→黃金→白金→鑽石→星耀→傳說，每段 5 顆星）。</div>'+lbList('📈 等級榜（比 Lv）',top.slice().sort((a,b)=>((b[3]||0)-(a[3]||0))||((b[2]||0)-(a[2]||0))).filter(r=>(r[3]||0)>0).slice(0,10),r=>'<span class="v">Lv.'+(r[3]||0)+'</span>','還沒有人上榜，快去競技場答題！')+lbList('⚔️ 段位榜（比峽谷推塔）',(tierT.length?tierT:top.slice()).filter(r=>(r[2]||0)>0).sort((a,b)=>((b[2]||0)-(a[2]||0))||((b[3]||0)-(a[3]||0))).slice(0,10),(r=>{const i=Math.min(6,Math.floor((r[2]||0)/5)),st=i<6?(r[2]||0)%5:(r[2]||0)-30;return '<span class="rk" style="background:'+RKC[i]+'">'+E(r[1]||RK[i])+(i<6?' '+st+'★':' ★'+st)+'</span>'}),'還沒有人打過峽谷推塔，快去挑戰！')
         +lbList('✊ 猜拳贏島主最多',rpsT,r=>'<span class="v">'+r[4]+' 勝</span>','還沒有人贏過島主！')
         +lbList('👹 打倒魔王最多',bossT,r=>'<span class="v">'+r[5]+' 隻</span>','還沒有人打倒魔王！')+'<div class="tip">風雲榜每幾分鐘更新一次</div>'}
     L.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!confirm('刪除這則訊息？'))return;const r=await cPost({a:'chdel',key:tkey(),id:b.dataset.del});if(r&&r.ok){M.delete(b.dataset.del);draw()}});
