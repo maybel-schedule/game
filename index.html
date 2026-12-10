@@ -1730,7 +1730,7 @@ let AC=null;function sfx(kind){try{AC=AC||new (window.AudioContext||window.webki
 /* 掉落揭曉 */
 const FXQ=[];let fxOn=false;
 function gearReveal(g,title){FXQ.push([g,title]);if(!fxOn)nextFx()}
-function nextFx(){const it=FXQ.shift();if(!it){fxOn=false;return}fxOn=true;const [g,title]=it,r=RAR[g[2]],big=g[2]==='l'||g[2]==='x';if(big&&!/^skin_/.test(g[0]))try{window.chNews&&chNews('gear',{x:g[3],r:g[2],e:g[4]})}catch(e){}
+function nextFx(){const it=FXQ.shift();if(!it){fxOn=false;return}fxOn=true;const [g,title]=it,r=RAR[g[2]],big=g[2]==='l'||g[2]==='x';if(g[2]==='x'&&!/^skin_/.test(g[0]))try{window.chNews&&chNews('gear',{x:g[3],r:g[2],e:g[4]})}catch(e){}
   let ov=$('#gfx');if(!ov){ov=document.createElement('div');ov.id='gfx';document.body.appendChild(ov)}
   const parts=Array.from({length:big?46:26},(_,i)=>{const a=Math.random()*360,d=120+Math.random()*(big?260:170),s=4+Math.random()*(big?10:6);return '<i class="gp" style="--a:'+a+'deg;--d:'+d+'px;--s:'+s+'px;--dl:'+(0.5+Math.random()*0.4)+'s;background:'+(i%3?r[1]:'#fff6b0')+'"></i>'}).join('');
   ov.className='r'+g[2];ov.style.setProperty('--rc',r[1]);
@@ -1888,7 +1888,7 @@ function bossAnswer(btn){const hb=$('#hintB');if(hb)hb.remove();const q=quiz,Q=q
   const win=q.bhp<=0,lose=q.php<=0;const top=pbody.querySelector('.boss');if(top)top.outerHTML=bossHead();const e=$('#bossE');if(e&&ok)e.classList.add('hit');if(window.arenaHit){arenaHit(ok,ok?d:34,crit,win);const S=$('#eggS'),cv=document.querySelector('#arena canvas');if(window.bfx)setTimeout(()=>bfx(ok,ok?d:(msg.indexOf('🛡')>=0?0:34),crit,ok?S:cv,win),ok?220:260);const sy=$('#eggSay');if(sy)sy.textContent=ok?(crit?'嗚哇！暴擊好痛！':'可惡…'):(msg.indexOf('🛡')>=0?'被護盾擋住了！？':'哈哈哈！吃我一招！')}else if(window.bfx)bfx(ok,ok?d:(msg.indexOf('🛡')>=0?0:34),crit,e,win);
   $('#fbwrap').innerHTML='<div class="fb '+(ok?'ok':'no')+'"><b>'+msg+'</b>'+(ok?'<span><b>📘 解析：</b>'+esc(Q.e)+'</span>':xHelp(Q,btn.dataset.v))+'<button class="primary" id="next" type="button">'+(win?'🏆 打倒 Boss！看結果':lose?'看結果':ok?'繼續攻擊 →':'下一題（類似題）→')+'</button></div>';bindLab($('#fbwrap'));
   const nx=$('#next');nx.onclick=()=>{q.answered=false;if(win||lose){bossEnd(win);return}q.list.push(mastNext());q.i=q.list.length-1;renderQ()};nx.scrollIntoView({block:'nearest',behavior:'smooth'})}
-function bossEnd(win){const q=quiz,U=q.U,B=BOSS[U.key];if(win)try{window.chNews&&chNews('boss',{x:B[0]})}catch(e){}if(window.arenaHide){if(!win)arenaBanner('<small>DEFEAT…</small>'+esc(B[0])+' 太強了！收集更多裝備再來！','lose',1200);setTimeout(arenaHide,win?1300:1200)}endQuiz();prog.boss=prog.boss||{};let gm='';
+function bossEnd(win){const q=quiz,U=q.U,B=BOSS[U.key];if(win&&!(prog.boss&&prog.boss[U.key]))try{window.chNews&&chNews('boss',{x:B[0]})}catch(e){}if(window.arenaHide){if(!win)arenaBanner('<small>DEFEAT…</small>'+esc(B[0])+' 太強了！收集更多裝備再來！','lose',1200);setTimeout(arenaHide,win?1300:1200)}endQuiz();prog.boss=prog.boss||{};let gm='';
   if(win){const first=!prog.boss[U.key];prog.boss[U.key]=Math.max(prog.boss[U.key]||0,Date.now());save();checkAch();const gx=GEAR.find(g=>g[6]==='u:'+U.key);if(first&&gx&&prog.gear[gx[0]])gm=gearHTML(gx,true).replace('🎁 獲得新裝備','🏅 打倒 Boss！解鎖限定裝備');const ac=q.list.length?q.correct/q.list.length:0,cx={acc:ac,prog:''};gm=tierMsg(cx,dropTier(cx))+gm;if(first){const d=gearDrop('flag',cx);if(d)gm+=gearHTML(d,true);if(window.vhGive&&Math.random()<0.6){const k=vhGive(null,'👹 打倒 '+B[0]+'！掉落飛行坐騎');gm+='<div class="rfbox bossbox"><b>🛩️ 掉落飛行坐騎：'+VEH[k][0]+' '+VEH[k][1]+'！</b><span>可以用 3 次登入，整段時間都能飛，直接飛到想去的島！</span></div>'}gm+=bossTip(U)}else gm+=bossChest(U,q)}else if(window.rewardHTML)gm+=rewardHTML(q.correct,q.list.length,undefined,isGuess(q.fast||0,q.nans||0));
   pbody.innerHTML='<div class="result"><div class="big'+(win?' on':'')+'">'+(win?'🏆':B[1])+'</div><h3>'+(win?'打倒了 '+B[0]+'！':'被 '+B[0]+' 打敗了…')+'</h3><div class="scoreN">答對 '+q.correct+' / '+q.list.length+'</div><p>'+(win?'你把第'+U.unit+'單元的觀念都弄懂了！':'回去看看解析、做做實驗，收集更多卡片和裝備讓自己變強，再來挑戰！')+'</p>'+gm+powerHTML()+'<div class="row" style="width:100%"><button class="secondary" id="r1" type="button">回到群島</button><button class="primary" id="r2" type="button">再挑戰一次</button></div></div>';
   const r=pbody.querySelector('.result');if(r)bindWear(r);if(win&&window.celebrate)try{window.celebrate(U.key+'1')}catch(e){}
@@ -4903,7 +4903,7 @@ function vhPermPick(){const gf=document.getElementById('gfx');if(gf&&!gf.hidden)
 window.vhPermPick=vhPermPick;
 function vhTotal(){const V=vhCnt();return Object.keys(VEH).reduce((a,k)=>a+(V[k]||0),0)}
 function vhGive(kind,why){const V=vhCnt();kind=kind||Object.keys(VEH)[Math.floor(Math.random()*3)];V[kind]=(V[kind]||0)+VH_N;save();setTimeout(()=>vhReveal(kind,why),1600);vhBtn();return kind}
-function vhReveal(kind,why){const gf=document.getElementById('gfx');if(gf&&!gf.hidden){setTimeout(()=>vhReveal(kind,why),800);return}const v=VEH[kind];try{if(v&&window.chNews)chNews('mount',{x:v[1]})}catch(e){}let o=document.getElementById('vhR');if(!o){o=document.createElement('div');o.id='vhR';document.body.appendChild(o)}
+function vhReveal(kind,why){const gf=document.getElementById('gfx');if(gf&&!gf.hidden){setTimeout(()=>vhReveal(kind,why),800);return}const v=VEH[kind];try{if(v&&window.chNews&&/永久/.test(why||''))chNews('mount',{x:v[1]})}catch(e){}let o=document.getElementById('vhR');if(!o){o=document.createElement('div');o.id='vhR';document.body.appendChild(o)}
   o.innerHTML='<div class="vhbox"><small>'+esc(why||'獲得飛行坐騎！')+'</small><div class="vhic">'+v[0]+'</div><b>'+v[1]+'</b><span>'+v[2]+'</span><em>'+(vhPermRaw().includes(kind)?'<b>永久</b>坐騎：每次登入都能飛，不用走橋，直接飛到想去的島！':(vhTemp()&&vhTemp().k===kind)?'<b>限時</b>坐騎：到 '+(new Date(vhTemp().u).getMonth()+1)+'/'+new Date(vhTemp().u).getDate()+' 前，每次登入都能飛！':'可以用 <b>'+VH_N+'</b> 次登入：那次登入整段時間都能飛，不用走橋，直接飛到想去的島！')+'</em><div class="row"><button type="button" class="secondary" id="vhOk">收下</button><button type="button" class="primary" id="vhGo">立刻起飛 🛫</button></div></div>';o.hidden=false;void o.offsetWidth;o.classList.add('go');
   if(window.sfx)try{sfx('l')}catch(e){}$('#vhOk').onclick=()=>{o.hidden=true};$('#vhGo').onclick=()=>{o.hidden=true;if(window.closePanel)try{closePanel()}catch(e){}vhUse(kind)}}
 /* 開始使用：扣 1 次登入，這次登入都能飛 */
@@ -10507,7 +10507,7 @@ setTimeout(function(){try{if(!window.cSess||!window.BroadcastChannel)return;var 
         const m=r==='T'?'平手！再來一次':r==='W'?'🎉 你贏了這一局！':'😆 島主贏了這一局！';busy=me<2&&op<2?false:true;draw(m,h,o,r);try{if(window.sfx)sfx(r==='W'?'l':r==='L'?'no':'c')}catch(e){}
         if(me>=2||op>=2)setTimeout(end,1100)};tk()}
     function end(){const W=me>=2;let h='';const more=rpsLeft()?'今天還可以再比 1 場！':'明天再來挑戰！';
-      if(W){prog.rps.w=WN()+1;try{window.chNews&&chNews('rps',{w:WN()})}catch(e){}if(WN()>=GOAL&&!prog.rps.t20){prog.rps.t20=1;mile=true}save();try{if(window.cSync)cSync(true)}catch(e){}try{if(window.sfx)sfx('up')}catch(e){}
+      if(W){prog.rps.w=WN()+1;try{if(WN()%5===0)window.chNews&&chNews('rps',{w:WN()})}catch(e){}if(WN()>=GOAL&&!prog.rps.t20){prog.rps.t20=1;mile=true}save();try{if(window.cSync)cSync(true)}catch(e){}try{if(window.sfx)sfx('up')}catch(e){}
         h='<div class="rpsb"><div class="rpsbig">🏆</div><div class="rpst">你打敗了島主！</div><p>累積贏島主 <b>'+Math.min(WN(),GOAL)+' / '+GOAL+'</b> 場'+(prog.rps.t20&&!mile?' ✅':'')+'<br><small>'+(prog.rps.t20?'你已經是 '+rpsTitle()+' 了！':'滿 '+GOAL+' 場就能拿到稱號 '+rpsTitle()+'＋10 天坐騎三選一')+'</small></p><button class="primary" type="button" data-x>太棒了！</button></div>';
         try{if(window.teacherCheer)teacherCheer('哇！你好厲害，竟然贏了我！')}catch(e){}}
       else{let e='';try{if(window.chestAdd){chestAdd(1);e='<br><small>安慰獎：寶箱能量 +1</small>'}}catch(x){}
@@ -11388,7 +11388,7 @@ if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout
 #chBox .cm{display:flex;flex-direction:column;align-items:flex-start;max-width:86%}#chBox .cm.me{align-self:flex-end;align-items:flex-end}
 #chBox .cm .nm{font-size:12px;font-weight:900;color:#4a6a8a;margin:0 6px 2px}#chBox .cm .bb{background:#fff;border:1px solid #d5e5f5;border-radius:16px;padding:7px 12px;font-size:16px;line-height:1.5;word-break:break-word}#chBox .cm.me .bb{background:#d7f5df;border-color:#a9e2b8}
 #chBox .cm small{font-size:11px;color:#8aa;margin:1px 6px}#chBox .cm.tc .bb{background:#ffe9f3;border-color:#f6a8c8;font-weight:800}
-#chBox .cn{align-self:center;max-width:94%;background:linear-gradient(90deg,#fff6d8,#ffe7b0);border:1px solid #f2c96b;border-radius:14px;padding:6px 12px;font-size:14px;font-weight:800;color:#7a4a00;text-align:center}#chBox .cn small{display:block;font-weight:600;color:#a78640;font-size:11px}
+#chBox .cn{align-self:center;max-width:94%;background:linear-gradient(90deg,#fff6d8,#ffe7b0);border:1px solid #f2c96b;border-radius:14px;padding:6px 12px;font-size:14px;font-weight:800;color:#7a4a00;text-align:center}#chBox .cn small{display:block;font-weight:600;color:#a78640;font-size:11px}#chBox .cn.sq{background:linear-gradient(90deg,#3d1650,#6a2a6a);border:1px solid #f0c060;color:#ffe08a;box-shadow:0 0 10px rgba(200,120,220,.35)}#chBox .cn.sq::before{content:'⚔️ 冒險大陸｜';color:#ffb0e0}#chBox .cn.sq small{color:#e0b8f0}#chTick.sq{background:linear-gradient(90deg,#3d1650,#6a2a6a)!important;color:#ffe08a!important;border:1px solid #f0c060!important}
 #chBox .ta{display:inline-flex;gap:4px;margin-left:6px}#chBox .ta button{border:0;background:#eee;border-radius:8px;font-size:12px;padding:2px 6px;cursor:pointer}
 #chBox .chi{border-top:1px solid #d5e5f5;padding:8px;background:#fff}#chBox .chq{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}#chBox .chq button{flex:none;border:1px solid #cfe0f0;background:#f3f9ff;border-radius:999px;padding:5px 10px;font-size:15px;cursor:pointer}
 #chBox .chr{display:flex;gap:6px}#chBox .chr input{flex:1;min-width:0;font-size:17px;padding:10px 12px;border:2px solid #cfe0f0;border-radius:14px}#chBox .chr button{border:0;background:#1f8ac4;color:#fff;font-weight:900;font-size:16px;border-radius:14px;padding:0 16px;cursor:pointer}#chBox .chr button:disabled{opacity:.5}
@@ -11405,7 +11405,7 @@ if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout
   const isOpen=()=>{const o=document.getElementById('chBox');return !!(o&&!o.hidden)};
   const meTag=()=>{const S=sess();return S?String(S.cls)+'-'+String(parseInt(S.seat,10)):''};
   let tickAt=0;function ticker(x){if(Date.now()-tickAt<10000)return;tickAt=Date.now();let t=document.getElementById('chTick');if(!t){t=document.createElement('div');t.id='chTick';document.body.appendChild(t)}
-    t.textContent='📣 '+x;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),3000)}
+    const sq=/冒險大陸/.test(x);t.classList.toggle('sq',sq);t.textContent=(sq?'⚔️ ':'📣 ')+x;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),3000)}
   async function poll(){if(!ok()||busy||document.hidden){btn();return}busy=true;
     try{const r=await cPost({a:'chget',since:since,key:tkey()||undefined});
       if(r&&r.ok){const news=[];(r.list||[]).forEach(m=>{if(!M.has(m.id)){M.set(m.id,m);if(!first&&(m.k==='n'||m.k==='t')&&m.t>Date.now()-5*60000)news.push(m)}since=Math.max(since,m.t)});
@@ -11425,7 +11425,7 @@ if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout
     draw();clearInterval(iv);iv=setInterval(poll,8000);poll()}
   function hide(){const o=document.getElementById('chBox');if(o)o.hidden=true;clearInterval(iv);iv=setInterval(poll,60000);btn()}
   function item(m){const me=m.c&&(m.c+'-'+parseInt((m.id.split('-')[2]||''),10))===meTag();
-    if(m.k==='n')return '<div class="cn">'+E(m.x)+'<small>'+tm(m.t)+'</small></div>';
+    if(m.k==='n')return '<div class="cn'+(/冒險大陸/.test(m.x)?' sq':'')+'">'+E(m.x)+'<small>'+tm(m.t)+'</small></div>';
     const ta=tkey()&&m.k==='c'?'<span class="ta"><button type="button" data-del="'+E(m.id)+'">🗑</button><button type="button" data-mu="'+E(m.id)+'">🔇</button></span>':(tkey()&&m.k==='t'?'<span class="ta"><button type="button" data-del="'+E(m.id)+'">🗑</button></span>':'');
     return '<div class="cm'+(me?' me':'')+(m.k==='t'?' tc':'')+'"><span class="nm">'+E(m.n)+ta+'</span><div class="bb">'+E(m.x)+'</div><small>'+tm(m.t)+'</small></div>'}
   function lbList(title,rows,fmt,empty){return '<div class="lb"><h3>'+title+'</h3>'+(rows.length?'<ol>'+rows.map((r,i)=>'<li><span class="no">'+(['🥇','🥈','🥉'][i]||(i+1))+'</span><span>'+E(r[0])+'</span>'+fmt(r)+'</li>').join('')+'</ol>':'<div class="tip">'+empty+'</div>')+'</div>'}
