@@ -60,6 +60,21 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 #hud.gmhud #hName{font-size:1.1em;letter-spacing:.04em;white-space:nowrap;flex:none}
 #hud.gmhud #hLv{white-space:nowrap}
 #hud.gmhud #hLv{border-color:#ffd27a!important;font-weight:900}
+.gmtag{position:fixed;left:0;top:0;z-index:6;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:3px;transform-origin:50% 100%;will-change:transform}
+.gmtag .ttl{position:relative;display:inline-block;padding:2px;border-radius:999px}
+.gmtag .ttl>span{position:relative;display:flex;align-items:center;gap:5px;border-radius:999px;overflow:hidden;white-space:nowrap}
+.gmtag .ttl b{font:900 17px "Noto Sans TC",sans-serif;letter-spacing:.06em;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.gmtag .ttl.town{background:linear-gradient(90deg,#fff6b0,#ffb300,#ff6ad5,#7ad7ff,#fff6b0);background-size:300% 100%;animation:ttrb 2.4s linear infinite;filter:drop-shadow(0 0 6px #ffd23f) drop-shadow(0 0 12px rgba(255,120,220,.7)) drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+.gmtag .ttl.town>span{background:linear-gradient(135deg,#3a1660,#120a2a 60%,#4a1d10);padding:6px 20px 6px 14px}
+.gmtag .ttl.town b{background-image:linear-gradient(90deg,#fff8d0,#ffd23f,#ffa8e8,#bfefff,#fff8d0);background-size:300% 100%;animation:ttrb 2s linear infinite}
+.gmtag .ttl.town i{font-style:normal;font-size:16px;animation:tcrown 1.6s ease-in-out infinite;display:inline-block}
+.gmtag .ttl.town>span::after{content:"";position:absolute;top:0;bottom:0;width:35%;left:-40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);animation:ttsh 1.8s ease-in-out infinite}
+.gmtag .ttl.town em{position:absolute;font-style:normal;color:#fff6b0;text-shadow:0 0 6px #ffd23f;font-size:11px;animation:ttw 1.4s ease-in-out infinite}
+.gmtag .ttl.town .sp1{left:6px;top:1px}.gmtag .ttl.town .sp2{right:9px;top:0;animation-delay:.5s}.gmtag .ttl.town .sp3{right:30%;bottom:0;font-size:9px;animation-delay:.9s}
+.gmtag .gmnm{font:900 16px "Noto Sans TC",sans-serif;color:#fff;text-shadow:0 0 3px #3a1660,0 0 3px #3a1660,0 1px 2px #000,0 0 8px rgba(255,170,230,.8)}
+@keyframes ttrb{to{background-position:300% 0}}@keyframes tcrown{50%{transform:translateY(-2px) scale(1.15)}}
+@keyframes ttsh{0%{left:-40%}60%,100%{left:120%}}@keyframes ttw{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1.25)}}
+body.fighting .gmtag{display:none!important}
 .rchip{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:999px;font:900 13px "Noto Serif TC",serif;color:var(--rc);background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.55));border:1px solid var(--rc);box-shadow:0 0 10px color-mix(in srgb,var(--rc) 45%,transparent),inset 0 0 8px color-mix(in srgb,var(--rg) 70%,transparent);text-shadow:0 0 6px color-mix(in srgb,var(--rc) 60%,transparent);white-space:nowrap}
 .rchip.sm{font-size:11.5px;padding:1px 7px}
 /* 角色選擇 */
@@ -931,7 +946,7 @@ const pos={x:SITES[0][0]+.5,y:SITES[0][1]+2.6,face:Math.PI,walk:0,moving:false,i
 const cv=$('cv');
 let GFX='mid';try{GFX=localStorage.getItem('sciQuestLand_gfx')||(matchMedia('(pointer:coarse)').matches?'mid':'high')}catch(e){}
 const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,GFX==='high'?1.6:GFX==='mid'?1.25:1));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,GFX==='high'?2:GFX==='mid'?1.6:1));
 renderer.shadowMap.enabled=GFX!=='low';renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();
 scene.background=new THREE.Color('#a9d4a6');scene.fog=new THREE.Fog(scene.background.clone(),36,82);
@@ -1054,7 +1069,7 @@ for(let v=0;v<4;v++){const f=new THREE.Group();f.position.set(W2(SITES[v][0]),0,
  inst(coneB,mat('#3b302c'),M.volc,false);inst(coneB,glow('#ff7a2a'),M.glow,false);inst(geoBase(new THREE.CylinderGeometry(.85,1,1,8),1),mat('#c27a45'),M.mesa,false)}
 
 /* ================= 模型 ================= */
-function textSprite(text,{size=28,color='#fff',bg=null,scale=.011}={}){const c=document.createElement('canvas'),x=c.getContext('2d'),font=`800 ${size}px ${FONT}`;x.font=font;const w=Math.ceil(x.measureText(text).width)+(bg?24:14),h=size+(bg?18:14);c.width=w;c.height=h;x.font=font;x.textAlign='center';x.textBaseline='middle';
+function textSprite(text,{size=28,color='#fff',bg=null,scale=.011}={}){const c=document.createElement('canvas'),x=c.getContext('2d'),font=`800 ${size}px ${FONT}`,SS=2;x.font=font;const w=Math.ceil(x.measureText(text).width)+(bg?24:14),h=size+(bg?18:14);c.width=w*SS;c.height=h*SS;x.scale(SS,SS);x.font=font;x.textAlign='center';x.textBaseline='middle';
   if(bg){x.fillStyle=bg;x.strokeStyle='#2b1d12';x.lineWidth=4;x.beginPath();x.arc(w/2,h/2,Math.min(w,h)/2-3,0,Math.PI*2);x.fill();x.stroke();x.fillStyle=color;x.fillText(text,w/2,h/2+1)}
   else{x.lineWidth=6;x.strokeStyle='#2b1d12';x.strokeText(text,w/2,h/2);x.fillStyle=color;x.fillText(text,w/2,h/2)}
   const t=new THREE.CanvasTexture(c);t.minFilter=THREE.LinearFilter;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));s.scale.set(w*scale,h*scale,1);s.renderOrder=10;s.layers.set(1);return s}
@@ -2160,7 +2175,7 @@ function updateCamera(dt,t){
   skyMat.uniforms.bot.value.copy(scene.background);skyMat.uniforms.top.value.copy(scene.background).lerp(new THREE.Color(mode==='title'?'#2a2440':'#5a8fd0'),.55);skyDome.position.copy(camera.position);clouds.position.x=(t*1.2)%60;
   for(let i=floats.length-1;i>=0;i--){const f=floats[i];f.t+=dt;f.p.y+=dt*1.2;tmpV.copy(f.p).project(camera);f.e.style.left=((tmpV.x+1)/2*cw)+'px';f.e.style.top=((1-tmpV.y)/2*ch)+'px';f.e.style.opacity=String(Math.min(1,2.2-f.t*2.2));if(f.t>1){f.e.remove();floats.splice(i,1)}}}
 let last=performance.now();
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000,rdt=Math.min(1,(now-(frame.lt||now))/1000);frame.lt=now;if(mode!=='title'&&P){tickTimers(rdt);if(mode==='play')worldTick(rdt);if(mode==='battle')battleTick(rdt)}if(P&&P.gm)gmTick();if(mode==='play')update(dt);animate(dt,t);updateCamera(dt,t);renderer.render(scene,camera);if((frame.mc=(frame.mc||0)+1)%3===0)drawMini(t);try{perfTick(rdt)}catch(e){}requestAnimationFrame(frame)}
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000,rdt=Math.min(1,(now-(frame.lt||now))/1000);frame.lt=now;if(mode!=='title'&&P){tickTimers(rdt);if(mode==='play')worldTick(rdt);if(mode==='battle')battleTick(rdt)}if(P&&P.gm)gmTick();try{gmTags()}catch(e){}if(mode==='play')update(dt);animate(dt,t);updateCamera(dt,t);renderer.render(scene,camera);if((frame.mc=(frame.mc||0)+1)%3===0)drawMini(t);try{perfTick(rdt)}catch(e){}requestAnimationFrame(frame)}
 
 /* ================= 保持流暢：自動偵測卡頓，降低畫質 ================= */
 const PERF={st:GFX==='low'?2:0,acc:0,n:0,t:0,warm:6};
@@ -2187,13 +2202,20 @@ function gmTitleSprite(name){const S=2,W=560*S,H=150*S,c=document.createElement(
   x.shadowColor='rgba(255,150,220,.9)';x.shadowBlur=14;x.lineWidth=6;x.strokeStyle='#2a0a2a';x.strokeText(`✦ ${GMT.n} ✦`,cx,ry+rh/2+1);x.fillStyle=tg;x.fillText(`✦ ${GMT.n} ✦`,cx,ry+rh/2+1);x.shadowBlur=0;
   /* 名字 */x.font=`900 26px ${FONT}`;x.lineWidth=6;x.strokeStyle='#2a0a2a';x.strokeText(name,cx,138-4);const ng=x.createLinearGradient(0,122,0,146);ng.addColorStop(0,'#fff');ng.addColorStop(1,'#ffc4ec');x.fillStyle=ng;x.fillText(name,cx,138-4);
   const t=new THREE.CanvasTexture(c);t.minFilter=THREE.LinearFilter;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));const sc=.0072;s.scale.set(w*sc,h*sc,1);s.renderOrder=11;s.layers.set(1);return s}
-function gmDecor(g,top,name){const lb=gmTitleSprite(name);lb.position.y=top+.78;g.add(lb);
+function gmDecor(g,top,name){const lb=new THREE.Object3D();lb.position.y=top+.62;g.add(lb);
+  const tag=document.createElement('div');tag.className='gmtag';tag.innerHTML='<div class="ttl town"><span><i>👑</i><b>'+GMT.n+'</b><em class="sp1">✦</em><em class="sp2">✧</em><em class="sp3">✦</em></span></div><div class="gmnm">'+esc(name)+'</div>';document.body.appendChild(tag);lb.userData.tag=tag;
   const halo=new THREE.Mesh(new THREE.TorusGeometry(.32,.035,8,40),new THREE.MeshBasicMaterial({color:'#ffe08a',transparent:true,opacity:.95,blending:THREE.AdditiveBlending,depthWrite:false}));halo.rotation.x=Math.PI/2;halo.position.y=top+.12;g.add(halo);
   const rg=new THREE.Mesh(new THREE.RingGeometry(.7,.92,48),new THREE.MeshBasicMaterial({color:'#ff9ad5',transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));rg.rotation.x=-Math.PI/2;rg.position.y=.05;g.add(rg);
   const pts=[];for(let i=0;i<14;i++){const m=new THREE.Mesh(new THREE.OctahedronGeometry(.045),new THREE.MeshBasicMaterial({color:i%2?'#ffe08a':'#ffb0e0',transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));m.userData.a=i/14*Math.PI*2;m.userData.h=Math.random();g.add(m);pts.push(m)}
   GMH.push({g,halo,rg,lb,pts,top,y0:lb.position.y})}
-function gmFx(t){for(let i=GMH.length-1;i>=0;i--){const o=GMH[i];if(!o.g.parent){GMH.splice(i,1);continue}
-  o.halo.position.y=o.top+.12+Math.sin(t*2.2)*.04;o.halo.material.opacity=.7+Math.sin(t*4)*.25;o.rg.rotation.z=t*.8;o.rg.material.opacity=.4+Math.sin(t*2)*.15;o.lb.position.y=o.y0+Math.sin(t*1.6)*.05;
+const _gv=new THREE.Vector3();
+function gmTags(){for(let i=GMH.length-1;i>=0;i--){const o=GMH[i],tag=o.lb.userData.tag;if(!tag)continue;
+  let on=!!o.g.parent&&mode==='play';let p=o.g;while(on&&p){if(p.visible===false)on=false;p=p.parent}
+  if(on){o.lb.getWorldPosition(_gv);const d=_gv.distanceTo(camera.position);_gv.project(camera);if(_gv.z>1||_gv.z<-1||Math.abs(_gv.x)>1.2||Math.abs(_gv.y)>1.2)on=false;
+    else{const r=cv.getBoundingClientRect(),x=r.left+(_gv.x+1)/2*r.width,y=r.top+(1-_gv.y)/2*r.height,sc=Math.max(.55,Math.min(1.25,14/d));tag.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) translate(-50%,-100%) scale('+sc.toFixed(3)+')'}}
+  tag.style.display=on?'':'none';if(!o.g.parent){tag.remove();o.lb.userData.tag=null}}}
+function gmFx(t){for(let i=GMH.length-1;i>=0;i--){const o=GMH[i];if(!o.g.parent){if(o.lb.userData.tag){o.lb.userData.tag.remove();o.lb.userData.tag=null}GMH.splice(i,1);continue}
+  o.halo.position.y=o.top+.12+Math.sin(t*2.2)*.04;o.halo.material.opacity=.7+Math.sin(t*4)*.25;o.rg.rotation.z=t*.8;o.rg.material.opacity=.4+Math.sin(t*2)*.15;
   for(const m of o.pts){const a=m.userData.a+t*1.1,hh=((m.userData.h+t*.25)%1);m.position.set(Math.cos(a)*.62,.1+hh*(o.top+.3),Math.sin(a)*.62);m.material.opacity=Math.sin(hh*Math.PI);m.rotation.y=t*3}}}
 /* 島主：什麼都全開＋無敵 */
 function gmMax(p){p.lv=50;p.xp=0;p.gold=99999;p.pot=99;p.pot2=99;p.mp1=99;p.mp2=99;p.invis=99;p.home=99;p.keys=99;p.sw=99;p.sa=99;p.bsw=99;p.bsa=99;
