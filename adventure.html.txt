@@ -512,8 +512,8 @@ const VNAMES=['晨光村','霜雪村','熔爐鎮','沙岩城'];
 const ROOFC=['#b84a32','#3f6fb5','#7a3a2a','#c08a3a'];
 const BIOMES=[
   {n:'翠綠森林',unit:'小節題目',sky:'#a9d4a6',lv:'1–7',cliff:'#6f7a5a',
-   mons:[['綠色史萊姆','blob',{c:'#5ac85a'},1,'n',['黏黏凝膠',5,'#5ac85a'],'heat1'],['森林哥布林','gob',{c:'#6a5a3a',skin:'#7aa04a'},1,'n',['哥布林的木棒',6,'#8a5a32'],'heat2'],['毒蘑菇怪','mush',{c:'#c8414b'},2,'n',['毒蘑菇傘',7,'#c8414b'],'heat3'],
-     ['吸血蝙蝠','bat',{c:'#4a3a5a'},2,'n',['蝙蝠翅膀',8,'#6a5a7a'],'weather1'],['狂暴野豬','beast',{kind:'boar',c:'#6a4a32'},3,'n',['野豬獠牙',9,'#f0e6d0'],'weather2'],['狗頭人','kobold',{c:'#5a6a3a',fur:'#a07a4a'},3,'n',['狗頭人的匕首',10,'#9a9aa0'],'weather3'],
+   mons:[['綠色史萊姆','blob',{c:'#5ac85a'},1,'n',['黏黏凝膠',5,'#5ac85a'],'heat1'],['森林哥布林','gob',{c:'#6a5a3a',skin:'#7aa04a'},1,'n',['哥布林的木棒',6,'#8a5a32'],'heat2'],['毒蘑菇怪','mush',{c:'#c8414b'},1,'n',['毒蘑菇傘',7,'#c8414b'],'heat3'],
+     ['吸血蝙蝠','bat',{c:'#4a3a5a'},2,'n',['蝙蝠翅膀',8,'#6a5a7a'],'weather1'],['狂暴野豬','beast',{kind:'boar',c:'#6a4a32'},2,'n',['野豬獠牙',9,'#f0e6d0'],'weather2'],['狗頭人','kobold',{c:'#5a6a3a',fur:'#a07a4a'},2,'n',['狗頭人的匕首',10,'#9a9aa0'],'weather3'],
      ['巨型螞蟻','ant',{c:'#7a2a1a'},4,'f',['螞蟻觸角',12,'#7a2a1a'],'earth1'],['森林毒蜘蛛','spider',{c:'#3a5a2a',eye:'#ffd24a'},5,'f',['蜘蛛絲',13,'#e8e8e8'],'earth2'],['古樹精','ent',{c:'#6b4a2a',leaf:'#4a8a3a'},5,'f',['樹精的枝條',14,'#6b4a2a'],'earth3'],
      ['電光瓢蟲','blob',{c:'#e8c12a',f:'spark'},6,'f',['瓢蟲甲殼',15,'#e8c12a'],'magnet1'],['磁石史萊姆','blob',{c:'#c8414b',f:'magnet'},6,'f',['磁性凝膠',16,'#c8414b'],'magnet2'],['雷電狼','beast',{kind:'wolf',c:'#6a7a8c',spark:1},7,'f',['雷電狼皮',18,'#6a7a8c'],'magnet3']],
    elite:['精英 雷電狼王','beast',{kind:'wolf',c:'#3d4a5c',spark:1},7,'f',['狼王之牙',60,'#fff3c8'],'*'],boss:['鐵甲磁力熊','beast',{kind:'bear',c:'#6b4a32',armor:'#8d96a3'},8]},
@@ -742,14 +742,26 @@ const KEYB='sciQuestLand_bank2',KEY='sciQuestLand_v3';
 let bankText='',bankOnly=false;
 try{const b=JSON.parse(localStorage.getItem(KEYB));if(b&&typeof b.text==='string'){bankText=b.text;bankOnly=!!b.only}}catch(e){}
 let CUSTOM=parseBank(bankText);
+/* 題目不重複：每位玩家記住出過的題目（存在角色存檔 P.qs，重新整理、換關卡都記得）。
+   同一類題目要全部出完一輪，才會清掉記錄、重新洗牌；內容一樣的題目只算一題。 */
 let decks={};
-function deck(key,build){let d=decks[key];if(!d||!d.length){const a=build();if(!a.length)return null;d=decks[key]=shuffle(a.slice());if(typeof d[0]==='object')d.sort((x,y)=>qAge(y)-qAge(x))}
-  let q=d.pop();if(q&&typeof q==='object'&&P&&P.qh){for(let k=0;k<6&&d.length&&qAge(q)&&(P.qn|0)-qAge(q)<40;k++){d.unshift(q);q=d.pop()}}return q}
+const qNorm=s=>String(s==null?'':s).replace(/[\s\u3000，。、？！?!,.「」『』（）()：:；;]/g,'');
+const qHash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)};
+const iKey=x=>qHash(typeof x==='string'?'ma|'+x:Array.isArray(x)?'cl|'+x[0]+'|'+x[1].h+'|'+(x[1].T||[]).join(','):x.b&&x.it?'so|'+x.s+'|'+x.t:x.it?'or|'+x.s+'|'+x.t+'|'+x.it.join(','):'q|'+qNorm(x.q));
+let QS0={},qLast='';const qStore=()=>P?(P.qs=P.qs||{}):QS0;
+function deck(key,build){let pool=decks[key];if(!pool){const seen=new Set();pool=[];for(const x of build()){const k=iKey(x);if(seen.has(k))continue;seen.add(k);pool.push({x,k})}if(!pool.length)return null;decks[key]=pool}
+  const S=qStore();let left=pool.filter(o=>!S[o.k]);
+  if(!left.length){for(const o of pool)delete S[o.k];left=pool.length>1?pool.filter(o=>o.k!==qLast):pool.slice()}
+  const o=left[Math.floor(Math.random()*left.length)];S[o.k]=1;qLast=o.k;return o.x}
+/* 配對題：同一小節的名詞，先出還沒配對過的，全部用過才重來 */
+function pickPairs(id,arr,n){const S=qStore(),ks=arr.map(p=>qHash('mp|'+id+'|'+p[0]));let un=shuffle(arr.map((_,i)=>i).filter(i=>!S[ks[i]]));
+  if(un.length<n){const keep=un.slice();ks.forEach(k=>delete S[k]);const rest=shuffle(arr.map((_,i)=>i).filter(i=>!keep.includes(i)));un=keep.concat(rest)}
+  const ch=un.slice(0,n);ch.forEach(i=>S[ks[i]]=1);return ch.map(i=>arr[i])}
 function genMc(sc){const ids=scopeSecs(sc);const multi=!sc||sc==='*'||sc.includes('+')||!SEC[sc];
   if(bankOnly&&CUSTOM.length)return deck('cu',()=>CUSTOM);
   return deck('mc|'+sc,()=>{const a=[];ids.forEach(id=>{const b0=[];SEC[id].mc.forEach(x=>b0.push({t:'mc',u:secTag(id),q:x[0],o:x[1],a:x[2],e:x[3]||''}));try{b0.push(...simQ(id))}catch(e){}a.push(...pad4Sec(id,b0))});if(multi)a.push(...CUSTOM);return a})}
 function genTbl(sc){return deck('tb|'+sc,()=>{const a=[];scopeSecs(sc).forEach(id=>pad4Sec(id,SEC[id].tbl.map(x=>({t:'tbl',u:(x[5]&&x[5].length?QTN.tbl:'閱讀素養・情境題')+'｜'+secTag(id),cat:x[0],q:x[1],o:x[2],a:x[3],e:x[4]||'',tb:x[5]}))).forEach(q=>a.push(q)));return a})}
-function genMatch(sc,np){const id=deck('ma|'+sc,()=>scopeSecs(sc).filter(id=>SEC[id].match.length>=4));if(!id)return null;const pr=shuffle(SEC[id].match.slice()).slice(0,np||4);
+function genMatch(sc,np){const id=deck('ma|'+sc,()=>scopeSecs(sc).filter(id=>SEC[id].match.length>=4));if(!id)return null;const pr=pickPairs(id,SEC[id].match,np||4);
   return{t:'match',u:QTN.match+'｜'+secTag(id),q:'把下面的說明，拖到正確的名詞旁邊',pairs:pr,e:'',ans:pr.map(p=>p[0]+' → '+p[1]).join('；')}}
 function genSort(sc,ns){const ids=scopeSecs(sc);const S0=deck('so|'+sc,()=>SORTS.filter(x=>ids.includes(x.s)));if(!S0)return null;
   const by=S0.b.map((_,i)=>shuffle(S0.it.filter(x=>x[1]===i)));const pick0=[];let k=0;while(pick0.length<Math.min(ns||6,S0.it.length)){const g=by[k%by.length];if(g.length)pick0.push(g.pop());k++;if(k>60)break}
@@ -770,14 +782,14 @@ function nextQ(spec){spec=spec||{sc:'*',mix:'0n'};const w=QMIX[spec.mix]||{mc:1}
 /* 題目不重複：記住最近答過的題目，優先出沒看過的；再加「類似題」（名詞↔說明、比較表） */
 const qKey=q=>{const s=q.t+'|'+(q.q||'')+'|'+(q.ans||'')+(q.pairs?q.pairs.map(p=>p[0]).join(','):'')+(q.items?q.items.join(','):'');let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)};
 const qAge=q=>(P&&P.qh&&P.qh[qKey(q)])||0;
-function qSeen(q){if(!P||!q)return;P.qh=P.qh||{};P.qn=(P.qn|0)+1;P.qh[qKey(q)]=P.qn;const ks=Object.keys(P.qh);if(ks.length>1100)ks.sort((a,b)=>P.qh[a]-P.qh[b]).slice(0,ks.length-900).forEach(k=>delete P.qh[k])}
+function qSeen(q){if(!P||!q)return;P.qn=(P.qn|0)+1;if(P.qh)delete P.qh}
 function simQ(id){const S=SEC[id],out=[],tag=secTag(id)+'・類似題',pr=(S.match||[]).filter(p=>p&&p[0]&&p[1]);
   if(pr.length>=3)pr.forEach((p,i)=>{const oth=shuffle(pr.filter((_,j)=>j!==i)).slice(0,2);
     out.push({t:'mc',u:tag,q:`「${p[1]}」說的是哪一個？`,o:[p[0],...oth.map(x=>x[0])],a:0,e:`${p[0]}：${p[1]}`});
     out.push({t:'mc',u:tag,q:`下面哪一個是「${p[0]}」的正確說明？`,o:[p[1],...oth.map(x=>x[1])],a:0,e:`${p[0]}：${p[1]}`})});
   for(const c of S.cmp||[]){if(!c||!c.cols||c.cols.length<2)continue;for(const[rn,cells]of c.rows||[])cells.forEach((v,ci)=>{if(!v)return;const oc=c.cols.filter((_,j)=>j!==ci).slice(0,3);
-    out.push({t:'mc',u:tag,q:`比較「${c.t}」：哪一個的「${rn}」是「${v}」？`,o:[c.cols[ci],...oc],a:0,e:`${c.cols[ci]}的${rn}：${v}`});
-    const ov=cells.filter((_,j)=>j!==ci&&cells[j]).slice(0,3);if(ov.length)out.push({t:'mc',u:tag,q:`比較「${c.t}」：「${c.cols[ci]}」的「${rn}」是什麼？`,o:[v,...ov],a:0,e:`${c.cols[ci]}的${rn}：${v}`})})}
+    if(!cells.some((w,j)=>j!==ci&&w===v))out.push({t:'mc',u:tag,q:`比較「${c.t}」：哪一個的「${rn}」是「${v}」？`,o:[c.cols[ci],...oc],a:0,e:`${c.cols[ci]}的${rn}：${v}`});
+    const ov=[...new Set(cells.filter((w,j)=>j!==ci&&w&&w!==v))].slice(0,3);if(ov.length)out.push({t:'mc',u:tag,q:`比較「${c.t}」：「${c.cols[ci]}」的「${rn}」是什麼？`,o:[v,...ov],a:0,e:`${c.cols[ci]}的${rn}：${v}`})})}
   return out}
 /* 選擇題一律四個選項（是非題除外）：從同一小節「題目最相近」的其他題目，借它的錯誤選項來補 */
 const bigr=t=>{const a=new Set();t=String(t);for(let i=0;i<t.length-1;i++)a.add(t.slice(i,i+2));return a};
@@ -789,11 +801,11 @@ const PADP={};function padPool(id){if(PADP[id])return PADP[id];const S=SEC[id],p
 function pad4Sec(id,list){const pool=padPool(id);for(const q of list){if(!q.o||q.o.length>=4||isTF(q))continue;q.o=q.o.slice();const qb=bigr(q.q+q.o.join('')),L=q.o.reduce((a,x)=>a+String(x).length,0)/q.o.length;
     const sc=pool.filter(c=>!q.o.includes(c.x)&&!q.o.some(o=>String(o).includes(c.x)||c.x.includes(String(o)))).map(c=>{let ov=0;for(const g of c.b)if(qb.has(g))ov++;return{x:c.x,s:ov*1.5-Math.abs(c.x.length-L)*.6+Math.random()}}).sort((a,b)=>b.s-a.s);
     const used=new Set();for(const c of sc){if(q.o.length>=4)break;if(used.has(c.x))continue;used.add(c.x);q.o.push(c.x)}}return list}
-/* 依怪物等級決定題型難度：等級越高，拖拉題、閱讀素養越多，配對組數、分類數量、填空格數越多 */
-const LVMIX=[{mc:.65,match:.2,sort:.15},{mc:.45,tbl:.15,match:.2,sort:.2},{mc:.3,tbl:.2,match:.15,sort:.15,order:.2},{mc:.2,tbl:.2,match:.15,sort:.15,order:.15,cloze:.15},{mc:.1,tbl:.2,match:.15,sort:.15,order:.15,cloze:.25},{tbl:.25,match:.1,sort:.15,order:.2,cloze:.3}];
+/* 依怪物等級決定題型（五段）：Lv1–5 選擇題｜Lv6–10 +圖表判讀｜Lv11–15 +名詞配對｜Lv16–20 +分類｜Lv21 以上 +排序、短文填空（精英怪往上算一段） */
+const LVMIX=[{mc:1},{mc:.8,tbl:.2},{mc:.6,tbl:.2,match:.2},{mc:.45,tbl:.2,match:.15,sort:.2},{mc:.2,tbl:.2,match:.1,sort:.1,order:.15,cloze:.25},{tbl:.25,match:.1,sort:.15,order:.2,cloze:.3}];
 for(let i=0;i<LVMIX.length;i++)QMIX['L'+i]=LVMIX[i];
-const lvTier=(L,el)=>Math.min(5,(L<=3?0:L<=7?1:L<=12?2:L<=17?3:L<=22?4:5)+(el?1:0));
-function lvSpec(sc,L,el){const d=lvTier(L,el);return{sc,mix:'L'+d,bl:d<=2?2:d===3?2:d===4?3:4,np:d<=1?4:d<=3?5:6,ns:d<=2?6:8,d}}
+const lvTier=(L,el)=>Math.min(5,(L<=5?0:L<=10?1:L<=15?2:L<=20?3:4)+(el?1:0));
+function lvSpec(sc,L,el){const d=lvTier(L,el);return{sc,mix:'L'+d,bl:d<=4?3:4,np:d<=2?4:d<=3?5:6,ns:d<=3?6:8,d}}
 
 /* ================= 玩家資料 ================= */
 let nid=1;
@@ -875,7 +887,7 @@ async function unpackCode(code){code=String(code||'').trim().replace(/\s+/g,'');
   if(code.startsWith('SQ2:')){const z=unb64(code.slice(4));const out=await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();return JSON.parse(new TextDecoder().decode(out))}throw new Error('bad')}
 function libLoad(id,name){if(window[name])return window[name];const el=document.getElementById(id);if(!el)return null;try{(0,eval)(el.textContent)}catch(e){}return window[name]||null}
 function qrSvg(text){const qrcode=libLoad('libQR','qrcode');if(!qrcode)return'';for(const ec of['L']){try{const q=qrcode(0,ec);q.addData(text,'Byte');q.make();return q.createSvgTag({cellSize:3,margin:2,scalable:true})}catch(e){}}return''}
-async function reportWin(){save();const p=profOf(PROF.cur);const code=await packCode({v:2,c:p?p.c:'',s:p?p.s:'',n:p?p.n:P.name,t:Date.now(),slot:curSlot,P:Object.assign({},P,{qh:undefined})});const svg=code.length<2800?qrSvg(code):'';
+async function reportWin(){save();const p=profOf(PROF.cur);const code=await packCode({v:2,c:p?p.c:'',s:p?p.s:'',n:p?p.n:P.name,t:Date.now(),slot:curSlot,P:Object.assign({},P,{qh:undefined,qs:undefined})});const svg=code.length<2800?qrSvg(code):'';
   dlg('📮 回報給老師',`<p>${p?`<b>${esc(profLabel(p))}</b>・`:''}${esc(P.name)}（${CL().n} Lv${P.lv}）</p>${svg?`<div class="qrbox">${svg}</div><p class="small">把這個畫面給老師掃描，或按下面的按鈕複製回報碼，貼到 Google Classroom 交給老師。</p>`:'<p class="small">按下面的按鈕複製回報碼，貼到 Google Classroom 交給老師。</p>'}<textarea id="rpTa" readonly style="min-height:70px;font-size:10px">${esc(code)}</textarea><div class="btns" style="justify-content:flex-start"><button id="rpCopy" class="primary">複製回報碼</button></div><p class="small">回報碼也是你的<b>存檔</b>：換了平板，登記時把回報碼貼回去，等級、裝備、寵物都會回來。</p>`,[['關閉',null,'primary']]);
   $('rpCopy').onclick=()=>{const t=$('rpTa');t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}if(navigator.clipboard)navigator.clipboard.writeText(code).then(()=>toast('已複製回報碼'),()=>toast(ok?'已複製回報碼':'請長按文字框手動複製'));else toast(ok?'已複製回報碼':'請長按文字框手動複製')}}
 /* --- 標題畫面：誰要玩？ --- */
@@ -2126,7 +2138,7 @@ let hudT=0;
 /* ================= 動畫與鏡頭 ================= */
 const camPos=new THREE.Vector3(),camLook=new THREE.Vector3(),zoneCol=new THREE.Color();
 let cw=1,ch=1;
-function resize(){cw=innerWidth;ch=innerHeight;renderer.setSize(cw,ch,false);camera.aspect=cw/ch;camera.updateProjectionMatrix()}
+function resize(){if(innerWidth<2||innerHeight<2)return;cw=innerWidth;ch=innerHeight;renderer.setSize(cw,ch,false);camera.aspect=cw/ch;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 function animLimbs(r,w,amp){if(r.legL){r.legL.rotation.x=w*amp;r.legR.rotation.x=-w*amp}if(r.legs&&r.legs.length===4){r.legs[0].rotation.x=w*amp;r.legs[3].rotation.x=w*amp;r.legs[1].rotation.x=-w*amp;r.legs[2].rotation.x=-w*amp}else if(r.legs){r.legs.forEach((l,i)=>l.rotation.x=(i%2?-1:1)*w*amp)}}
 function animate(dt,t){
@@ -2175,7 +2187,7 @@ function updateCamera(dt,t){
   skyMat.uniforms.bot.value.copy(scene.background);skyMat.uniforms.top.value.copy(scene.background).lerp(new THREE.Color(mode==='title'?'#2a2440':'#5a8fd0'),.55);skyDome.position.copy(camera.position);clouds.position.x=(t*1.2)%60;
   for(let i=floats.length-1;i>=0;i--){const f=floats[i];f.t+=dt;f.p.y+=dt*1.2;tmpV.copy(f.p).project(camera);f.e.style.left=((tmpV.x+1)/2*cw)+'px';f.e.style.top=((1-tmpV.y)/2*ch)+'px';f.e.style.opacity=String(Math.min(1,2.2-f.t*2.2));if(f.t>1){f.e.remove();floats.splice(i,1)}}}
 let last=performance.now();
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000,rdt=Math.min(1,(now-(frame.lt||now))/1000);frame.lt=now;if(mode!=='title'&&P){tickTimers(rdt);if(mode==='play')worldTick(rdt);if(mode==='battle')battleTick(rdt)}if(P&&P.gm)gmTick();try{gmTags()}catch(e){}if(mode==='play')update(dt);animate(dt,t);updateCamera(dt,t);renderer.render(scene,camera);if((frame.mc=(frame.mc||0)+1)%3===0)drawMini(t);try{perfTick(rdt)}catch(e){}requestAnimationFrame(frame)}
+function frame(now){requestAnimationFrame(frame);try{const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000,rdt=Math.min(1,(now-(frame.lt||now))/1000);frame.lt=now;if(mode!=='title'&&P){tickTimers(rdt);if(mode==='play')worldTick(rdt);if(mode==='battle')battleTick(rdt)}if(P&&P.gm)gmTick();try{gmTags()}catch(e){}if(mode==='play')update(dt);animate(dt,t);updateCamera(dt,t);renderer.render(scene,camera);if((frame.mc=(frame.mc||0)+1)%3===0)drawMini(t);try{perfTick(rdt)}catch(e){}}catch(e){try{console.warn('frame',e)}catch(_){}}}
 
 /* ================= 保持流暢：自動偵測卡頓，降低畫質 ================= */
 const PERF={st:GFX==='low'?2:0,acc:0,n:0,t:0,warm:6};
@@ -2186,6 +2198,7 @@ function perfLower(){PERF.st++;
   toast('畫面有點卡，已經自動切換成流暢模式');}
 function perfTick(dt){if(mode!=='play'||document.visibilityState==='hidden')return;if(PERF.warm>0){PERF.warm-=dt;return}PERF.acc+=dt;PERF.n++;
   if(PERF.acc>=5){const fps=PERF.n/PERF.acc;PERF.acc=0;PERF.n=0;if(fps<28&&PERF.st<3)perfLower()}}
+/* 縮小視窗再打開：重新對齊畫面大小 */document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){try{resize()}catch(e){}}});
 document.addEventListener('visibilitychange',()=>{try{if(!AC)return;if(document.visibilityState==='hidden')AC.suspend();else if(AUD.m||AUD.s){const r=AC.resume();if(r&&r.catch)r.catch(()=>{})}}catch(e){}});
 
 /* ================= 👑 島主專屬稱號：至高創世者 ================= */
@@ -2615,7 +2628,7 @@ function playStep(th,name,step,t,sd){const bar=Math.floor(step/8)%16,b8=step%8,c
   const sec=Math.floor(bar/4);if(sec===1||sec===3){const loc=(bar%4)*8+b8;for(const[st,deg,len]of MEL[name])if(st===loc){const f=mtof(dm(th,deg+(sec===3&&bar%4===3?0:0),1)+th.mo-12),dur=sd*len*.95;(th.mel==='flute'?iFlute:iHorn)(f,t,dur,th.mel==='flute'?.09:.06)}}}
 function musTick(){if(!MB||!AC||AC.state!=='running')return;const want=AUD.m?mus.want:null;
   if(want!==mus.th){if(mus.fade==null){mus.fade=AC.currentTime+.7;MB.gain.setTargetAtTime(0.0001,AC.currentTime,.2)}if(AC.currentTime<mus.fade)return;mus.fade=null;mus.th=want;mus.step=0;mus.nt=AC.currentTime+.1;if(want)MB.gain.setTargetAtTime(AUD.vm*.5,AC.currentTime+.1,.6);return}
-  if(!mus.th)return;const th=THEMES[mus.th],sd=60/th.bpm/2;while(mus.nt<AC.currentTime+.3){try{playStep(th,mus.th,mus.step,mus.nt,sd)}catch(e){}mus.step=(mus.step+1)%128;mus.nt+=sd}}
+  if(!mus.th)return;const th=THEMES[mus.th],sd=60/th.bpm/2;if(mus.nt<AC.currentTime-.05)mus.nt=AC.currentTime+.05;let _mg=0;while(mus.nt<AC.currentTime+.3&&_mg++<24){try{playStep(th,mus.th,mus.step,mus.nt,sd)}catch(e){}mus.step=(mus.step+1)%128;mus.nt+=sd}}
 setInterval(()=>{try{if(mode==='title')mus.want='title';else if(mode==='battle'&&B&&B.m)mus.want=(B.m.boss||B.m.world||B.m.raid)?'boss':'battle';else{const z=String(curZone||'');mus.want=z[0]==='c'?'cave':(z[0]==='v'||z[0]==='o')?'town':'field'}}catch(e){}musTick()},90);
 /* 音效 */
 function sfx(k,g){if(!AUD.s||!audInit()||AC.state!=='running')return;const t=AC.currentTime+.01,o=(ty,f0,f1,dur,v,d)=>{const x=AC.createOscillator(),gg=AC.createGain();x.type=ty;x.frequency.setValueAtTime(f0,t+(d||0));if(f1)x.frequency.exponentialRampToValueAtTime(f1,t+(d||0)+dur);x.connect(gg).connect(SB);x.start(t+(d||0));x.stop(env(gg,t+(d||0),.005,v,dur))};
