@@ -66,6 +66,27 @@ body.lowg #acts .side button{min-height:56px;font-size:17px}body.lowg .bfoot but
 </style>
 </head>
 <body class="intitle">
+<script>/* ===== ⚔️ 冒險大陸要老師的密碼（跟群島同一套：每天一組 4 位數密碼，學生輸入一次就記住，老師不用輸入） ===== */
+(function(){var K='adv-xf',NM='學扶冒險大陸';
+function sg(s,k){try{return (s==='localStorage'?localStorage:sessionStorage).getItem(k)}catch(e){return null}}
+var SEASON=sg('localStorage','nature-isles-season')||'2026-1';
+function GDAY(){var d=new Date();return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')}
+function WPASS(w){var h=7,t='world|'+SEASON+'|121737|'+w+'|'+GDAY();for(var i=0;i<t.length;i++)h=(h*131+t.charCodeAt(i))%1000003;return String(h%10000).padStart(4,'0')}
+function prog(){try{return JSON.parse(localStorage.getItem('nature-isles-v1')||'{}')||{}}catch(e){return {}}}
+function ok(){if(location.hash==='#teacher'||sg('sessionStorage','nature-tkey')||sg('sessionStorage','nature-adv-ok-'+K))return true;var p=prog();return p.wv===3&&(p.wun||[]).indexOf(K)>=0}
+if(ok())return;
+function remember(){try{var p=prog();if(p.wv!==3){p.wv=3;p.wun=[]}p.home=p.home||'nature';p.wun=(p.wun||[]);if(p.wun.indexOf(K)<0)p.wun.push(K);localStorage.setItem('nature-isles-v1',JSON.stringify(p))}catch(e){}try{sessionStorage.setItem('nature-adv-ok-'+K,'1')}catch(e){}}
+var m=document.createElement('div');m.id='advLock';
+m.setAttribute('style','position:fixed;inset:0;z-index:2147483647;background:rgba(10,14,28,.96);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;font-family:system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif');
+m.innerHTML='<div style="background:#1d2438;color:#fff;border:2px solid #c0392b;border-radius:18px;padding:22px 20px;max-width:420px;width:100%;box-sizing:border-box;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.5)"><div style="font-size:44px">🔒</div><h2 style="margin:6px 0 8px;font-size:22px">'+NM+'</h2><p style="margin:0 0 14px;font-size:16px;line-height:1.6;color:#d6dbea">請輸入老師給的今天密碼才能進去（輸入一次就記住）。</p><input id="advLockIn" inputmode="numeric" maxlength="4" placeholder="密碼" autocomplete="off" style="font-size:28px;text-align:center;letter-spacing:8px;width:100%;max-width:220px;box-sizing:border-box;padding:10px;border-radius:12px;border:2px solid #556;background:#0f1424;color:#fff"><div style="margin-top:14px"><button type="button" id="advLockGo" style="font-size:20px;padding:12px 34px;border-radius:12px;border:0;background:#c0392b;color:#fff;font-weight:bold;min-height:52px">進去</button></div><div id="advLockMsg" style="min-height:24px;margin-top:10px;color:#ffb4a8;font-size:16px"></div><p style="margin:10px 0 0;font-size:14px;color:#9aa3bd">從島上的冒險大陸入口進來，輸入過的同學就不用再輸入。</p></div>';
+['keydown','keyup','keypress','pointerdown','mousedown','touchstart','wheel'].forEach(function(t){m.addEventListener(t,function(e){e.stopPropagation()},false)});
+document.body.appendChild(m);
+var inp=document.getElementById('advLockIn'),msg=document.getElementById('advLockMsg');
+function tryIt(){if(inp.value.trim()===WPASS(K)){remember();m.remove()}else{msg.textContent='密碼不對喔，請跟老師確認今天的密碼';inp.value='';inp.focus()}}
+document.getElementById('advLockGo').onclick=tryIt;inp.onkeydown=function(e){if(e.key==='Enter')tryIt()};
+setTimeout(function(){try{inp.focus()}catch(e){}},50);
+})();</script>
+
 
 <style>
 #cv{position:fixed;inset:0;display:block;touch-action:none;width:100%;height:100%}
