@@ -2636,7 +2636,7 @@ function xCard(rows){const cnt={};rows.forEach(r=>{if(r.xg)cnt[r.xg]=(cnt[r.xg]|
    ${has.length?`<tr><td colspan="4"><b>全班平均</b></td>${tps.map(avg).join('')}${hasL?lavg():''}</tr>`:''}
    ${has.map(r=>`<tr><td>${esc(r.c)}</td><td>${esc(r.s)}</td><td>${esc(r.n)}</td><td>${r.xg?GN[r.xg]+'年級':'—'}</td>${tps.map(t=>cell(r.xf&&r.xf[g]&&r.xf[g][t])).join('')}${hasL?lc(r.xl&&r.xl[g]):''}</tr>`).join('')||`<tr><td colspan="${5+tps.length}">還沒有學生練${GN[g]}年級</td></tr>`}</table></div>
    <p class="small">學生在學扶冒險大陸存檔時更新。學生如果之後改玩別的冒險大陸，這張表會先空著，等他回來學扶冒險大陸存一次檔就會出現。</p></div>`}
-function gameCfg(){dlg('遊戲設定（老師用）',`<p><b>答題時間</b>：每題要在時間內作答，時間到算答錯（首領少 5 秒，最少 10 秒）。目前：${GCFG.timer?GCFG.timer+' 秒':'不限時'}</p><div class="btns" style="justify-content:flex-start">${[0,30,20,15].map(x=>`<button data-tm="${x}" class="${GCFG.timer===x?'primary':''}">${x?x+' 秒':'不限時'}</button>`).join('')}</div>
+function gameCfg(){dlg('遊戲設定（老師用）',`<p><b>快答加碼時間</b>：時間到不會算錯，也不會公布答案，學生可以繼續作答。在加碼時間內答對可以多拿金幣；時間過了慢慢想，答對一樣有傷害。看圖表、拖拉和填空題會多一點時間。目前：選擇題 ${GCFG.timer?GCFG.timer+' 秒':'不加碼'}</p><div class="btns" style="justify-content:flex-start">${[0,30,20,15].map(x=>`<button data-tm="${x}" class="${GCFG.timer===x?'primary':''}">${x?x+' 秒':'不加碼'}</button>`).join('')}</div>
   <p style="margin-top:14px"><b>怪物強度</b>：目前「${{easy:'簡單',normal:'標準',hard:'困難'}[GCFG.diff]}」</p><div class="btns" style="justify-content:flex-start">${[['easy','簡單'],['normal','標準'],['hard','困難']].map(([k,n])=>`<button data-df="${k}" class="${GCFG.diff===k?'primary':''}">${n}</button>`).join('')}</div>
   <p style="margin-top:14px"><b>野外的同學（電腦控制的冒險者）</b>：目前 ${GCFG.bots==null?8:GCFG.bots} 位</p><div class="btns" style="justify-content:flex-start">${[0,4,8,12].map(x=>`<button data-bt="${x}" class="${(GCFG.bots==null?8:GCFG.bots)===x?'primary':''}">${x?x+' 位':'不要'}</button>`).join('')}</div><p class="small">同學名單（一行一個名字，會隨機出現在野外一起打怪；留空就用預設名字）：</p><textarea id="mateTa" style="min-height:90px" placeholder="小明&#10;小華&#10;阿傑">${esc(GCFG.mates||'')}</textarea><div class="btns" style="justify-content:flex-start"><button id="mateSave">儲存名單</button></div>
   <p style="margin-top:14px"><b>線上房間代碼</b>（同一個代碼的人才會互相看到，例如 601；留空是大家同一個房間，只能用英文小寫和數字）：</p><input id="roomIn" value="${esc(GCFG.room||'')}" maxlength="20" style="width:160px"> <button id="roomSave">儲存</button>
@@ -2821,7 +2821,7 @@ function newQ(){sayStop();const q=nextQ(qSpec(B.m));B.q=q;B.locked=false;B.fi=0;
     dq.innerHTML=`<div class="dqhint">拖曳卡片到格子裡；也可以先點卡片、再點格子。點格子裡的卡片可以拿回來。</div>${h}<button class="opt dqok" id="dqOk" disabled>確認答案</button>`;
     dqInit(dq);$('dqOk').onclick=()=>dqSubmit(false)}
   $('fb').hidden=true;$('bNext').hidden=true;$('bRun').disabled=false;$('bPot2').disabled=false;
-  const m=B.m;const base=GCFG.timer?Math.max(10,GCFG.timer-((m.boss||m.world)?5:0)):0;B.tMax=base?Math.round(base*((QTIME[q.t]||1)*(q.lx?1.6:1)*(curG()&&curG()<=2?1.5:1)+(/\[\[/.test(q.q)?.3:0))):0;B.tLeft=B.tMax;$('tBarW').hidden=!B.tMax;$('tTxt').textContent=B.tMax?B.tMax+' 秒':'';$('tBar').style.width='100%';updBattle();
+  const m=B.m;const base=GCFG.timer||0;B.tMax=base?Math.round(base*((QTIME[q.t]||1)*(q.lx?1.6:1)*(curG()&&curG()<=2?1.5:1)+(/\[\[/.test(q.q)?.3:0))):0;B.tLeft=B.tMax;B.bonus=!!B.tMax;$('tBarW').hidden=!B.tMax;$('tBarW').classList.remove('hurry');$('tTxt').classList.remove('hurry');$('tTxt').textContent=B.tMax?'💰 '+B.tMax+' 秒內答對多拿金幣':'';$('tBar').style.width='100%';updBattle();
   if($('bbox').scrollTo)$('bbox').scrollTo(0,0);if(P.xsay&&curG()&&curG()<=2&&!q.lx)setTimeout(()=>{if(B&&B.q===q&&!B.locked)say(sayText(q))},350)}
 function dqInit(root){let sel=null;const pool=root.querySelector('.pool');
   const upd=()=>{const ok=root.querySelector('#dqOk');if(!ok)return;const singles=[...root.querySelectorAll('.dslot:not(.multi)')];ok.disabled=singles.length?!singles.every(s=>s.querySelector('.chip')):!!pool.querySelector('.chip')};
@@ -2858,6 +2858,7 @@ function resolveQ(ok,timeout,rightHtml){const q=B.q,m=B.m,h0=m.hp;let sk2='';P.a
     if(q.lx){mul*=1.4;sk+='學測題加成！'}else if(q.t==='fill'){mul*=1.2;sk+='填充題加成！'}else if(q.t!=='mc'){mul*=q.t==='tbl'?1.2:1.4;sk+=q.t==='tbl'?'圖表判讀加成！':'拖拉題加成！'}
     if(B.buff==='elf'){mul*=2;sk+='三重矢命中！'}else if(B.buff==='mage'){mul*=2.5;sk+='火球術爆炸！'}else if(B.buff==='lord'){mul*=1.5;sk+='王者之光加持！'}else if(B.buff==='darkelf'){mul*=2;sk+='暗影突襲！'}if(B.buff&&B.buff!=='knight')B.buff=null;
     if(B.mul2){mul*=B.mul2;sk+=B.mul2tag;B.mul2=0}
+    if(B.bonus&&B.tLeft>0){const bg=Math.round((5+(m.L||1)*2)*(m.boss||m.world||m.raid?2:1));P.gold+=bg;sk+=`快答加碼 +${bg} 金幣！`}B.bonus=false;
     const d=Math.round(atk()*(.9+Math.random()*.2)*mul);m.hp=Math.max(0,m.hp-d);if(wBon().leech){const lh=Math.round(d*wBon().leech);P.hp=Math.min(maxHp(),P.hp+lh);if(lh)sk+=`吸血 +${lh}！`}B.anim={k:'atk',t:0,d:CL().melee?.45:.5,dmg:d,crit,triple:sk.includes('三重矢')&&P.cls==='elf'};beep(true);
     {const pa=petAlive();if(pa&&m.hp>0){const pd=Math.round(petAtk(pa)*(.85+Math.random()*.3));m.hp=Math.max(0,m.hp-pd);petLunge=.4;setTimeout(()=>{if(B&&petM){fxSlash(monHead(),'#9ff08f',1.2);burst(monHead(),'#c8ffb0',8,2.5)}},350);sk2=`寵物${esc(pa.n)}衝上去攻擊，造成 ${pd} 點傷害。`}}if(SUMS.length)sk2+=sumAttack(m);
     msg=`<b class="g">答對了！</b>${sk}${crit?'暴擊！':''}你造成 ${d} 點傷害。${sk2}`}
@@ -2874,7 +2875,7 @@ function resolveQ(ok,timeout,rightHtml){const q=B.q,m=B.m,h0=m.hp;let sk2='';P.a
   if(m.hp<=0)return setTimeout(()=>win(msg),ok?480:250);
   if(P.hp<=0)return lose(msg);
   showFb(msg,'下一題',newQ)}
-function battleTick(dt){if(!B||B.locked||!B.tMax||!$('dlg').hidden)return;B.tLeft-=dt;const p=Math.max(0,B.tLeft/B.tMax);$('tBar').style.width=(p*100)+'%';const h=B.tLeft<5;$('tBarW').classList.toggle('hurry',h);$('tTxt').classList.toggle('hurry',h);$('tTxt').textContent=Math.ceil(Math.max(0,B.tLeft))+' 秒';if(B.tLeft<=0)answer(-1)}
+function battleTick(dt){if(!B||B.locked||!B.tMax||!$('dlg').hidden)return;B.tLeft-=dt;const p=Math.max(0,B.tLeft/B.tMax);$('tBar').style.width=(p*100)+'%';const h=B.tLeft<5;$('tBarW').classList.toggle('hurry',h);$('tTxt').classList.toggle('hurry',h);$('tTxt').textContent='💰 '+Math.ceil(Math.max(0,B.tLeft))+' 秒內答對多拿金幣';if(B.tLeft<=0){B.tMax=0;B.bonus=false;$('tBar').style.width='0%';$('tBarW').classList.remove('hurry');$('tTxt').classList.remove('hurry');$('tTxt').textContent='加碼時間過了，慢慢想，答對一樣有傷害'}}
 function useSkill2(){if(!B||B.locked||P.lv<10)return;const s=SKILL2[P.cls];if(P.mp<s.cost)return toast('魔力不夠');P.mp-=s.cost;const hp=hero.g.position.clone();
   if(P.cls==='lord')B.shield=2;else if(P.cls==='knight'){B.mul2=1.8;B.mul2tag='衝擊之暈！';B.noCounter=1;B.ncTag='被打暈了'}else if(P.cls==='elf'){const h=Math.round(maxHp()*.45);P.hp=Math.min(maxHp(),P.hp+h);fx('+'+h,'heal',hp.clone().setY(1.6))}else if(P.cls==='mage'){B.mul2=2;B.mul2tag='冰矛貫穿！';B.noCounter=1;B.ncTag='被冰凍了'}else if(P.cls==='darkelf'){B.poison=true}
   burst(hp.setY(1.2),'#c09aff',18,2.6);fx(s.n,'crit',hero.g.position.clone().setY(2.2));updBattle()}
