@@ -1086,15 +1086,58 @@ if(GFX!=='low'){const gr=[],fl=[],pb=[],r5=rng(321);for(let y=1;y<H-1;y++)for(le
 const skyMat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{top:{value:new THREE.Color('#6fa8dc')},bot:{value:new THREE.Color('#cfe3d0')}},vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform vec3 top;uniform vec3 bot;varying vec3 p;void main(){float h=normalize(p).y;gl_FragColor=vec4(mix(bot,top,smoothstep(-.02,.5,h)),1.);}'});
 const skyDome=new THREE.Mesh(new THREE.SphereGeometry(300,24,12),skyMat);skyDome.renderOrder=-1;scene.add(skyDome);
 const clouds=new THREE.Group();{const cm=new THREE.MeshStandardMaterial({color:'#ffffff',emissive:'#8a8a8a',roughness:1,flatShading:true,fog:false,transparent:true,opacity:.9}),r6=rng(77);for(let k=0;k<16;k++){const c=new THREE.Group();for(let j=0;j<4;j++){const m=new THREE.Mesh(G.ico,cm);m.scale.set(4+r6()*4,1.6+r6(),3+r6()*3);m.position.set(j*4-6+r6()*2,r6(),r6()*3);c.add(m)}c.position.set(r6()*W*S,48+r6()*14,r6()*H*S-20);clouds.add(c)}scene.add(clouds)}
-/* 房子 */
-for(const[x0,y0,nf,v]of HOUSES){const g=new THREE.Group();g.position.set((x0+1.5)*S,0,(y0+1)*S);if(nf)g.rotation.y=Math.PI;
-  const wl=new THREE.Mesh(G.box,mat(v===2?'#6a5a50':'#d9c49a'));wl.scale.set(5.6,2.6,3.4);wl.position.y=1.3;g.add(wl);
-  const beam=mat('#5a3a22');for(const sx of[-2.75,2.75]){const b=new THREE.Mesh(G.box,beam);b.scale.set(.2,2.6,3.5);b.position.set(sx,1.3,0);g.add(b)}
-  const roof=new THREE.Mesh(new THREE.CylinderGeometry(0,1,1,4,1),mat(ROOFC[v]));roof.rotation.y=Math.PI/4;roof.scale.set(4.6,2.3,3.1);roof.position.y=3.75;g.add(roof);
-  const door=new THREE.Mesh(G.box,mat('#7a4a28'));door.scale.set(.9,1.6,.1);door.position.set(0,.8,1.72);g.add(door);
-  for(const sx of[-1.7,1.7]){const w=new THREE.Mesh(G.box,mat('#ffd98a',{emissive:'#7a5a10'}));w.scale.set(.8,.7,.1);w.position.set(sx,1.6,1.72);g.add(w)}
-  const ban=new THREE.Mesh(G.box,mat(ROOFC[v]));ban.scale.set(.6,1,.05);ban.position.set(0,2.15,1.75);g.add(ban);
-  g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(g)}
+/* 房子（精緻版）：石頭地基、木框灰泥牆、雙斜屋頂、山牆、煙囪、門框和台階、窗框窗格、遮板、花台。
+   同一種材質的零件合併成一個網格，整個村子只多幾個繪製批次，平板也順。 */
+{const HSTY=[{w:'#efe3c4',t:'#5a3a22',b:'#8a8378',sh:'#3f6a3a',fl:'#e8607a'},{w:'#eef2f4',t:'#4a3a30',b:'#9aa3ab',sh:'#2f4f7a',fl:'#c07aff',snow:1},{w:'#8a7666',t:'#2e2420',b:'#4a3e38',sh:'#6a2a1a',fl:'#ffb04a'},{w:'#e6c890',t:'#7a5230',b:'#b89a6a',sh:'#2f6a6a',fl:'#ff6a4a'}];
+  const HMC={},hm=(c,o)=>{const k=c+JSON.stringify(o||0);return HMC[k]||(HMC[k]=mat(c,o||{}))};
+  const PARTS=new Map(),O=new THREE.Object3D(),M4=new THREE.Matrix4();
+  const put=(geo,m,M)=>{const g=geo.index?geo.toNonIndexed():geo.clone();g.applyMatrix4(M);if(!PARTS.has(m))PARTS.set(m,[]);PARTS.get(m).push(g)};
+  const pm=(base,sx,sy,sz,x,y,z,rx,ry,rz)=>{O.position.set(x,y,z);O.rotation.set(rx||0,ry||0,rz||0);O.scale.set(sx,sy,sz);O.updateMatrix();return M4.copy(base).multiply(O.matrix)};
+  /* 三角柱（山牆）：x 方向長 1，底寬 2（z -1..1），高 1 */
+  const PRISM=(()=>{const A=[0,0,1],B=[0,0,-1],C=[0,1,0],v=[],ctr=[0,.33,0];
+    const tri=(a,b,c)=>{const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],w=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]],m=[(a[0]+b[0]+c[0])/3-ctr[0],(a[1]+b[1]+c[1])/3-ctr[1],(a[2]+b[2]+c[2])/3-ctr[2]];if(n[0]*m[0]+n[1]*m[1]+n[2]*m[2]<0)v.push(...a,...c,...b);else v.push(...a,...b,...c)};
+    const at=(p,x)=>[x,p[1],p[2]],L=-.5,R=.5;
+    tri(at(A,L),at(B,L),at(C,L));tri(at(A,R),at(B,R),at(C,R));
+    for(const[p,q]of[[A,C],[C,B],[B,A]]){tri(at(p,L),at(q,L),at(q,R));tri(at(p,L),at(q,R),at(p,R))}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.computeVertexNormals();return g})();
+  const TH=Math.atan2(1.4,1.6),RL=Math.hypot(1.6,1.4)+.5,lite=GFX==='low';
+  for(const[x0,y0,nf,v]of HOUSES){const st=HSTY[v]||HSTY[0],H0=new THREE.Matrix4().compose(new THREE.Vector3((x0+1.5)*S,0,(y0+1)*S),new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),nf?Math.PI:0),new THREE.Vector3(1,1,1));
+    const B=(m,...a)=>put(G.box,m,pm(H0,...a)),wall=hm(st.w),tim=hm(st.t),stone=hm(st.b),roofM=hm(ROOFC[v]),glass=hm('#ffd98a',{emissive:'#8a6210'}),dark=hm('#3a2a20');
+    /* 地基、牆、山牆 */
+    B(stone,5.9,.42,3.7,0,.21,0);
+    B(wall,5.4,2.3,3.2,0,1.57,0);
+    put(PRISM,wall,pm(H0,5.4,1.4,1.6,0,2.72,0));
+    /* 木框：四角柱、上下橫樑、門邊立柱 */
+    for(const sx of[-2.7,2.7])for(const sz of[-1.6,1.6])B(tim,.24,2.4,.24,sx,1.62,sz);
+    for(const sz of[-1.62,1.62]){B(tim,5.6,.2,.2,0,2.74,sz);B(tim,5.6,.14,.14,0,.5,sz)}
+    for(const sx of[-.75,.75])B(tim,.16,2.25,.12,sx,1.6,1.63);
+    if(!lite)for(const sx of[-1,1])B(tim,.12,1.25,.08,sx*2.25,1.55,-1.64,0,0,-sx*.62);
+    /* 屋頂：兩片斜板（有出簷）、屋脊、雪 */
+    for(const sz of[1,-1]){const cz=sz*(Math.cos(TH)*(RL/2-.05)+Math.sin(TH)*.08),cy=4.12-Math.sin(TH)*(RL/2-.05)+Math.cos(TH)*.08;
+      B(roofM,6.3,.16,RL,0,cy,cz,sz*TH,0,0);
+      if(!lite)B(tim,6.32,.1,.1,0,cy-Math.sin(TH)*RL/2-.04,sz*(Math.abs(cz)+Math.cos(TH)*RL/2));
+      if(st.snow)B(hm('#f6f9ff'),6.1,.08,RL*.82,0,cy+.1,cz-sz*.05,sz*TH,0,0)}
+    B(roofM,6.4,.2,.32,0,4.2,0);
+    /* 煙囪 */
+    B(stone,.55,1.35,.55,1.75,4.05,-.75);B(dark,.72,.12,.72,1.75,4.74,-.75);
+    /* 門：門框、門板、門把、台階、雨遮 */
+    B(tim,1.22,1.95,.1,0,1.37,1.64);B(hm('#7a4a28'),.92,1.7,.08,0,1.27,1.7);
+    if(!lite){B(hm('#ffd24a',{shininess:80}),.1,.1,.06,.3,1.25,1.76);B(dark,.86,.06,.04,0,1.62,1.75);B(dark,.86,.06,.04,0,.88,1.75)}
+    B(stone,1.5,.3,.55,0,.15,2.02);
+    /* 正面窗：窗框、玻璃、十字窗格、兩片遮板、花台 */
+    for(const sx of[-1.85,1.85]){B(tim,1.05,.95,.1,sx,1.78,1.63);B(glass,.82,.72,.06,sx,1.78,1.67);
+      if(!lite){B(tim,.06,.72,.04,sx,1.78,1.71);B(tim,.82,.06,.04,sx,1.78,1.71)}
+      for(const d of[-.74,.74])B(hm(st.sh),.4,.86,.06,sx+d,1.78,1.67);
+      B(tim,1.0,.18,.24,sx,1.22,1.76);if(!lite)B(hm(st.fl),.86,.14,.16,sx,1.36,1.76)}
+    /* 側面、背面窗 */
+    for(const sx of[-2.72,2.72]){B(tim,.1,.9,1.0,sx,1.8,0);B(glass,.06,.68,.78,sx*1.012,1.8,0)}
+    for(const sx of[-1.3,1.3]){B(tim,.95,.85,.1,sx,1.8,-1.63);B(glass,.74,.64,.06,sx,1.8,-1.67)}
+    /* 兩側山牆上的小窗 */
+    if(!lite)for(const sx of[-2.71,2.71]){B(tim,.08,.56,.56,sx,3.22,0);B(glass,.06,.4,.4,sx*1.006,3.22,0)}}
+  for(const[m,gs]of PARTS){let n=0;for(const g of gs)n+=g.attributes.position.count;const pos=new Float32Array(n*3),nor=new Float32Array(n*3);let o=0;
+    for(const g of gs){pos.set(g.attributes.position.array,o*3);nor.set(g.attributes.normal.array,o*3);o+=g.attributes.position.count;g.dispose()}
+    const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(pos,3));bg.setAttribute('normal',new THREE.BufferAttribute(nor,3));bg.computeBoundingSphere();
+    const me=new THREE.Mesh(bg,m);me.castShadow=true;me.receiveShadow=true;me.frustumCulled=false;scene.add(me)}}
 /* 噴水池 */
 const drops=[];
 for(let v=0;v<4;v++){const f=new THREE.Group();f.position.set(W2(SITES[v][0]),0,W2(SITES[v][1]));
@@ -1472,7 +1515,7 @@ function buildDoll(){buildPet();if(dollM){scene.remove(dollM);dollM=null}if(!P||
 
 let mons=[];
 const mstat=(L,el,bo,fin)=>{let hp=(2+L*.2)*(18+L*2.8)*DM(),at=(5+L*2.6)*DM();if(el){hp*=2.2;at*=1.3}if(bo){hp*=fin?4.5:4;at*=fin?1.5:1.4}return{max:Math.round(hp),atk:Math.round(at)}};
-function placeMon(m){if(m.cave!=null){for(let k=0;k<30;k++){const c=pick(CCAND[m.cave]);if(Math.hypot(c[0]-pos.x,c[1]-pos.y)>6||k===29){m.x=m.hx=m.tx=c[0];m.y=m.hy=m.ty=c[1];break}}m.hp=m.max;m.alive=true;m.stun=0;m.dying=0;m.mesh.inner.scale.setScalar(m.baseS);return}const list=m.zone==='f'?candF[m.b]:m.zone==='n'?candN[m.b]:cand[m.b];for(let k=0;k<40;k++){const i=pick(list),x=i%W+.5,y=Math.floor(i/W)+.5;if(Math.hypot(x-pos.x,y-pos.y)>8&&outpostAt(x,y)<0){m.x=m.hx=m.tx=x;m.y=m.hy=m.ty=y;break}}m.hp=m.max;m.alive=true;m.stun=0;m.dying=0;m.mesh.inner.scale.setScalar(m.baseS)}
+function placeMon(m){if(m.cave!=null){for(let k=0;k<30;k++){const c=pick(CCAND[m.cave]);if(Math.hypot(c[0]-pos.x,c[1]-pos.y)>6||k===29){m.x=m.hx=m.tx=c[0];m.y=m.hy=m.ty=c[1];break}}m.hp=m.max;m.alive=true;m.stun=0;m.dying=0;m.mesh.inner.scale.setScalar(m.baseS);return}const list=m.zone==='f'?candF[m.b]:m.zone==='n'?candN[m.b]:cand[m.b];for(let k=0;k<80;k++){const i=pick(list),x=i%W+.5,y=Math.floor(i/W)+.5;if((k>=40||Math.hypot(x-pos.x,y-pos.y)>8)&&outpostAt(x,y)<0&&(k>=79||spotOK(x,y))){m.x=m.hx=m.tx=x;m.y=m.hy=m.ty=y;break}}m.hp=m.max;m.alive=true;m.stun=0;m.dying=0;m.mesh.inner.scale.setScalar(m.baseS)}
 const AGGK=['beast','spider','orc','troll','minotaur','wolfman','cyclops','gargoyle','snake','golem','demon'];
 function newMon(b,def,el,boss){const st=mstat(def[3],el,boss,boss==='final');const m={b,def,n:def[0],L:def[3],elite:el,boss,aggro:!el&&!boss&&AGGK.includes(def[1]),...st,hp:st.max,face:Math.random()*6,alive:true,dying:0,stun:0,respawn:0};
   m.mesh=makeMon(m);m.baseS=m.mesh.inner.scale.x;m.mesh.g.userData.ent={kind:'mon',ref:m};scene.add(m.mesh.g);pickables.push(m.mesh.g);
@@ -2029,7 +2072,16 @@ function drawAvatars(t,dt){for(const a of peerAv.values()){const d=Math.hypot(a.
 const RAIDS=[['遠古冰龍','beast',{kind:'dragon',c:'#3a7ab8',belly:'#cfe8ff'}],['巨大樹魔','ent',{c:'#4a3420',leaf:'#2a5a2a',eye:'#ff4a3a'}],['深淵魔眼','eye',{c:'#e8d8e0',iris:'#c03aff',lid:'#4a1a3a'}],['熔岩巨人','golem',{c:'#5a2a1a',eye:'#ffb02e',glow:1}]];
 const RAID={slot:-1,cur:false,m:null,my:0,bot:0,picked:[],dead:false,warned:-1,max:3000,n:1,pos:null};
 const RAIDP=900,RAIDL=600;
-function raidPos(){if(RAID.pos)return RAID.pos;const tx=SITES[0][0]+17,ty=SITES[0][1]-11;let best=null,bd=1e9;for(const i of cand[0]){const x=i%W,y=Math.floor(i/W);let ok=true;for(let dy=-2;dy<=2&&ok;dy++)for(let dx=-2;dx<=2&&ok;dx++)if(solid(x+dx,y+dy)||biome[idx(x+dx,y+dy)]!==0)ok=false;if(!ok)continue;if(Math.hypot(x-CENT[0][0],y-CENT[0][1])<10||Math.hypot(x-SITES[0][0],y-SITES[0][1])<15)continue;const d=Math.hypot(x-tx,y-ty);if(d<bd){bd=d;best=[x+.5,y+.5]}}RAID.pos=best||[SITES[0][0]+12,SITES[0][1]];return RAID.pos}
+/* 首領能站的地方：離洞口至少 4.5 格、不在營地（傳送點）裡、不在村莊城牆內 */
+function spotOK(x,y){try{if(typeof CENT!=='undefined'&&CENT.some(c=>Math.hypot(x-c[0],y-c[1])<4.5))return false;if(typeof outpostAt==='function'&&outpostAt(x,y)>=0)return false;if(typeof cheb==='function'&&y<H&&SITES.slice(0,4).some((s,v)=>cheb(Math.floor(x),Math.floor(y),v)<9))return false}catch(e){}return true}
+function pickSpot(list){for(let k=0;k<60;k++){const c=pick(list);if(spotOK(c%W+.5,Math.floor(c/W)+.5))return c}const ok=list.filter(c=>spotOK(c%W+.5,Math.floor(c/W)+.5));return ok.length?pick(ok):pick(list)}
+function raidPos(){if(RAID.pos)return RAID.pos;const tx=SITES[0][0]+17,ty=SITES[0][1]-11;
+  /* 大BOSS 不能站在洞穴入口上（走過去會被傳進洞裡）：先找 5×5 空地，找不到再找 3×3，離每個洞口至少 7 格 */
+  const far=(x,y)=>CENT.every(c=>Math.hypot(x+.5-c[0],y+.5-c[1])>=7)&&Math.hypot(x-SITES[0][0],y-SITES[0][1])>=10&&(typeof outpostAt!=='function'||outpostAt(x+.5,y+.5)<0)&&(typeof rdist==='undefined'||rdist[idx(x,y)]>=0);
+  const clear=(x,y,r)=>{for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++)if(solid(x+dx,y+dy)||biome[idx(x+dx,y+dy)]!==0)return false;return true};
+  let best=null,bd=1e9;
+  for(const r of[2,1]){for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++){if(biome[idx(x,y)]!==0||!far(x,y)||!clear(x,y,r))continue;const d=Math.hypot(x-tx,y-ty);if(d<bd){bd=d;best=[x+.5,y+.5]}}if(best)break}
+  RAID.pos=best||[SITES[0][0]+6,SITES[0][1]-8];return RAID.pos}
 const raidClock=()=>{const s=Date.now()/1000,slot=Math.floor(s/RAIDP);return{slot,left:RAIDL-(s-slot*RAIDP),next:RAIDP-(s-slot*RAIDP)}};
 const mmss2=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 function raidStart(slot){if(RAID.m){removeMon(RAID.m)}const R=RAIDS[slot%RAIDS.length],[x,y]=raidPos();
@@ -2081,11 +2133,11 @@ function raidBots(dt){if(!RAID.cur||RAID.dead||!RAID.m)return;const m=RAID.m,nea
       const tg=textSprite(n.tag,{bg:'#f4e7c5',color:'#2b1d12',size:30}),nm=textSprite(n.name,{size:26});tg.position.y=1.95;nm.position.y=1.58;p.g.add(tg,nm);
       p.g.userData.ent={kind:'npc',ref:n};scene.add(p.g);pickables.push(p.g);NPCS.push(n)}}}
 function teleOut(b){const[ox,oy]=OPOS[b];pos.x=ox;pos.y=oy+1.2;moveT=null;pos.inv=1.2;if(hero){hero.g.position.set(W2(pos.x),0,W2(pos.y));burst(hero.g.position.clone().setY(1),'#9fd3ff',24,3)}camPos.set(W2(pos.x),14,W2(pos.y)+12);save()}
-function bossRespawn(m){if(m.boss!=='final'){for(let k=0;k<30;k++){const c=pick(candF[m.b]),x=c%W+.5,y=Math.floor(c/W)+.5;if(Math.hypot(x-pos.x,y-pos.y)>12||k===29){m.x=m.hx=m.tx=x;m.y=m.hy=m.ty=y;break}}}m.hp=m.max;m.alive=true;m.stun=0;m.dying=0;m.mesh.inner.scale.setScalar(m.baseS);log(`首領「${m.n}」又出現在${BIOMES[m.b].n}了！`,'p')}
+function bossRespawn(m){if(m.boss!=='final'){for(let k=0;k<30;k++){const c=pickSpot(candF[m.b]),x=c%W+.5,y=Math.floor(c/W)+.5;if(Math.hypot(x-pos.x,y-pos.y)>12||k===29){m.x=m.hx=m.tx=x;m.y=m.hy=m.ty=y;break}}}m.hp=m.max;m.alive=true;m.stun=0;m.dying=0;m.mesh.inner.scale.setScalar(m.baseS);log(`首領「${m.n}」又出現在${BIOMES[m.b].n}了！`,'p')}
 function initMons(){worldM=null;worldT=150;TW=null;for(const l of loots.slice())removeLoot(l);for(const m of mons)scene.remove(m.mesh.g);for(const f of flags)scene.remove(f);flags.length=0;mons=[];pickables.length=NPCS.length;
   for(let b=0;b<5;b++){const B=BIOMES[b];for(const d of B.mons)for(let k=0;k<(b===4?4:3);k++){const m=newMon(b,d,false,null);m.zone=d[4];placeMon(m);mons.push(m)}
     if(B.elite)for(let k=0;k<3;k++){const m=newMon(b,B.elite,true,null);m.zone='f';placeMon(m);mons.push(m)}}
-  for(let r=0;r<3;r++){const m=newMon(r,BIOMES[r].boss,false,'r'+r);m.aggro=false;const c=pick(candF[r]),bx=c%W+.5,by=Math.floor(c/W)+.5;Object.assign(m,{x:bx,y:by,hx:bx,hy:by,tx:bx,ty:by,face:Math.random()*6,alive:!(P.bossT&&P.bossT['r'+r]>Date.now())});mons.push(m);addFlag(m)}
+  for(let r=0;r<3;r++){const m=newMon(r,BIOMES[r].boss,false,'r'+r);m.aggro=false;const c=pickSpot(candF[r]),bx=c%W+.5,by=Math.floor(c/W)+.5;Object.assign(m,{x:bx,y:by,hx:bx,hy:by,tx:bx,ty:by,face:Math.random()*6,alive:!(P.bossT&&P.bossT['r'+r]>Date.now())});mons.push(m);addFlag(m)}
   {const m=newMon(4,BIOMES[4].boss,false,'final');m.aggro=false;const[tx,ty]=SITES[4];Object.assign(m,{x:tx,y:ty,hx:tx,hy:ty,tx,ty,face:Math.PI,alive:!(P.bossT&&P.bossT.final>Date.now())});mons.push(m);addFlag(m)}
   barriers.forEach(b=>{if(b)b.visible=false});spawnWilds();spawnCaveMons();spawnBots()}
 const flags=[];
@@ -2180,7 +2232,7 @@ function update(dt){
     if(m.stun>0){m.stun-=dt;continue}
     let vx=0,vy=0;
     if(m.aggro&&!P.gm&&!isInvis()&&!m.world&&!m.elite&&d<4.6&&pos.inv<=0&&z===(m.cave!=null?'c'+m.cave:'b'+m.b)){const cs=m.elite||m.world?2.5:2.2;vx=dx/d*cs;vy=dy/d*cs}
-    else{const tx=m.tx-m.x,ty=m.ty-m.y,td=Math.hypot(tx,ty);if(td>.15){vx=tx/td*1.1;vy=ty/td*1.1}else if((m.idle=(m.idle||0)-dt)<=0){m.idle=1+Math.random()*3.5;const fb=m.cave!=null?null:m.b;for(let k=0;k<10;k++){const a=Math.random()*6.28,r=2+Math.random()*(m.boss?(m.boss==='final'?3:12):6),nx=m.hx+Math.cos(a)*r,ny=m.hy+Math.sin(a)*r;if(free(nx,ny,fb)&&(m.cave!=null||outpostAt(nx,ny)<0)){m.tx=nx;m.ty=ny;break}}}}
+    else{const tx=m.tx-m.x,ty=m.ty-m.y,td=Math.hypot(tx,ty);if(td>.15){vx=tx/td*1.1;vy=ty/td*1.1}else if((m.idle=(m.idle||0)-dt)<=0){m.idle=1+Math.random()*3.5;const fb=m.cave!=null?null:m.b;for(let k=0;k<10;k++){const a=Math.random()*6.28,r=2+Math.random()*(m.boss?(m.boss==='final'?3:12):6),nx=m.hx+Math.cos(a)*r,ny=m.hy+Math.sin(a)*r;if(free(nx,ny,fb)&&(m.cave!=null||(outpostAt(nx,ny)<0&&spotOK(nx,ny)))){m.tx=nx;m.ty=ny;break}}}}
     if(vx||vy){const ox=m.x,oy=m.y;moveBody(m,vx*dt,vy*dt,m.cave!=null?null:m.b);const mvd=Math.hypot(m.x-ox,m.y-oy);if(mvd<Math.hypot(vx,vy)*dt*.4){if((m.stk=(m.stk||0)+dt)>.5){m.stk=0;m.tx=m.x;m.ty=m.y;m.idle=.4}}else m.stk=0;if(mvd>.0005)m.face=angTo(m.face,Math.atan2(m.x-ox,m.y-oy),Math.min(1,dt*8));m.walking=mvd>.0005}else m.walking=false;
     if(m.aggro&&!P.gm&&!isInvis()&&!m.world&&!m.elite&&!m.boss&&z[0]!=='o'&&d<.75+m.mesh.size*.4&&pos.inv<=0)return startBattle(m)}
   const n=nearNpc(),pr=$('prompt');if(n){pr.hidden=false;pr.textContent=`按「行動」或點${n.name}，和他說話`}else pr.hidden=true}
