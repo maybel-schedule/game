@@ -619,9 +619,13 @@ const ACH=[
  ['lv10','冒險家','等級達到 10',()=>[P.lv,10],{pot2:5}],
  ['lv20','傳奇勇者','等級達到 20',()=>[P.lv,20],{bsw:1}],
  ['lv30','不朽英雄','等級達到 30',()=>[P.lv,30],{bsw:2,bsa:2}],
+ ['lv40','🔥天選戰神🔥','等級達到 40',()=>[P.lv,40],{bsw:3,bsa:3,gold:500}],
+ ['lv50','👑永恆傳說👑','等級達到 50（滿級）',()=>[P.lv,50],{bsw:5,bsa:5,gold:1000}],
  ['dl3','娃娃收藏家','擁有 3 種魔法娃娃',()=>[(P.dolls||[]).length,3],{gold:300}],
  ['pm10','變身大師','使用變身卷軸 10 次',()=>[ST('poly'),10],{poly:3}],
  ['dy7','勤奮的勇者','完成 7 天的每日任務',()=>[ST('days'),7],{bsw:1,bsa:1}]];
+/* 高等級稱號顏色越來越炫（12-16） */
+const TTC={lv10:{color:'#9ff08f'},lv20:{color:'#9ae0ff'},lv30:{color:'#e0b8ff',size:22},lv40:{color:'#ffa53a',size:23},lv50:{color:'#ff6a5a',size:24}};
 const DPOOL=[{id:'ans',n:'答對 30 題',g:30,r:{gold:30,xp:.2,sw:1,pot:10}},{id:'drag',n:'答對 8 題拖拉題或閱讀素養題',g:8,r:{gold:30,xp:.2,sa:2}},{id:'kill',n:'打倒 20 隻怪物',g:20,r:{xp:.2,sa:1,pot:10,mp1:5}},{id:'hard',n:'打倒 8 隻等級不比你低的怪物',g:8,r:{gold:30,xp:.25,sw:2}},{id:'elite',n:'打倒 2 隻精英怪',g:2,r:{xp:.25,sw:1,sa:1,pot2:5}},{id:'tower',n:'試煉之塔通過 3 層',g:3,r:{gold:30,xp:.2,sw:1,sa:1}},{id:'ench',n:'強化裝備 3 次',g:3,r:{gold:30,sa:1,sw:1}},{id:'streak',n:'在一場戰鬥中連續答對 5 題',g:1,r:{xp:.25,brave:3,sw:1}},{id:'pet',n:'帶著寵物打倒 10 隻怪物',g:10,r:{gold:30,meat:5,sa:1}},{id:'mat',n:'撿 10 個怪物雜物',g:10,r:{gold:30,sw:1}}];
 
 /* ================= 地圖 ================= */
@@ -1511,7 +1515,7 @@ function buildHero(){let face=0;if(hero){face=hero.g.rotation.y;scene.remove(her
   if(FRM()){const mm=makeMon({def:FRM().def,boss:null,elite:false});mm.armL=mm.armL||new THREE.Group();mm.armR=mm.armR||new THREE.Group();const rg=new THREE.Mesh(new THREE.RingGeometry(.7,.85,28),new THREE.MeshBasicMaterial({color:'#c07aff',transparent:true,opacity:.6,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));rg.rotation.x=-Math.PI/2;rg.position.y=.05;mm.g.add(rg);mm.g.userData.aura=rg;hero=mm}
   else hero=buildModel(P,P.eq);
   hero.g.rotation.y=face;scene.add(hero.g);if(P.gm){heroLabel=new THREE.Object3D();hero.g.add(heroLabel);gmDecor(hero.g,hero.top||1.7,P.name)}else{const rk=rankOf(P.lv);heroLabel=textSprite(P.name,{size:27,color:rk.c});heroLabel.position.y=Math.max(1.85,(hero.top||1.6)+.35);hero.g.add(heroLabel);const rl=textSprite(`〔${rk.n}〕`,{size:20,color:rk.c,scale:.0095});hero.g.add(rl);stackTag(heroLabel,rl);
-  const tt=P.title&&ACH.find(a=>a[0]===P.title);if(tt){const tl=textSprite(`「${tt[1]}」`,{size:21,color:'#ffd76a'});hero.g.add(tl);stackTag(heroLabel,rl,tl)}}buildDoll()}
+  const tt=P.title&&ACH.find(a=>a[0]===P.title);if(tt){const tl=textSprite(`「${tt[1]}」`,Object.assign({size:21,color:'#ffd76a'},TTC[tt[0]]||{}));hero.g.add(tl);stackTag(heroLabel,rl,tl)}}buildDoll()}
 let dollM=null;
 function makeDoll(id){const D=DOLLS[id],g=new THREE.Group(),c=D.c;add(g,G.sphS,SM(c),.42,.38,.4,0,0,0);add(g,G.sphS,SM(c),.36,.33,.34,0,.32,0);for(const sx of[-1,1]){add(g,G.sph,SM('#fff'),.1,.11,.04,sx*.075,.34,.15);add(g,G.sph,SM('#1b140e'),.055,.065,.03,sx*.075,.33,.168)}
   if(id==='fire')add(g,geoBase(new THREE.ConeGeometry(.11,.28,6),.28),glow('#ffb02e'),1,1,1,0,.45,0);
@@ -1774,7 +1778,7 @@ let GM={on:false,hide:false,gift:null,ann:[]};const GMSEEN=new Set();
 const gmGear=()=>{const eq=topGear();for(const k in eq)if(eq[k])eq[k].p=eq[k].slot==='weapon'?10:9;return eq};
 function gmChar(){let p=null;try{const d=JSON.parse(localStorage.getItem(KEY4+'@T'));if(d&&d.slots&&d.slots[0])p=d.slots[0]}catch(e){}
   if(!p){p=fresh('琬婷老師','lord',{sex:'f',hc:1});p.lv=50;p.gold=99999;p.pot=99;p.pot2=99;p.mp1=99;p.mp2=99;p.home=99;p.sw=20;p.sa=20;p.bsw=5;p.bsa=5;p.spells=SPELLS.filter(x=>x.cls==='all'||x.cls==='lord').map(x=>x.id);p.visited=[0,1,2,3];p.homeV=0}
-  p.gm=true;p.eq=gmGear();p.title=null;return gmMax(p)}
+  p.gm=true;p.eq=gmGear();if(!(p.title&&ACH.some(a=>a[0]===p.title)))p.title=null;return gmMax(p)}
 function gmEnter(){PROF.cur='T';try{sessionStorage.setItem('sq_unlock','T');sessionStorage.setItem('sq_gm','1')}catch(e){}SLOTSV=[gmChar(),null,null,null];curSlot=0;P=SLOTSV[0];P.hp=maxHp();P.mp=maxMp();GM.on=true;setCred(null);begin();setTimeout(()=>{if(tch){scene.remove(tch.r.g);const j=pickables.indexOf(tch.r.g);if(j>=0)pickables.splice(j,1);tch=null}gmBtn()},300);toast('👑 至高創世者上線：全部解鎖・無敵模式')}
 function gmLoginWin(){const el=$('tbox');el.innerHTML=`<h1 style="font-size:28px">👑 冒險島主登入</h1><p class="sub">老師用「琬婷老師」的身分進入遊戲，學生會在地圖上看到您。</p>
   <div class="regf"><label class="wide">${CLOUD?'老師密碼（群島的 TEACHER_KEY）':'老師碼'}<input id="gmK" type="password" inputmode="numeric" autocomplete="off"></label></div><p class="note" id="gmH" style="color:var(--red)"></p>
@@ -2297,7 +2301,7 @@ function tapScr(e){const L=[],pg=new Set();const add=(g,top,c)=>{if(!g||!g.paren
   return best?Object.assign({g:best.g},best.c):null}
 function tapAct(c){const fc=(x,y)=>Math.atan2(pos.x-x,pos.y-y);
   if(c.kind==='me'){moveT=null;emo(hero,{bub:pick(EMO_ME)});return true}
-  if(c.kind==='peer'){const a=c.a;emo(a.r,{bub:pick(EMO_HI),face:fc(a.x,a.y)});pos.face=Math.atan2(a.x-pos.x,a.y-pos.y);moveT=null;return true}
+  if(c.kind==='peer'){const a=c.a;emo(a.r,{face:fc(a.x,a.y)});pos.face=Math.atan2(a.x-pos.x,a.y-pos.y);moveT=null;return true}
   const en=c.ent;if(!en)return false;const r=tapR(c.g);
   if(en.kind==='bot'){const bt=en.ref;try{botTalk(bt)}catch(_){}emo(bt.r);pos.face=Math.atan2(bt.x-pos.x,bt.y-pos.y);moveT=null;return true}
   if(en.kind==='tch'){const me=!!(tch&&r===tch.r);if(r)emo(r,{bub:me?null:'👋 同學好！'});const o=en.ref,dd=o?Math.hypot(o.x-pos.x,o.y-pos.y):99;if(dd<=12){moveT=null;pos.face=Math.atan2(o.x-pos.x,o.y-pos.y);setTimeout(()=>{if(mode==='play')arriveSafe(()=>tchTalk())},350);return true}if(me){try{tchSay('嗨！過來找老師吧！')}catch(_){}}moveT={ent:en};return true}
@@ -2466,8 +2470,8 @@ function gmFx(t){for(let i=GMH.length-1;i>=0;i--){const o=GMH[i];if(!o.g.parent)
   for(const m of o.pts){const a=m.userData.a+t*1.1,hh=((m.userData.h+t*.25)%1);m.position.set(Math.cos(a)*.62,.1+hh*(o.top+.3),Math.sin(a)*.62);m.material.opacity=Math.sin(hh*Math.PI);m.rotation.y=t*3}}}
 /* 島主：什麼都全開＋無敵 */
 function gmMax(p){p.lv=50;p.xp=0;p.gold=99999;p.pot=99;p.pot2=99;p.mp1=99;p.mp2=99;p.invis=99;p.home=99;p.keys=99;p.sw=99;p.sa=99;p.bsw=99;p.bsa=99;
-  p.spells=SPELLS.map(x=>x.id);p.books=[];p.visited=[0,1,2,3];
-  p.pets=p.pets||[];const want=[['bear','小棕熊'],['racc','浣熊'],['wolfp','小灰狼']];for(const[t]of want)if(!p.pets.some(x=>x.t===t)){p.nid=(p.nid|0)+1;p.pets.push({id:'gm'+t,t,n:PETT[t].n,lv:30,xp:0,hp:0,dead:false})}
+  p.spells=SPELLS.map(x=>x.id);p.books=[];p.ach=p.ach||{};for(const a of ACH)p.ach[a[0]]=true;p.visited=[0,1,2,3];
+  p.pets=(p.pets||[]).filter(x=>!['gmbear','gmracc','gmwolfp'].includes(x.id));const want=[['vdrake','紫晶小龍'],['vspd','暗影巨蛛'],['flz','熔岩蜥蜴']];for(const[t]of want)if(!p.pets.some(x=>x.t===t)){p.nid=(p.nid|0)+1;p.pets.push({id:'gm'+t,t,n:PETT[t].n,lv:30,xp:0,hp:0,dead:false})}
   for(const x of p.pets){x.lv=Math.max(x.lv|0,30);x.dead=false}if(!p.petA||!p.pets.some(x=>x.id===p.petA))p.petA=p.pets[0].id;return p}
 function gmTick(){if(!P||!P.gm)return;const mh=maxHp(),mm=maxMp();if(P.hp<mh)P.hp=mh;if(P.mp<mm)P.mp=mm;
   for(const k of['pot','pot2','mp1','mp2','invis','home','keys','sw','sa','bsw','bsa'])if((P[k]|0)<50)P[k]=99;if(P.gold<50000)P.gold=99999;
@@ -2607,7 +2611,7 @@ function questWin(){dailyEnsure();const D=P.daily,all=D.tasks.every(t=>t.cl);
   for(const b of $('dB').querySelectorAll('[data-d]'))b.onclick=()=>{const t=D.tasks[+b.dataset.d],d=dpo(t.id);if(t.cl||t.cur<d.g)return;t.cl=true;const r=giveR(d.r);log(`領取每日任務獎勵：${r}`,'y');
     if(D.tasks.every(x=>x.cl)&&!D.bonus){D.bonus=true;P.bsw++;P.bsa++;P.gold=(P.gold|0)+50;gainKey(1,'每日任務全部完成');stAdd('days',1);log('每日任務全部完成！額外獲得 祝福武器卷軸、祝福防具卷軸、金幣 50','p');toast('🎉 每日任務全部完成！大獎已經放進背包');if(Math.random()<.3&&giveDoll('luck')){}}save();updHud();questWin()}}
 function achWin(){const n=ACH.filter(a=>P.ach[a[0]]).length;
-  dlg('成就與稱號',`<p class="small">已達成 ${n} / ${ACH.length} 個成就。達成成就會得到獎勵和稱號，設定的稱號會顯示在角色頭上。</p><div class="list">${ACH.map(a=>{const[c,g]=a[3](),ok=P.ach[a[0]];return`<div class="it"><b class="${ok?'r1':''}">「${a[1]}」${ok?' 已達成':''}</b><div class="acts">${ok?`<button data-t="${a[0]}" ${P.title===a[0]?'disabled':''}>${P.title===a[0]?'使用中':'設為稱號'}</button>`:''}</div><span>${a[2]}（${Math.min(c,g)}/${g}）・獎勵：${rwText(a[4])}</span></div>`}).join('')}</div>`,[['不顯示稱號',()=>{P.title=null;buildHero();save()}],['關閉',null,'primary']]);
+  dlg('成就與稱號',`<p class="small">已達成 ${n} / ${ACH.length} 個成就。達成成就會得到獎勵和稱號，設定的稱號會顯示在角色頭上。</p><div class="list">${ACH.map(a=>{const[c,g]=a[3](),ok=P.ach[a[0]];return`<div class="it"><b class="${ok?'r1':''}">「${a[1]}」${ok?' 已達成':''}</b><div class="acts">${ok?`<button data-t="${a[0]}" ${P.title===a[0]?'disabled':''}>${P.title===a[0]?'使用中':'設為稱號'}</button>`:''}</div><span>${a[2]}（${ok?g:Math.min(c,g)}/${g}）・獎勵：${rwText(a[4])}</span></div>`}).join('')}</div>`,[['不顯示稱號',()=>{P.title=null;buildHero();save()}],['關閉',null,'primary']]);
   for(const b of $('dB').querySelectorAll('[data-t]'))b.onclick=()=>{P.title=b.dataset.t;buildHero();save();achWin()}}
 /* --- 傳送 --- */
 function teleWin(v){const rows=[0,1,2,3].map(k=>{const ok=P.visited.includes(k);return`<div class="it"><b>${VNAMES[k]}</b><div class="acts"><button data-v="${k}" ${!ok||k===v||P.gold<10?'disabled':''}>${ok?(k===v?'目前位置':'傳送 10 金幣'):'尚未發現'}</button></div><span>${BIOMES[k].n}・建議 Lv${BIOMES[k].lv}</span></div>`}).join('');
@@ -3140,10 +3144,10 @@ function petWin(v){const list=petsOf(),inV=v!=null,cost=p=>Math.round((30+p.lv*2
    <p class="small">寵物會在戰鬥中幫忙攻擊，也會跟你一起升級。答錯時怪物會連寵物一起打，怪物等級越比寵物高，打得越痛。寵物有四種特長：攻擊型、守護型、敏捷型（有機會連打兩下）、治癒型（攻擊時幫你回一點血）。寵物最多比你高 2 級，落後你很多的寵物升級會比較快。寵物生命歸零會昏倒，${inV?'可以在這裡花錢復活':'要到任何村莊的寵物召喚師花錢復活'}。在村莊裡寵物會很快恢復生命。</p>`,[['關閉',null,'primary']]);
   const dB=$('dB');
   for(const b of dB.querySelectorAll('[data-food]'))b.onclick=()=>{const k=b.dataset.food,n=+b.dataset.n;if(!FOODS[k]||!(n>0))return;const fp=fP(k);if(P.gold<fp*n)return;P.gold-=fp*n;fAdd(k,n);beep(true);save();updHud();petWin(v)};
-  for(const b of dB.querySelectorAll('[data-rev]'))b.onclick=()=>{const p=list.find(x=>x.id===+b.dataset.rev);if(!p||P.gold<cost(p))return;P.gold-=cost(p);p.dead=false;p.hp=petMax(p);if(!petAlive())P.petA=p.id;buildPet();log(`${p.n} 復活了！`,'g');beep(true);save();updHud();petWin(v)};
-  for(const b of dB.querySelectorAll('[data-go]'))b.onclick=()=>{P.petA=+b.dataset.go;buildPet();save();updHud();petWin(v)};
+  for(const b of dB.querySelectorAll('[data-rev]'))b.onclick=()=>{const p=list.find(x=>String(x.id)===b.dataset.rev);if(!p||P.gold<cost(p))return;P.gold-=cost(p);p.dead=false;p.hp=petMax(p);if(!petAlive())P.petA=p.id;buildPet();log(`${p.n} 復活了！`,'g');beep(true);save();updHud();petWin(v)};
+  for(const b of dB.querySelectorAll('[data-go]'))b.onclick=()=>{const p=list.find(x=>String(x.id)===b.dataset.go);if(!p)return;P.petA=p.id;buildPet();save();updHud();petWin(v)};
   for(const b of dB.querySelectorAll('[data-rest]'))b.onclick=()=>{P.petA=null;buildPet();save();updHud();petWin(v)};
-  for(const b of dB.querySelectorAll('[data-free]'))b.onclick=()=>{const p=list.find(x=>x.id===+b.dataset.free);if(!p)return;dlg('放生寵物',`<p>確定要放生 <b>${esc(p.n)} Lv${p.lv}</b> 嗎？放生後就不會回來了。</p>`,[['取消',()=>petWin(v)],['放生',()=>{P.pets=list.filter(x=>x!==p);if(P.petA===p.id)P.petA=null;buildPet();save();updHud();petWin(v)},'primary']])}}
+  for(const b of dB.querySelectorAll('[data-free]'))b.onclick=()=>{const p=list.find(x=>String(x.id)===b.dataset.free);if(!p)return;dlg('放生寵物',`<p>確定要放生 <b>${esc(p.n)} Lv${p.lv}</b> 嗎？放生後就不會回來了。</p>`,[['取消',()=>petWin(v)],['放生',()=>{P.pets=list.filter(x=>x!==p);if(P.petA===p.id)P.petA=null;buildPet();save();updHud();petWin(v)},'primary']])}}
 /* 依怪物強度決定掉寶品質 */
 function dropW(m){const s=Math.min(1,m.L/26);return m.elite?[30-15*s,45-5*s,20+10*s,4.5+8*s,.5+2*s]:[78-30*s,18+12*s,3.6+13*s,.4+4*s,.02+.8*s]}
 function drop(m){const lowF=((m.boss||m.world)?1:P.lv-m.L>=5?0:P.lv-m.L>=3?.4:1)*(m.accF==null?1:m.accF),t=Math.min(3,m.b),got=[],lk=P.doll==='luck'?1.3:1;const gold=Math.round((P.lv-m.L>=5&&!m.boss&&!m.world?.3:1)*(3+m.L*2)*(m.boss?(m.rep?1:8):m.world?10:m.elite?3:1)*(.8+Math.random()*.4));spawnLoot(m,'gold',{n:gold},`金幣 ${gold}`,0);got.push(`金幣 ${gold}`);
