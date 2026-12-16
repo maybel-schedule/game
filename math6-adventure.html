@@ -988,7 +988,7 @@ const pos={x:SITES[0][0]+.5,y:SITES[0][1]+2.6,face:Math.PI,walk:0,moving:false,i
 const cv=$('cv');
 let GFX='mid';try{GFX=localStorage.getItem('sciQuestLand_gfx')||(matchMedia('(pointer:coarse)').matches?'mid':'high')}catch(e){}
 const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,GFX==='high'?2:GFX==='mid'?1.6:1));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,GFX==='high'?2:GFX==='mid'?2:1.25));
 renderer.shadowMap.enabled=GFX!=='low';renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();
 scene.background=new THREE.Color('#a9d4a6');scene.fog=new THREE.Fog(scene.background.clone(),36,82);
@@ -1157,11 +1157,14 @@ for(let v=0;v<4;v++){const f=new THREE.Group();f.position.set(W2(SITES[v][0]),0,
 /* 頭上名字（12-16）：平板字放大 30%、外框加粗、縮小時用 mipmap，比較不糊 */
 function lblF(){if(!lblF.v){try{lblF.v=matchMedia('(pointer:coarse)').matches?1.3:1.12}catch(e){lblF.v=1.12}}return lblF.v}
 function LBLW(size){return Math.max(7,Math.round(size*.27))}
+/* v11：頭上名字不受霧氣影響、取樣更銳利 */
+function lblSh(s){s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>','#ifdef USE_MAP\n\tvec4 texelColor = texture2D( map, vUv, -0.7 );\n\ttexelColor = mapTexelToLinear( texelColor );\n\tdiffuseColor *= texelColor;\n#endif')}
+function lblMat(t){const m=new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true,fog:false});m.onBeforeCompile=lblSh;return m}
 function lblTex(t){t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;return t}
 function textSprite(text,{size=28,color='#fff',bg=null,scale=.011,pill=null}={}){size=Math.round(size*lblF());const c=document.createElement('canvas'),x=c.getContext('2d'),font=`800 ${size}px ${FONT}`,SS=2;x.font=font;const w=Math.ceil(x.measureText(text).width)+(bg?24:pill?24:LBLW(size)+8),h=size+(bg?18:LBLW(size)+8);c.width=w*SS;c.height=h*SS;x.scale(SS,SS);x.font=font;x.textAlign='center';x.textBaseline='middle';
   if(bg){x.fillStyle=bg;x.strokeStyle='#2b1d12';x.lineWidth=4;x.beginPath();x.arc(w/2,h/2,Math.min(w,h)/2-3,0,Math.PI*2);x.fill();x.stroke();x.fillStyle=color;x.fillText(text,w/2,h/2+1)}
   else{if(pill){const R=(h-4)/2;x.fillStyle=pill;x.beginPath();x.moveTo(2+R,2);x.lineTo(w-2-R,2);x.arc(w-2-R,h/2,R,-Math.PI/2,Math.PI/2);x.lineTo(2+R,h-2);x.arc(2+R,h/2,R,Math.PI/2,Math.PI*1.5);x.closePath();x.fill()}x.lineWidth=LBLW(size);x.lineJoin='round';x.miterLimit=2;x.strokeStyle='#1e140c';x.strokeText(text,w/2,h/2);x.fillStyle=color;x.fillText(text,w/2,h/2)}
-  const t=new THREE.CanvasTexture(c);lblTex(t);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));s.scale.set(w*scale,h*scale,1);s.renderOrder=10;s.layers.set(1);s.userData.ts=1;return s}
+  const t=new THREE.CanvasTexture(c);lblTex(t);const s=new THREE.Sprite(lblMat(t));s.scale.set(w*scale,h*scale,1);s.renderOrder=10;s.layers.set(1);s.userData.ts=1;return s}
 /* 名牌：上面那行在「畫面上」疊在下面那行之上，留固定間距（鏡頭往下看也不會擠在一起） */
 const TAGBG='rgba(16,12,8,.58)';
 function stackTag(base,...ups){let off=base.scale.y*.5+.05;base.userData.tag=1;const all=[base];for(const u of ups){if(!u)continue;u.position.copy(base.position);u.center.set(.5,-off/u.scale.y);off+=u.scale.y+.05;u.userData.tag=1;all.push(u)}if(base.parent)base.parent.userData.tags={b:base,all}}
@@ -1265,20 +1268,21 @@ function makeBlob(M,s){
   shadowAll(g);hitBox(g,.75*s,.5*s);return{g,inner,feat,top:top*s,size:.6*s,blob:true}}
 function makeBeast(o,s){
   const g=new THREE.Group(),inner=new THREE.Group();g.add(inner);inner.scale.setScalar(s);
-  const bear=o.kind==='bear',dragon=o.kind==='dragon',bm=mat(o.c),dk=mat(new THREE.Color(o.c).multiplyScalar(.7));
-  const bw=bear?.9:dragon?.8:.6,bh=bear?.72:dragon?.6:.5,bl=bear?1.15:dragon?1.3:1.1,ly=bear?.5:.45;
+  const bear=o.kind==='bear',dragon=o.kind==='dragon',liz=o.kind==='liz',bm=mat(o.c),dk=mat(new THREE.Color(o.c).multiplyScalar(.7));
+  const bw=bear?.9:dragon?.8:liz?.44:.6,bh=bear?.72:dragon?.6:liz?.24:.5,bl=bear?1.15:dragon?1.3:liz?1.05:1.1,ly=bear?.5:liz?.2:.45;
   add(inner,G.box,bm,bw,bh,bl,0,ly+bh/2,0);
   if(o.belly)add(inner,G.box,mat(o.belly),bw*.8,.08,bl*.8,0,ly+.02,0);
   const hd=new THREE.Group();hd.position.set(0,ly+bh*.85+(dragon?.25:0),bl/2+(dragon?.35:.1));inner.add(hd);
   if(dragon)add(inner,G.box,bm,.35,.35,.6,0,ly+bh*.8,bl/2+.1,-.5);
-  add(hd,G.box,bm,bear?.55:.44,bear?.48:.4,bear?.5:.46,0,0,.12);add(hd,G.box,dk,bear?.32:.26,bear?.24:.2,.3,0,-.06,.45);
+  add(hd,G.box,bm,bear?.55:liz?.36:.44,bear?.48:liz?.2:.4,bear?.5:liz?.42:.46,0,0,.12);add(hd,G.box,dk,bear?.32:.26,bear?.24:.2,.3,0,-.06,.45);
   add(hd,G.box,mat('#1b140e'),.08,.06,.06,0,-.02,.6);
-  for(const sx of[-1,1]){add(hd,G.box,(o.fire||dragon)?glow('#ffd24a'):mat('#1b140e'),.07,.07,.03,sx*.13,.07,.36);
+  for(const sx of[-1,1]){add(hd,G.box,(o.fire||dragon||liz)?glow(o.eye||'#ffd24a'):mat('#1b140e'),.07,.07,.03,sx*.13,.07,.36);
     if(o.kind==='wolf')add(hd,geoBase(new THREE.ConeGeometry(.08,.22,4),.22),dk,1,1,1,sx*.14,.18,.05);
     if(bear)add(hd,G.sph,dk,.16,.16,.08,sx*.2,.25,.02);if(o.kind==='boar'){add(hd,geoBase(new THREE.ConeGeometry(.04,.22,4),.22),mat('#f4ecd8'),1,1,1,sx*.12,-.12,.5,-.7);add(hd,G.box,dk,.08,.12,.06,sx*.14,.2,.05)}
     if(dragon)add(hd,geoBase(new THREE.ConeGeometry(.07,.42,5),.42),mat('#e8e0d0'),1,1,1,sx*.15,.15,-.05,-.9)}
-  const legs=[];for(const[sx,sz]of[[-1,1],[1,1],[-1,-1],[1,-1]]){const p=new THREE.Group();p.position.set(sx*bw*.36,ly+.05,sz*bl*.32);add(p,G.box,bm,bear?.24:.16,ly+.05,bear?.26:.18,0,-(ly+.05)/2,0);inner.add(p);legs.push(p)}
-  const tail=add(inner,G.box,dk,.1,.1,dragon?1.1:.5,0,ly+bh*.7,-bl/2-(dragon?.5:.2),dragon?.2:-.5);
+  const legs=[];for(const[sx,sz]of[[-1,1],[1,1],[-1,-1],[1,-1]]){const p=new THREE.Group();p.position.set(sx*bw*(liz?.72:.36),ly+.05,sz*bl*.32);add(p,G.box,bm,bear?.24:.16,ly+.05,bear?.26:.18,0,-(ly+.05)/2,0);inner.add(p);legs.push(p)}
+  const tail=add(inner,G.box,dk,.1,.1,dragon?1.1:liz?.95:.5,0,ly+bh*.7,-bl/2-(dragon?.5:liz?.42:.2),dragon?.2:liz?.12:-.5);
+  if(liz)for(let k=0;k<4;k++)add(inner,G.box,mat(o.st||'#2a4a1a'),.12,.04,.13,0,ly+bh,.36-k*.25);
   if(o.armor){const am=mat(o.armor,{shininess:70});add(inner,G.box,am,bw+.06,.14,bl*.7,0,ly+bh+.02,0);add(hd,G.box,am,.5,.1,.4,0,.26,.1);for(let k=0;k<3;k++)add(inner,geoBase(new THREE.ConeGeometry(.08,.2,4),.2),am,1,1,1,0,ly+bh+.08,-.3+k*.3)}
   if(o.kind==='boar')for(let k=0;k<5;k++)add(inner,geoBase(new THREE.ConeGeometry(.06,.2,4),.2),mat('#2b1d12'),1,1,1,0,ly+bh-.02,.4-k*.18);
   if(o.spark)for(let k=0;k<4;k++)add(inner,G.box,glow('#fff36b'),.06,.2,.06,(k%2?.12:-.12),ly+bh+.08,-.35+k*.22,0,0,k%2?.5:-.5);
@@ -1691,7 +1695,7 @@ function updKeyBadge(){const b=$('bChestN');if(!b||!P)return;const k=keysOf();b.
 const THUMB={};let thR=null;
 function petThumb(t,pp){const tk=pp&&pp.def?'m|'+pp.def[0]:t;if(THUMB[tk])return THUMB[tk];try{const T=PETT[t]||{k:'',c:'#888',s:.6};if(!PETT[t]&&!(pp&&pp.def))return'';if(!thR){thR=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});thR.setSize(240,200);thR.setPixelRatio(1)}
   const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1.2,.1,50);sc.add(new THREE.HemisphereLight('#fff6e0','#5a4030',1.1));const dl=new THREE.DirectionalLight('#ffffff',.9);dl.position.set(2,4,3);sc.add(dl);
-  const m=pp&&pp.def?makeMon({def:pp.def,elite:false}):makeBeast({kind:T.k,c:T.c,belly:T.belly},T.s);m.g.rotation.y=.7;sc.add(m.g);const h=(m.top||1)*.55;cam.position.set(0,h+.9,pp&&pp.def?Math.max(3.2,(m.top||1.5)*2.4):3.2*Math.max(.8,T.s*1.6));cam.lookAt(0,h,0);
+  const DD=(pp&&pp.def)||T.d,m=DD?makeMon({def:DD,elite:false}):makeBeast(Object.assign({kind:T.k,c:T.c,belly:T.belly},T.o||{}),T.s);m.g.rotation.y=.7;sc.add(m.g);const h=(m.top||1)*.55;cam.position.set(0,h+.9,DD?Math.max(3.2,(m.top||1.5)*2.4):3.2*Math.max(.8,T.s*1.6));cam.lookAt(0,h,0);
   thR.render(sc,cam);THUMB[tk]=thR.domElement.toDataURL('image/png');return THUMB[tk]}catch(e){return''}}
 
 /* 掉寶自動收進背包＋依價值變色的獲得提示 */
@@ -1780,7 +1784,7 @@ function gmWin(){const on=CLOUD?(netPeers||[]).length:onlineN();
    <h4 class="chh">📣 廣場公告</h4><div class="pzi"><input id="gmA" maxlength="120" placeholder="例如：今天打倒區域首領的同學，下課來找老師！" style="flex:1;font-size:16px;padding:6px 8px;border-radius:8px;border:1px solid #5a4630;background:#120d09;color:#fff3c8"><button class="btn primary" id="gmAS">發送</button></div>
    <h4 class="chh">🎁 送全班禮物（現在在線上的同學都會收到）</h4><div class="btns" style="justify-content:flex-start;flex-wrap:wrap">${[['pot','紅水 ×5'],['mp1','藍水 ×3'],['heal','生命魔力全滿'],['key','神秘鑰匙 ×1'],['sw','強化卷軸 ×1']].map(([k,n])=>`<button data-gift="${k}">${n}</button>`).join('')}</div>
    <h4 class="chh">🌀 瞬間移動</h4><div class="btns" style="justify-content:flex-start;flex-wrap:wrap">${VNAMES.map((n,i)=>`<button data-tp="${i}">${n}</button>`).join('')}${(netPeers||[]).filter(p=>!p.isMe&&p.presence&&typeof p.presence.x==='number'&&!p.presence.gm).slice(0,30).map((p,i)=>`<button class="alt" data-tpp="${i}">→ ${esc(String(p.presence.n||'同學'))}</button>`).join('')}</div>`,
-   [[GM.hide?'取消隱身':'隱身',()=>{GM.hide=!GM.hide;toast(GM.hide?'已隱身':'學生看得到您了')}],['教師後台',()=>CLOUD?cloudTeacher():teacherWin()],['關閉',null,'primary']]);
+   [[gmRide()?'🐎 下坐騎走路':'🐎 騎上坐騎',()=>gmRideToggle()],['🐎 換坐騎',()=>setTimeout(gmMountWin,50)],[GM.hide?'取消隱身':'隱身',()=>{GM.hide=!GM.hide;toast(GM.hide?'已隱身':'學生看得到您了')}],['教師後台',()=>CLOUD?cloudTeacher():teacherWin()],['關閉',null,'primary']]);
   const dB=$('dB');$('gmAS').onclick=()=>gmAnnounce($('gmA').value);$('gmA').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')gmAnnounce($('gmA').value)};
   for(const b of dB.querySelectorAll('[data-gift]'))b.onclick=()=>{GM.gift={id:Date.now().toString(36),k:b.dataset.gift};toast('禮物送出去了！在線上的同學幾秒內會收到');gmAnnounce(`島主送大家禮物：${{pot:'紅水 ×5',mp1:'藍水 ×3',heal:'生命魔力全滿',key:'神秘鑰匙 ×1',sw:'強化卷軸 ×1'}[b.dataset.gift]}！`,1)};
   for(const b of dB.querySelectorAll('[data-tp]'))b.onclick=()=>{closeDlg();teleport(+b.dataset.tp)};
@@ -2057,10 +2061,10 @@ function mkAvatar(q,key){if(q.gm){const r=buildModel({cls:'lord',sex:'f',hc:1,na
   return{r,key,x:q.x,y:q.y,tx:q.x,ty:q.y,f:0,tf:0,fb:false,mv:0}}
 function netTick(dt){if(!netOn||!P||mode==='title')return;
   if((presT-=dt)<=0){presT=.2;const pr={n:String(P.name).slice(0,12),c:P.cls,s:P.sex,l:P.lv,t:avTier(),x:Math.round(pos.x*100)/100,y:Math.round(pos.y*100)/100,f:Math.round(pos.face*100)/100,fb:mode==='battle'?1:0,
-      pz:!CLOUD&&(P.gm?GM.ann.length:PLZ.out.length)?(P.gm?GM.ann.slice(-3).concat(PLZ.out.slice(-2)):PLZ.out.slice(-4)):undefined,gm:P.gm?1:undefined,ld:!P.gm&&P.lg&&P.lg.days?P.lg.days:undefined,mt:!P.gm&&P.lg&&P.lg.pet?1:undefined,hid:P.gm&&GM.hide?1:undefined,gift:P.gm&&GM.gift?GM.gift:undefined,rd:(RAID.cur||RAID.watch)?{k:RAID.dead?1:undefined,o:RAID.cur&&RAID.ot&&!RAID.dead?1:undefined,id:RAID.slot,d:Math.round(RAID.my+RAID.bot),u:raidU(),a:P.gm?0:atk(),g:P.gm?1:undefined,t:Math.round(RAID.tt||0),x:Math.round(RAID.mx||0)}:null,rp:RAID.cur||RAID.picked.length?{id:RAID.slot,k:RAID.picked.slice(0,40)}:null};
+      pz:!CLOUD&&(P.gm?GM.ann.length:PLZ.out.length)?(P.gm?GM.ann.slice(-3).concat(PLZ.out.slice(-2)):PLZ.out.slice(-4)):undefined,gm:P.gm?1:undefined,nr:P.gm&&!gmRide()?1:undefined,mk:P.gm&&gmRide()?gmMk():undefined,rm:!P.gm&&P.mount&&P.mount.ride?1:undefined,ld:!P.gm&&P.lg&&P.lg.days?P.lg.days:undefined,mt:!P.gm&&P.lg&&P.lg.pet?1:undefined,hid:P.gm&&GM.hide?1:undefined,gift:P.gm&&GM.gift?GM.gift:undefined,rd:(RAID.cur||RAID.watch)?{k:RAID.dead?1:undefined,o:RAID.cur&&RAID.ot&&!RAID.dead?1:undefined,id:RAID.slot,d:Math.round(RAID.my+RAID.bot),u:raidU(),a:P.gm?0:atk(),g:P.gm?1:undefined,t:Math.round(RAID.tt||0),x:Math.round(RAID.mx||0)}:null,rp:RAID.cur||RAID.picked.length?{id:RAID.slot,k:RAID.picked.slice(0,40)}:null};
     const js=JSON.stringify(pr);if(js!==lastPres){lastPres=js;RM.presence(pr).catch(()=>{})}}
   const seen=new Set();for(const p of netPeers){if(p.isMe||p.kind==='agent')continue;const q=p.presence||{};if(q.gm){gmGiftCheck(q);if(!q.hid)gmSeenT=Date.now()}if(q.hid)continue;if(typeof q.x!=='number'||typeof q.y!=='number')continue;seen.add(p.peer);
-    const key=[q.c,q.t|0,q.s,String(q.n||'').slice(0,12),q.l|0,q.gm?'gm':'',lgTier(q.ld|0),q.mt|0].join('|');let a=peerAv.get(p.peer);if(!a||a.key!==key){if(a)avDrop(a);a=mkAvatar(q,key);peerAv.set(p.peer,a)}a.tx=q.x;a.ty=q.y;a.tf=+q.f||0;a.fb=!!q.fb}
+    const key=[q.c,q.t|0,q.s,String(q.n||'').slice(0,12),q.l|0,q.gm?(q.nr?'gmw':'gm'):'',lgTier(q.ld|0),q.mt|0,String(q.mk||'').slice(0,8),q.rm|0].join('|');let a=peerAv.get(p.peer);if(!a||a.key!==key){if(a)avDrop(a);a=mkAvatar(q,key);peerAv.set(p.peer,a)}a.tx=q.x;a.ty=q.y;a.tf=+q.f||0;a.fb=!!q.fb}
   for(const[k,a]of peerAv)if(!seen.has(k)){avDrop(a);peerAv.delete(k)}}
 function drawAvatars(t,dt){for(const a of peerAv.values()){const d=Math.hypot(a.tx-a.x,a.ty-a.y);if(d>(CLOUD?24:10)){a.x=a.tx;a.y=a.ty}else{const k=Math.min(1,dt*(CLOUD?1.5:7));a.x+=(a.tx-a.x)*k;a.y+=(a.ty-a.y)*k}a.mv=d>.05;
   const g=a.r.g;g.visible=Math.abs(a.x-pos.x)<36&&Math.abs(a.y-pos.y)<28;if(!g.visible)continue;g.position.set(W2(a.x),0,W2(a.y));g.rotation.y=a.tf;
@@ -2152,6 +2156,7 @@ function raidChestShow(){const L=RAID.prizes;if(!L||!L.length||!P||mode==='title
 function raidDead(){if(RAID.dead)return;RAID.dead=true;const m=RAID.m;m.hp=0;m.alive=false;m.dying=1;burst(new THREE.Vector3(W2(m.x),2,W2(m.y)),'#ffd24a',60,7);
   const nd=P.gm?0:raidDraws();
   if(raidOK()){gainKey(1,'大BOSS 參加獎');rareBookDrop({raid:1,n:'大BOSS'});const xp=Math.round(need()*.35);gainXp(xp);const k2=pick(['bsw','bsa']);P[k2]=(P[k2]||0)+1;rare(RWN[k2]);
+    if(!P.gm&&!P.mount&&Math.random()<.01){P.mount={ride:1,t:Date.now()};log('🐎 超級幸運！大BOSS 掉落了稀有坐騎「銀鬃戰馬」！已經幫你騎上，在選單裡可以下來走路。','p');toast('🐎 獲得稀有坐騎：銀鬃戰馬！');try{buildHero()}catch(e){}if(!(nd>0))setTimeout(()=>dlg('🐎 稀有坐騎！','<p>超級幸運！大BOSS 掉落了只有大約 1% 機會出現的 <b>銀鬃戰馬</b>！</p><p>已經幫你騎上了，同學也看得到。想下來走路，打開選單按「下坐騎走路」。</p>',[['太棒了',null,'primary']]),900)}
     if(nd>0){const L=[];for(let i=0;i<nd;i++)L.push(raidPrize());RAID.prizes=L;log(`大BOSS 被打倒了！參加獎：經驗 ${xp}、${RWN[k2]}。你打出 ${Math.round(RAID.my||0)} 點傷害，可以開 ${nd} 個寶箱：${L.map(x=>x.plain||x.t.replace(/<[^>]+>/g,'')).join('、')}`,'p');setTimeout(raidChestShow,700)}
     else log(`大BOSS 被打倒了！參加獎：經驗 ${xp}、${RWN[k2]}。`,'p')}
   else log(P.gm?'大BOSS 被打倒了！':raidNoMsg(0),'y');
@@ -2288,7 +2293,7 @@ function tapAct(c){const fc=(x,y)=>Math.atan2(pos.x-x,pos.y-y);
   if(c.kind==='peer'){const a=c.a;emo(a.r,{bub:pick(EMO_HI),face:fc(a.x,a.y)});pos.face=Math.atan2(a.x-pos.x,a.y-pos.y);moveT=null;return true}
   const en=c.ent;if(!en)return false;const r=tapR(c.g);
   if(en.kind==='bot'){const bt=en.ref;try{botTalk(bt)}catch(_){}emo(bt.r);pos.face=Math.atan2(bt.x-pos.x,bt.y-pos.y);moveT=null;return true}
-  if(en.kind==='tch'){const me=!!(tch&&r===tch.r);if(r)emo(r,{bub:me?null:'👋 同學好！'});if(me){try{tchSay('嗨！過來找老師吧！')}catch(_){}}moveT={ent:en};return true}
+  if(en.kind==='tch'){const me=!!(tch&&r===tch.r);if(r)emo(r,{bub:me?null:'👋 同學好！'});const o=en.ref,dd=o?Math.hypot(o.x-pos.x,o.y-pos.y):99;if(dd<=12){moveT=null;pos.face=Math.atan2(o.x-pos.x,o.y-pos.y);setTimeout(()=>{if(mode==='play')arriveSafe(()=>tchTalk())},350);return true}if(me){try{tchSay('嗨！過來找老師吧！')}catch(_){}}moveT={ent:en};return true}
   if(en.kind==='npc'){if(r)emo(r,{face:fc(en.ref.x,en.ref.y)});moveT={ent:en};return true}
   if(en.kind==='wild'){if(r)emo(r);moveT={ent:en};return true}
   moveT={ent:en};return true}
@@ -2322,7 +2327,7 @@ function update(dt){
       else{mx=dx/d;my=dy/d}}}
   pos.moving=!!(mx||my);
   if(pos.moving){const sp=4.8*spdMul()*dt,ox=pos.x,oy=pos.y;moveBody(pos,mx*sp,my*sp);pos.face=angTo(pos.face,Math.atan2(mx,my),Math.min(1,dt*14));pos.walk+=dt*11;
-    if(moveT&&Math.hypot(pos.x-ox,pos.y-oy)<sp*.2){if((stuckT+=dt)>.4){moveT=null;stuckT=0}}else stuckT=0}
+    if(moveT&&Math.hypot(pos.x-ox,pos.y-oy)<sp*.2){if((stuckT+=dt)>.4){const en=moveT.ent;moveT=null;stuckT=0;if(en&&en.ref){const dd=Math.hypot(en.ref.x-pos.x,en.ref.y-pos.y);if(en.kind==='tch'&&dd<12)arriveSafe(()=>tchTalk());else if(dd<5&&(en.kind==='npc'||en.kind==='bot'||(en.kind==='wild'&&en.ref.alive!==false)))arriveSafe(()=>en.kind==='npc'?talk(en.ref):en.kind==='bot'?botTalk(en.ref):wildWin(en.ref))}}}else stuckT=0}
   if(pos.inv>0)pos.inv-=dt;if(bossCool>0)bossCool-=dt;
   const z=zoneAt(pos.x,pos.y);if(z!==curZone){curZone=z;banner(z);if(z[0]==='o'){P.vo=P.vo||[];const ob=+z[1];if(!P.vo.includes(ob)){P.vo.push(ob);log(`發現${ONAMES[ob]}！以後可以用傳送師傳送到這裡`,'y');save()}}if(z[0]==='v'){const v=+z[1];if(!P.visited.includes(v)){P.visited.push(v);log(`發現新村莊：${VNAMES[v]}！可以用傳送師傳送了`,'y')}if(P.homeV!==v){P.homeV=v;log(`回村卷軸的目的地改為 ${VNAMES[v]}`,'b')}save()}}
   const inV=z[0]==='v'||z[0]==='o',mh=maxHp(),mm=maxMp();
@@ -2409,12 +2414,13 @@ function frame(now){if(now===frame.ln)return;frame.ln=now;requestAnimationFrame(
 /* ================= 保持流暢：自動偵測卡頓，降低畫質 ================= */
 const PERF={st:GFX==='low'?2:0,acc:0,n:0,t:0,warm:6};
 function perfLower(){PERF.st++;
-  if(PERF.st===1){renderer.setPixelRatio(1);try{resize()}catch(e){}}
+  if(PERF.st===1){renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));try{resize()}catch(e){}}
   else if(PERF.st===2){renderer.shadowMap.enabled=false;sun.castShadow=false;scene.traverse(o=>{if(o.material){const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>m.needsUpdate=true)}});try{localStorage.setItem('sciQuestLand_gfx','low')}catch(e){}}
   else if(PERF.st===3){camera.far=120;camera.updateProjectionMatrix();if(scene.fog){scene.fog.near=24;scene.fog.far=62}}
+  else if(PERF.st===4){renderer.setPixelRatio(1);try{resize()}catch(e){}}
   toast('畫面有點卡，已經自動切換成流暢模式');}
 function perfTick(dt){if(mode!=='play'||document.visibilityState==='hidden')return;if(PERF.warm>0){PERF.warm-=dt;return}PERF.acc+=dt;PERF.n++;
-  if(PERF.acc>=5){const fps=PERF.n/PERF.acc;PERF.acc=0;PERF.n=0;if(fps<28&&PERF.st<3)perfLower()}}
+  if(PERF.acc>=5){const fps=PERF.n/PERF.acc;PERF.acc=0;PERF.n=0;if(fps<28&&PERF.st<4)perfLower()}}
 /* 縮小視窗再打開：時間重新起算、畫面大小重新對齊 */
 function wakeUp(){last=performance.now();frame.lt=undefined;rzW=0;resizeSoon()}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wakeUp()});addEventListener('pageshow',wakeUp);addEventListener('focus',()=>{if(performance.now()-(frame.ln||0)>1000)wakeUp()});
@@ -2435,7 +2441,7 @@ function gmTitleSprite(name){const S=2,W=560*S,H=150*S,c=document.createElement(
   /* 稱號字 */x.font=`900 34px "Noto Serif TC",${FONT}`;const tg=x.createLinearGradient(cx-110,0,cx+110,0);tg.addColorStop(0,'#ffe08a');tg.addColorStop(.35,'#fff8e0');tg.addColorStop(.6,'#ffb0e0');tg.addColorStop(1,'#ffd27a');
   x.shadowColor='rgba(255,150,220,.9)';x.shadowBlur=14;x.lineWidth=6;x.strokeStyle='#2a0a2a';x.strokeText(`✦ ${GMT.n} ✦`,cx,ry+rh/2+1);x.fillStyle=tg;x.fillText(`✦ ${GMT.n} ✦`,cx,ry+rh/2+1);x.shadowBlur=0;
   /* 名字 */x.font=`900 26px ${FONT}`;x.lineWidth=6;x.strokeStyle='#2a0a2a';x.strokeText(name,cx,138-4);const ng=x.createLinearGradient(0,122,0,146);ng.addColorStop(0,'#fff');ng.addColorStop(1,'#ffc4ec');x.fillStyle=ng;x.fillText(name,cx,138-4);
-  const t=new THREE.CanvasTexture(c);lblTex(t);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));const sc=.0072;s.scale.set(w*sc,h*sc,1);s.renderOrder=11;s.layers.set(1);return s}
+  const t=new THREE.CanvasTexture(c);lblTex(t);const s=new THREE.Sprite(lblMat(t));const sc=.0072;s.scale.set(w*sc,h*sc,1);s.renderOrder=11;s.layers.set(1);return s}
 function gmDecor(g,top,name){const lb=new THREE.Object3D();lb.position.y=top+.62;g.add(lb);
   const tag=document.createElement('div');tag.className='gmtag';tag.innerHTML='<div class="ttl town"><span><i>👑</i><b>'+GMT.n+'</b><em class="sp1">✦</em><em class="sp2">✧</em><em class="sp3">✦</em></span></div><div class="gmnm">'+esc(name)+'</div>';document.body.appendChild(tag);lb.userData.tag=tag;
   const halo=new THREE.Mesh(new THREE.TorusGeometry(.32,.035,8,40),new THREE.MeshBasicMaterial({color:'#ffe08a',transparent:true,opacity:.95,blending:THREE.AdditiveBlending,depthWrite:false}));halo.rotation.x=Math.PI/2;halo.position.y=top+.12;g.add(halo);
@@ -2778,7 +2784,7 @@ async function goIsle(url){if(window.__goIsle)return;window.__goIsle=1;let done=
   try{if(CLOUD&&CRED){const t0=Date.now();while(cloudBusy&&Date.now()-t0<1500)await new Promise(r=>setTimeout(r,100));cloudDirty=true;await cloudPush(false,true)}}catch(e){}
   go()}
 addEventListener('pageshow',e=>{if(e.persisted){window.__goIsle=0;try{const M=document.getElementById('dlg');if(M&&!M.hidden&&/回群島中/.test((document.getElementById('dT')||{}).textContent||''))closeBox(M)}catch(er){}}});
-function menu(){const rc=raidClock();dlg('選單',`<p>${esc(P.name)}・${CL().n} Lv ${P.lv}　攻擊 ${atk()}　防禦 ${def0()}</p><p class="small">${netOn?`線上同學：${onlineN()} 人${GCFG.room?`（房間 ${esc(GCFG.room)}）`:''}`:'線上連線：沒有連上（一個人玩）'}。大BOSS ${RAID.cur&&!RAID.dead?'正在翠綠森林！':`下一次在 ${mmss2(rc.next)} 後出現`}（每 30 分鐘一次，每次停留 15 分鐘）。</p><p class="small">已作答 ${P.ans} 題，答對率 ${acc()}%。進度會自動儲存在這台裝置。</p>`,[['🎵 音樂／音效設定',()=>setTimeout(audWin,50)],['錯題本',wrongBook],['題庫老師',teacher],['畫質：'+{high:'高',mid:'標準',low:'流暢'}[GFX],()=>dlg('畫質設定','<p>高：最清楚、有陰影和草地細節（電腦）。<br>標準：平板建議。<br>流暢：舊平板卡頓時使用，沒有陰影和草。</p><p class="small">切換後會回到角色選擇畫面，進度已自動儲存。</p>',[['高',()=>setGfx('high')],['標準',()=>setGfx('mid')],['流暢',()=>setGfx('low')]])],['🏆 等級排行榜',()=>setTimeout(rankWin,50)],['🎁 神秘寶箱',chestWin],['💬 廣場（聊天／最新消息）',()=>pzToggle(true)],...(CLOUD?[['☁ 雲端存檔',cloudWin]]:[['📮 回報給老師',reportWin]]),...(isTeacher?[['教師後台',()=>CLOUD?cloudTeacher():teacherWin()]]:[]),['換人玩（登出）',async()=>{save();await logoutCloud();logoutProfile();location.reload()}],['改名',renameWin],['回到角色選擇',async()=>{save();if(CLOUD&&CRED)await cloudPush();location.reload()}],['🏝 回到群島',()=>goIsle('index.html?s=math6'+(location.hash==='#teacher'?'#teacher':''))],['繼續冒險',null,'primary']])}
+function menu(){const rc=raidClock();dlg('選單',`<p>${esc(P.name)}・${CL().n} Lv ${P.lv}　攻擊 ${atk()}　防禦 ${def0()}</p><p class="small">${netOn?`線上同學：${onlineN()} 人${GCFG.room?`（房間 ${esc(GCFG.room)}）`:''}`:'線上連線：沒有連上（一個人玩）'}。大BOSS ${RAID.cur&&!RAID.dead?'正在翠綠森林！':`下一次在 ${mmss2(rc.next)} 後出現`}（每 30 分鐘一次，每次停留 15 分鐘）。</p><p class="small">已作答 ${P.ans} 題，答對率 ${acc()}%。進度會自動儲存在這台裝置。</p>`,[['🎵 音樂／音效設定',()=>setTimeout(audWin,50)],['錯題本',wrongBook],['題庫老師',teacher],['畫質：'+{high:'高',mid:'標準',low:'流暢'}[GFX],()=>dlg('畫質設定','<p>高：最清楚、有陰影和草地細節（電腦）。<br>標準：平板建議。<br>流暢：舊平板卡頓時使用，沒有陰影和草。</p><p class="small">切換後會回到角色選擇畫面，進度已自動儲存。</p>',[['高',()=>setGfx('high')],['標準',()=>setGfx('mid')],['流暢',()=>setGfx('low')]])],['🏆 等級排行榜',()=>setTimeout(rankWin,50)],['🎁 神秘寶箱',chestWin],...(P.mount&&!P.gm?[[P.mount.ride?'🐎 下坐騎走路':'🐎 騎上銀鬃戰馬',()=>stuRideToggle()]]:[]),['💬 廣場（聊天／最新消息）',()=>pzToggle(true)],...(CLOUD?[['☁ 雲端存檔',cloudWin]]:[['📮 回報給老師',reportWin]]),...(isTeacher?[['教師後台',()=>CLOUD?cloudTeacher():teacherWin()]]:[]),['換人玩（登出）',async()=>{save();await logoutCloud();logoutProfile();location.reload()}],['改名',renameWin],['回到角色選擇',async()=>{save();if(CLOUD&&CRED)await cloudPush();location.reload()}],['🏝 回到群島',()=>goIsle('index.html?s=math6'+(location.hash==='#teacher'?'#teacher':''))],['繼續冒險',null,'primary']])}
 const def0=()=>acv();
 function setGfx(g){save();try{localStorage.setItem('sciQuestLand_gfx',g)}catch(e){}location.reload()}
 function bossPrompt(m){bossCool=2.5;const d=Math.hypot(pos.x-m.x,pos.y-m.y)||1;for(let k=0;k<8;k++)moveBody(pos,(pos.x-m.x)/d*.15,(pos.y-m.y)/d*.15);
@@ -2995,7 +3001,7 @@ function resolveQ(ok,timeout,rightHtml){const q=B.q,m=B.m,h0=m.hp;let sk2='';P.a
     if(B.mul2){mul*=B.mul2;sk+=B.mul2tag;B.mul2=0}
     if(B.bonus&&B.tLeft>0){const bg=Math.round((5+m.L*2)*(m.boss||m.world||m.raid?2:1));P.gold+=bg;sk+=`快答加碼 +${bg} 金幣！`}B.bonus=false;
     const d=Math.round(atk()*(.9+Math.random()*.2)*mul);m.hp=Math.max(0,m.hp-d);if(wBon().leech){const lh=Math.round(d*wBon().leech);P.hp=Math.min(maxHp(),P.hp+lh);if(lh)sk+=`吸血 +${lh}！`}B.anim={k:'atk',t:0,d:CL().melee?.45:.5,dmg:d,crit,triple:sk.includes('三重矢')&&P.cls==='elf'};beep(true);
-    {const pa=petAlive();if(pa&&m.hp>0){const pd=Math.round(petAtk(pa)*(.85+Math.random()*.3));m.hp=Math.max(0,m.hp-pd);petLunge=.4;setTimeout(()=>{if(B&&petM){fxSlash(monHead(),'#9ff08f',1.2);burst(monHead(),'#c8ffb0',8,2.5)}},350);sk2=`寵物${esc(pa.n)}衝上去攻擊，造成 ${pd} 點傷害。`}}if(SUMS.length)sk2+=sumAttack(m);
+    {const pa=petAlive();if(pa&&m.hp>0){const ptr=petTr(pa),dbl=ptr==='quick'&&Math.random()<.25;let pd=Math.round(petAtk(pa)*(.85+Math.random()*.3));if(dbl)pd+=Math.round(petAtk(pa)*(.85+Math.random()*.3));m.hp=Math.max(0,m.hp-pd);petLunge=.4;setTimeout(()=>{if(B&&petM){fxSlash(monHead(),'#9ff08f',1.2);burst(monHead(),'#c8ffb0',8,2.5)}},350);sk2=`寵物${esc(pa.n)}衝上去攻擊${dbl?'兩次':''}，造成 ${pd} 點傷害。`;if(ptr==='heal'&&P.hp>0&&P.hp<maxHp()){const hh=Math.max(1,Math.min(maxHp()-P.hp,Math.round(maxHp()*.03)));P.hp+=hh;sk2+=`牠也幫你恢復 ${hh} 點生命。`}}}if(SUMS.length)sk2+=sumAttack(m);
     msg=`<b class="g">答對了！</b>${sk}${crit?'暴擊！':''}你造成 ${d} 點傷害。${sk2}`}
   else{B.streak=0;B.wr++;let d=Math.max(1,Math.round(monAtk(m)*(.9+Math.random()*.2)*lvF(m.L,P.lv)-acv()*.6)),blk='',hl=0,pmsg='';
     if(B.buff==='knight'){d=0;blk='「堅守」擋下了攻擊！';B.buff=null}else if(B.shield>0){d=0;B.shield--;blk=`「聖光護盾」擋下了攻擊！（還能擋 ${B.shield} 次）`}else if(B.noCounter>0){d=0;B.noCounter--;blk=`${esc(m.n)}${B.ncTag}，沒辦法反擊！`}
@@ -3052,11 +3058,31 @@ function pickLoot0(l){if(!loots.includes(l))return;if(l.rid!=null&&!(l.kind==='i
   else if(l.kind==='mat'){daily('mat',1);P.mats=P.mats||{};P.mats[l.data.n]=(P.mats[l.data.n]||0)+1;log(`撿起了 ${l.label}（可以賣 ${l.data.p} 金幣）`,'')}
   else{P[l.data.k]=(P[l.data.k]||0)+l.data.n;log(`撿起了 ${l.label}`,'y')}beep(true);burst(l.g.position.clone().setY(.4),GRC[l.gr],10,2);removeLoot(l);save()}
 /* ================= 寵物 ================= */
-const PETT={dog:{n:'牧羊犬',k:'wolf',c:'#b8864a',s:.62,hp:70,atk:6,ac:1},fox:{n:'小狐狸',k:'wolf',c:'#e07a2a',s:.5,hp:55,atk:8,ac:0},
- stb:{n:'聖伯納犬',k:'wolf',c:'#a8642a',belly:'#f4f0e8',s:.75,hp:100,atk:7,ac:2},sfox:{n:'雪狐',k:'wolf',c:'#f4f8fd',s:.52,hp:70,atk:10,ac:1},
- dober:{n:'杜賓犬',k:'wolf',c:'#2b221c',belly:'#a8642a',s:.66,hp:95,atk:12,ac:2},wolfp:{n:'小灰狼',k:'wolf',c:'#7a7a80',s:.6,hp:100,atk:13,ac:2},
- bear:{n:'小棕熊',k:'bear',c:'#7a5232',s:.5,hp:140,atk:13,ac:4},racc:{n:'浣熊',k:'bear',c:'#8a8a8a',s:.38,hp:110,atk:15,ac:3}};
-const WILDT=[['dog','fox'],['stb','sfox'],['dober','wolfp'],['bear','racc']],WILDL=[2,8,13,18],PETMAX=3,MEATP=10;
+const PETT={dog:{n:'牧羊犬',k:'wolf',c:'#b8864a',s:.62,hp:70,atk:6,ac:1,tr:'def'},fox:{n:'小狐狸',k:'wolf',c:'#e07a2a',s:.5,hp:55,atk:8,ac:0,tr:'quick'},
+ boar:{n:'小山豬',k:'boar',c:'#8a5a3a',s:.45,hp:75,atk:7,ac:1,tr:'atk',L:4},mushb:{n:'蘑菇寶寶',c:'#e86a7a',s:.55,hp:60,atk:6,ac:1,tr:'heal',L:5,d:['蘑菇寶寶','mush',{c:'#e86a7a'}]},
+ stb:{n:'聖伯納犬',k:'wolf',c:'#a8642a',belly:'#f4f0e8',s:.75,hp:100,atk:7,ac:2,tr:'def'},sfox:{n:'雪狐',k:'wolf',c:'#f4f8fd',s:.52,hp:70,atk:10,ac:1,tr:'quick'},
+ pbear:{n:'小白熊',k:'bear',c:'#eef2f6',s:.42,hp:115,atk:8,ac:3,tr:'def',L:10},cloud:{n:'雲朵精靈',c:'#f4f8fd',s:.5,hp:80,atk:8,ac:2,tr:'heal',L:11,d:['雲朵精靈','blob',{c:'#f4f8fd',f:'cloud'}]},
+ dober:{n:'杜賓犬',k:'wolf',c:'#2b221c',belly:'#a8642a',s:.66,hp:95,atk:12,ac:2,tr:'atk'},wolfp:{n:'小灰狼',k:'wolf',c:'#7a7a80',s:.6,hp:100,atk:13,ac:2,tr:'atk'},
+ ffox:{n:'火焰狐',k:'wolf',c:'#d8561f',s:.5,hp:90,atk:13,ac:2,tr:'quick',L:15,o:{fire:1}},drake:{n:'小火龍',k:'dragon',c:'#d8461f',belly:'#f0a050',s:.4,hp:105,atk:15,ac:3,tr:'atk',L:16},
+ bear:{n:'小棕熊',k:'bear',c:'#7a5232',s:.5,hp:140,atk:13,ac:4,tr:'def'},racc:{n:'浣熊',k:'bear',c:'#8a8a8a',s:.38,hp:110,atk:15,ac:3,tr:'quick'},
+ snk:{n:'沙漠小蛇',c:'#b08a3a',s:.6,hp:105,atk:16,ac:3,tr:'quick',L:20,d:['沙漠小蛇','snake',{c:'#b08a3a',belly:'#e8d8a0'}]},rockb:{n:'岩石史萊姆',c:'#c9a25e',s:.55,hp:150,atk:13,ac:5,tr:'def',L:21,d:['岩石史萊姆','blob',{c:'#c9a25e',f:'rock'}]},
+ shwolf:{n:'暗影狼',k:'wolf',c:'#3a2a5a',s:.62,hp:140,atk:18,ac:4,tr:'quick',L:23,o:{spark:1}},ghostp:{n:'小幽靈',c:'#d8d0ff',s:.5,hp:120,atk:16,ac:4,tr:'heal',L:24,d:['小幽靈','ghost',{c:'#d8d0ff'}]},
+ eyep:{n:'魔眼精靈',c:'#f0e6e0',s:.5,hp:125,atk:19,ac:4,tr:'atk',L:25,d:['魔眼精靈','eye',{c:'#f0e6e0',iris:'#b04aff',lid:'#4a3a6a'}]},vdrake:{n:'紫晶小龍',k:'dragon',c:'#6a3ab0',belly:'#d8b8ff',s:.42,hp:170,atk:17,ac:6,tr:'def',L:26}};
+/* 每種地形各有 4 種寵物：森林、冰原、熔岩、峽谷、神殿（12-16 擴充） */
+/* 12-16 新寵物：每個地形 4 種不同造型，各自愛吃不同的食物（舊寵物資料保留，已收服的不受影響） */
+Object.assign(PETT,{gant:{n:'森林巨蟻',c:'#8a2a1a',s:.6,hp:60,atk:8,ac:1,tr:'atk',L:3,f:'fruit',d:['森林巨蟻','ant',{c:'#8a2a1a',eye:'#ffd24a'}]},glz:{n:'小綠蜥蜴',k:'liz',c:'#5aa83a',belly:'#d8e8a0',s:.95,hp:58,atk:7,ac:1,tr:'quick',L:4,f:'bug',o:{eye:'#ffd24a',st:'#2a5a1a'}},ibat:{n:'冰晶蝙蝠',c:'#6a8ab0',s:.55,hp:72,atk:10,ac:1,tr:'quick',L:8,f:'fruit',d:['冰晶蝙蝠','bat',{c:'#6a8ab0',eye:'#8ae8ff'}]},sgol:{n:'雪球小魔像',c:'#e8f0f8',s:.36,hp:105,atk:10,ac:3,tr:'atk',L:9,f:'gem',d:['雪球小魔像','golem',{c:'#e8f0f8',eye:'#4ac8ff'}]},fspd:{n:'火焰蜘蛛',c:'#4a2018',s:.6,hp:85,atk:13,ac:2,tr:'quick',L:13,f:'bug',d:['火焰蜘蛛','spider',{c:'#4a2018',eye:'#ff7a2a',glow:1}]},flz:{n:'熔岩蜥蜴',k:'liz',c:'#b8361f',belly:'#ffb04a',s:.85,hp:100,atk:12,ac:3,tr:'def',L:14,f:'bug',o:{eye:'#ffd24a',st:'#3a1008',fire:1}},fimp:{n:'小火魔',c:'#c8361f',s:.55,hp:88,atk:12,ac:2,tr:'heal',L:15,f:'gem',d:['小火魔','imp',{c:'#c8361f'}]},scorp:{n:'沙漠小蠍',c:'#a8742a',s:.5,hp:115,atk:17,ac:3,tr:'atk',L:19,f:'bug',d:['沙漠小蠍','spider',{c:'#a8742a',eye:'#ff4a3a',scorp:1}]},vspd:{n:'暗影巨蛛',c:'#3a2a5a',s:.66,hp:135,atk:19,ac:4,tr:'quick',L:23,f:'bug',d:['暗影巨蛛','spider',{c:'#3a2a5a',eye:'#c07aff',glow:1}]},mimp:{n:'寶箱怪',c:'#8a5a32',s:.72,hp:170,atk:17,ac:6,tr:'def',L:26,f:'gem',d:['寶箱怪','mimic',{c:'#8a5a32'}]}});
+Object.assign(PETT.dog,{L:2});Object.assign(PETT.mushb,{f:'fruit'});Object.assign(PETT.pbear,{f:'fish'});Object.assign(PETT.cloud,{f:'gem'});Object.assign(PETT.bear,{L:18,f:'fruit'});Object.assign(PETT.rockb,{f:'gem'});Object.assign(PETT.ghostp,{f:'gem'});Object.assign(PETT.eyep,{f:'gem'});
+const WILDT=[['dog','gant','glz','mushb'],['ibat','sgol','pbear','cloud'],['fspd','flz','fimp','drake'],['bear','scorp','snk','rockb'],['vspd','ghostp','eyep','mimp']],WILDL=[2,8,13,18,23],PETMAX=3,MEATP=10;
+const FOODS={meat:['🍖','寵物肉',MEATP],fruit:['🍎','甜水果',10],fish:['🐟','鮮魚',12],bug:['🐛','蟲蟲罐頭',12],gem:['💎','魔晶糖',20]};
+const fOf=T=>FOODS[T&&T.f]?T.f:'meat',fI=T=>FOODS[fOf(T)][0]+FOODS[fOf(T)][1],fN=k=>k==='meat'?(P.meat|0):((P.food||{})[k]|0),fP=k=>Math.max(1,Math.round(FOODS[k][2]*(1-disc())));
+function fUse(k){if(k==='meat')P.meat=Math.max(0,(P.meat|0)-1);else{P.food=P.food||{};P.food[k]=Math.max(0,(P.food[k]|0)-1)}}
+function fAdd(k,n){if(k==='meat')P.meat=(P.meat|0)+n;else{P.food=P.food||{};P.food[k]=(P.food[k]|0)+n}}
+const fWho=k=>WILDT.flat().filter(t=>fOf(PETT[t])===k).map(t=>PETT[t].n).join('、');
+const PTR={atk:['⚔ 攻擊型','攻擊力比較高'],def:['🛡 守護型','生命和防禦比較高'],quick:['💨 敏捷型','有 25% 機會連續攻擊兩次'],heal:['💚 治癒型','每次攻擊會幫你恢復一點生命']};
+const petTr=p=>(PETT[p&&p.t]||{}).tr||'';
+const wildLv=t=>{for(let b=0;b<WILDT.length;b++)if(WILDT[b].includes(t))return PETT[t].L||WILDL[b];return 2};
+const petCap=()=>Math.max(3,(P&&P.lv|0)+2);
+function mkPetR(T,p){const D=(p&&p.def)||T.d;if(D){const r=makeMon({def:D,elite:false});const k=p&&p.def?.72:(T.s||.6);r.inner.scale.multiplyScalar(k);r.top=(r.top||1.5)*k;return r}return makeBeast(Object.assign({kind:T.k,c:T.c,belly:T.belly},T.o||{}),T.s)}
 const petsOf=()=>(P.pets=P.pets||[]);
 const petA=()=>petsOf().find(p=>p.id===P.petA)||null;
 const petAlive=()=>{const p=petA();return p&&!p.dead?p:null};
@@ -3066,9 +3092,9 @@ const petAc=p=>(p.base||PETT[p.t]).ac+Math.floor(p.lv/4);
 const petNeed=p=>25*p.lv+4*p.lv*p.lv;
 const lvF=(L,own)=>1+Math.max(-.3,Math.min(.7,(L-own)*.06));
 const tameCh=()=>Math.max(.2,Math.min(.6,.3+Math.max(0,A('cha')-10)*.02));
-function petXp(m){const p=petAlive();if(!p||!m)return'';const df=m.L-p.lv;if(df<=-5)return`寵物${esc(p.n)}比怪物高太多級，沒有獲得經驗`;let x=(5+m.L*5)*(m.boss?4:m.world?3:m.elite?2:1)*(df>0?1+Math.min(.5,df*.1):df<=-3?.5:1)*(m.accF==null?1:.4+.6*m.accF);x=Math.max(1,Math.round(x*.8));p.xp+=x;let up=0;while(p.xp>=petNeed(p)){p.xp-=petNeed(p);p.lv++;p.hp=petMax(p);up=1;log(`寵物 ${p.n} 升級了！現在是 Lv ${p.lv}，攻擊力 ${petAtk(p)}`,'y')}return`寵物${esc(p.n)}獲得經驗 ${x}${up?`，升到 Lv ${p.lv}（攻擊 ${petAtk(p)}）！`:''}`}
+function petXp(m){const p=petAlive();if(!p||!m)return'';const df=m.L-p.lv,cap=petCap();if(df<=-5)return`寵物${esc(p.n)}比怪物高太多級，沒有獲得經驗`;if(p.lv>=cap){p.xp=Math.min(p.xp,petNeed(p)-1);return`寵物${esc(p.n)}已經 Lv${p.lv}，比你高 2 級了，要等你升級牠才能再變強`}let x=(5+m.L*5)*(m.boss?4:m.world?3:m.elite?2:1)*(df>0?1+Math.min(.5,df*.1):df<=-3?.5:1)*(m.accF==null?1:.4+.6*m.accF);if(p.lv<(P.lv|0)-3)x*=1.5;x=Math.max(1,Math.round(x*.8));p.xp+=x;let up=0;while(p.lv<cap&&p.xp>=petNeed(p)){p.xp-=petNeed(p);p.lv++;p.hp=petMax(p);up=1;log(`寵物 ${p.n} 升級了！現在是 Lv ${p.lv}，攻擊力 ${petAtk(p)}`,'y')}return`寵物${esc(p.n)}獲得經驗 ${x}${up?`，升到 Lv ${p.lv}（攻擊 ${petAtk(p)}）！`:''}`}
 let petM=null,petLunge=0;
-function buildPet(){if(petM){scene.remove(petM.g);petM=null}if(!P)return;const p=petAlive();if(!p)return;const T=PETT[p.t]||{};petM=p.def?(()=>{const r=makeMon({def:p.def,elite:false});r.inner.scale.multiplyScalar(.72);r.top=(r.top||1.5)*.72;return r})():makeBeast({kind:T.k,c:T.c,belly:T.belly},T.s);
+function buildPet(){if(petM){scene.remove(petM.g);petM=null}if(!P)return;const p=petAlive();if(!p)return;const T=PETT[p.t]||{};petM=mkPetR(T,p);
   const lb=textSprite(`${P.name}的${p.n}`,{size:20,color:'#9ff08f',scale:.009});lb.position.y=petM.top+.3;petM.g.add(lb);petM.p=p;scene.add(petM.g);if(hero)petM.g.position.copy(hero.g.position)}
 function updPet(dt,t){if(!petM||!hero)return;if(!petAlive()||petM.p!==petA()){buildPet();if(!petM)return}const g=petM.g,hp=hero.g.position;let tx,tz,face;
   if(mode==='battle'&&B&&B.m){const mx=W2(B.m.x),mz=W2(B.m.y),dx=mx-hp.x,dz=mz-hp.z,d=Math.hypot(dx,dz)||1;tx=hp.x+dx/d*.4-dz/d*1.5;tz=hp.z+dz/d*.4+dx/d*1.5;face=Math.atan2(mx-tx,mz-tz)}
@@ -3083,29 +3109,30 @@ function updPet(dt,t){if(!petM||!hero)return;if(!petAlive()||petM.p!==petA()){bu
 let wilds=[];
 function placeWild(w){const list=candN[w.b];for(let k=0;k<40;k++){const i=pick(list),x=i%W+.5,y=Math.floor(i/W)+.5;if(Math.hypot(x-pos.x,y-pos.y)>8){w.x=w.hx=w.tx=x;w.y=w.hy=w.ty=y;break}}w.alive=true;w.r.g.visible=true}
 function spawnWilds(){for(const w of wilds){scene.remove(w.r.g);const j=pickables.indexOf(w.r.g);if(j>=0)pickables.splice(j,1)}wilds=[];
-  for(let b=0;b<4;b++)for(const t of WILDT[b])for(let k=0;k<2;k++){const T=PETT[t],r=makeBeast({kind:T.k,c:T.c,belly:T.belly},T.s),w={t,b,L:WILDL[b],r,x:0,y:0,face:Math.random()*6,alive:true,respawn:0,walking:false};
-    const lb=textSprite(`${T.n}（可以餵食）`,{size:21,color:'#9ff08f',scale:.0092});lb.position.y=r.top+.35;r.g.add(lb);r.g.userData.ent={kind:'wild',ref:w};scene.add(r.g);pickables.push(r.g);placeWild(w);wilds.push(w)}}
+  for(let b=0;b<WILDT.length;b++)for(const t of WILDT[b])for(let k=0;k<(WILDT[b].indexOf(t)<2?2:1);k++){const T=PETT[t],r=mkPetR(T,null),w={t,b,L:wildLv(t),r,x:0,y:0,face:Math.random()*6,alive:true,respawn:0,walking:false};
+    const lb=textSprite(`${T.n} Lv${w.L}・餵${fI(T)}`,{size:21,color:'#9ff08f',scale:.0092});lb.position.y=r.top+.35;r.g.add(lb);r.g.userData.ent={kind:'wild',ref:w};scene.add(r.g);pickables.push(r.g);placeWild(w);wilds.push(w)}}
 function updWilds(dt){for(const w of wilds){if(!w.alive){if((w.respawn-=dt)<=0)placeWild(w);continue}if(Math.abs(w.x-pos.x)>34||Math.abs(w.y-pos.y)>26){w.far=true;continue}w.far=false;
   const tx=w.tx-w.x,ty=w.ty-w.y,td=Math.hypot(tx,ty);let vx=0,vy=0;if(td>.1){vx=tx/td*.7;vy=ty/td*.7}else if(Math.random()<.006){w.tx=w.hx+(Math.random()-.5)*6;w.ty=w.hy+(Math.random()-.5)*6}
   if(vx||vy){const ox=w.x,oy=w.y;moveBody(w,vx*dt,vy*dt,w.b);if(Math.hypot(w.x-ox,w.y-oy)<.7*dt*.4){w.tx=w.x;w.ty=w.y}w.face=angTo(w.face,Math.atan2(vx,vy),Math.min(1,dt*6));w.walking=true}else w.walking=false}}
 function drawWilds(t){for(const w of wilds){const g=w.r.g;if(!w.alive||w.far){g.visible=false;continue}g.visible=true;g.position.set(W2(w.x),0,W2(w.y));g.rotation.y=w.face;animLimbs(w.r,w.walking?Math.sin(t*10+w.hx):Math.sin(t*1.5)*.1,.55)}}
 function hideWild(w,sec){w.alive=false;w.r.g.visible=false;w.respawn=sec}
 function wildWin(w){if(!w.alive)return;const T=PETT[w.t],own=petsOf().length,ch=tameCh();w.face=Math.atan2(pos.x-w.x,pos.y-w.y);
-  dlg(`野生的${T.n}`,`<p>一隻野生的 <b>${T.n}</b>（Lv${w.L}）正好奇地看著你。</p><p>餵牠吃<b>寵物肉</b>，有 <b>${Math.round(ch*100)}%</b> 的機會讓牠成為你的寵物，跟你一起打怪：答對題目時寵物也會攻擊；答錯時怪物會連寵物一起打。</p><p class="small">你有寵物肉 <b>${P.meat||0}</b> 個（雜貨商人、寵物召喚師有賣，一個 ${MEATP} 金幣）。寵物最多 ${PETMAX} 隻，你現在有 ${own} 隻。魅力越高越容易成功；後面地區的動物等級比較高、比較強。</p>`,
-   [['離開'],['餵食（用 1 個肉）',()=>feedWild(w),'primary']])}
-function feedWild(w){const T=PETT[w.t];if(!(P.meat>0)){toast('沒有寵物肉，到雜貨商人或寵物召喚師買');return wildWin(w)}if(petsOf().length>=PETMAX){toast(`寵物已經有 ${PETMAX} 隻了，到寵物召喚師放生一隻才能再收服`);return}
-  P.meat--;const pos3=w.r.g.position.clone().setY(.8);
-  if(Math.random()<tameCh()){const p={id:nid++,t:w.t,n:T.n,lv:w.L,xp:0,hp:0,dead:false};p.hp=petMax(p);petsOf().push(p);hideWild(w,90);burst(pos3,'#ff8ab8',24,3);beep(true);
-    let msg=`<p><b>${T.n}</b> 吃完肉，開心地靠過來——收服成功！</p>`;if(!petAlive()){P.petA=p.id;buildPet();msg+=`<p>牠現在是你的出戰寵物，會跟著你一起冒險。</p>`}else msg+=`<p>牠先在寵物召喚師那裡休息，你可以到任何村莊的寵物召喚師換牠出戰。</p>`;
+  const TR=PTR[T.tr],need=w.L-5;if((P.lv|0)<need)return dlg(`野生的${T.n}`,`<p>一隻野生的 <b>${T.n}</b>（Lv${w.L}）警戒地看著你，不肯靠近。</p><p>牠覺得你還太弱了。等你升到 <b>Lv ${need}</b> 再來，牠才願意讓你餵食。</p>${TR?`<p class="small">特長：${TR[0]}，${TR[1]}。</p>`:''}`,[['知道了',null,'primary']]);
+  dlg(`野生的${T.n}`,`<p>一隻野生的 <b>${T.n}</b>（Lv${w.L}）正好奇地看著你。</p>${TR?`<p>特長：<b>${TR[0]}</b>，${TR[1]}。</p>`:''}<p>餵牠吃<b>${fI(T)}</b>，有 <b>${Math.round(ch*100)}%</b> 的機會讓牠成為你的寵物，跟你一起打怪：答對題目時寵物也會攻擊；答錯時怪物會連寵物一起打。</p><p class="small">你有${fI(T)} <b>${fN(fOf(T))}</b> 個（${fOf(T)==='meat'?'雜貨商人、':''}寵物召喚師有賣，一個 ${fP(fOf(T))} 金幣）。每種動物愛吃的食物不一樣，看牠名字旁邊寫的。寵物最多 ${PETMAX} 隻，你現在有 ${own} 隻。魅力越高越容易成功；每個地區有 4 種不同的動物，後面地區的動物等級比較高、比較強。收服後寵物最多只會比你高 2 級，你升級牠才能跟著變強。</p>`,
+   [['離開'],[`餵食（用 1 個${FOODS[fOf(T)][1]}）`,()=>feedWild(w),'primary']])}
+function feedWild(w){const T=PETT[w.t],fk=fOf(T);if(!(fN(fk)>0)){toast(`沒有${FOODS[fk][1]}，到${fk==='meat'?'雜貨商人或':''}寵物召喚師買`);return wildWin(w)}if(petsOf().length>=PETMAX){toast(`寵物已經有 ${PETMAX} 隻了，到寵物召喚師放生一隻才能再收服`);return}
+  if((P.lv|0)<w.L-5)return wildWin(w);fUse(fk);const pos3=w.r.g.position.clone().setY(.8);
+  if(Math.random()<tameCh()){const p={id:nid++,t:w.t,n:T.n,lv:Math.min(w.L,petCap()),xp:0,hp:0,dead:false};p.hp=petMax(p);petsOf().push(p);hideWild(w,90);burst(pos3,'#ff8ab8',24,3);beep(true);
+    let msg=`<p><b>${T.n}</b> 吃完${FOODS[fk][1]}，開心地靠過來——收服成功！</p>`;if(!petAlive()){P.petA=p.id;buildPet();msg+=`<p>牠現在是你的出戰寵物，會跟著你一起冒險。</p>`}else msg+=`<p>牠先在寵物召喚師那裡休息，你可以到任何村莊的寵物召喚師換牠出戰。</p>`;
     log(`收服了寵物 ${T.n}！`,'p');save();updHud();dlg('收服成功！',msg,[['太好了',null,'primary']])}
-  else{hideWild(w,40);burst(pos3,'#c8c8c8',10,2);beep(false);log(`${T.n} 吃完肉就跑走了……再找一隻試試看`,'r');save();updHud();closeDlg()}}
+  else{hideWild(w,40);burst(pos3,'#c8c8c8',10,2);beep(false);log(`${T.n} 吃完${FOODS[fk][1]}就跑走了……再找一隻試試看`,'r');save();updHud();closeDlg()}}
 /* --- 寵物召喚師 --- */
 function petWin(v){const list=petsOf(),inV=v!=null,cost=p=>Math.round((30+p.lv*20)*(1-disc())),mp=Math.max(1,Math.round(MEATP*(1-disc())));
-  dlg(inV?'寵物召喚師':'我的寵物',`${inV?`<p>你有 <b>${P.gold}</b> 金幣、寵物肉 <b>${P.meat||0}</b> 個。</p><div class="it" style="margin-bottom:10px"><b>寵物肉　${mp} 金幣</b><div class="acts"><button data-meat="1" ${P.gold<mp?'disabled':''}>買 1 個</button><button class="alt" data-meat="5" ${P.gold<mp*5?'disabled':''}>買 5 個</button></div><span>在野外餵食動物（頭上有綠色名字），有機會收服成寵物</span></div>`:''}
-   ${list.length?`<div class="pcards">${list.map(p=>{const act=p.id===P.petA,mx=petMax(p);return`<div class="pcard${act?' on':''}${p.dead?' dead':''}"><div class="pimg" style="background-image:url(${petThumb(p.t,p)})"></div><b class="pn">${esc(p.n)} <small>${esc(p.def?'迷魅的怪物':PETT[p.t].n)}・Lv${p.lv}</small></b><span class="pst">${p.dead?'<span style="color:#b02a1a">昏倒了</span>':act?'<span style="color:#1a7a2a">⚔ 出戰中</span>':'休息中'}</span><table class="ptab"><tr><td>生命</td><td>${Math.floor(p.hp)}/${mx}</td></tr><tr><td>攻擊</td><td>${petAtk(p)}</td></tr><tr><td>防禦</td><td>${petAc(p)}</td></tr><tr><td>經驗</td><td>${Math.floor(p.xp/petNeed(p)*100)}%</td></tr></table><div class="acts">${p.dead?(inV?`<button data-rev="${p.id}" ${P.gold<cost(p)?'disabled':''}>復活 ${cost(p)} 金幣</button>`:''):act?`<button data-rest="${p.id}">休息</button>`:`<button data-go="${p.id}">出戰</button>`}${inV?`<button class="alt" data-free="${p.id}">放生</button>`:''}</div></div>`}).join('')}</div>`:'<p>你還沒有寵物。到野外找頭上有綠色名字的動物，餵牠吃寵物肉試試看！</p>'}
-   <p class="small">寵物會在戰鬥中幫忙攻擊，也會跟你一起升級。答錯時怪物會連寵物一起打，怪物等級越比寵物高，打得越痛。寵物生命歸零會昏倒，${inV?'可以在這裡花錢復活':'要到任何村莊的寵物召喚師花錢復活'}。在村莊裡寵物會很快恢復生命。</p>`,[['關閉',null,'primary']]);
+  dlg(inV?'寵物召喚師':'我的寵物',`${inV?`<p>你有 <b>${P.gold}</b> 金幣。每種動物愛吃的食物不一樣，野外動物頭上的綠色名字旁邊會寫要餵什麼，餵對了才有機會收服。</p>${Object.keys(FOODS).map(k=>{const fp=fP(k),who=fWho(k);return`<div class="it" style="margin-bottom:8px"><b>${FOODS[k][0]} ${FOODS[k][1]}　${fp} 金幣</b><div class="acts"><button data-food="${k}" data-n="1" ${P.gold<fp?'disabled':''}>買 1 個</button><button class="alt" data-food="${k}" data-n="5" ${P.gold<fp*5?'disabled':''}>買 5 個</button></div><span>你有 ${fN(k)} 個。${who?`愛吃的動物：${who}`:''}</span></div>`}).join('')}`:''}
+   ${list.length?`<div class="pcards">${list.map(p=>{const act=p.id===P.petA,mx=petMax(p);return`<div class="pcard${act?' on':''}${p.dead?' dead':''}"><div class="pimg" style="background-image:url(${petThumb(p.t,p)})"></div><b class="pn">${esc(p.n)} <small>${esc(p.def?'迷魅的怪物':PETT[p.t].n)}・Lv${p.lv}</small></b><span class="pst">${p.dead?'<span style="color:#b02a1a">昏倒了</span>':act?'<span style="color:#1a7a2a">⚔ 出戰中</span>':'休息中'}</span><table class="ptab"><tr><td>生命</td><td>${Math.floor(p.hp)}/${mx}</td></tr><tr><td>攻擊</td><td>${petAtk(p)}</td></tr><tr><td>防禦</td><td>${petAc(p)}</td></tr><tr><td>經驗</td><td>${Math.floor(p.xp/petNeed(p)*100)}%</td></tr>${PTR[petTr(p)]?`<tr><td>特長</td><td>${PTR[petTr(p)][0]}</td></tr>`:''}</table><div class="acts">${p.dead?(inV?`<button data-rev="${p.id}" ${P.gold<cost(p)?'disabled':''}>復活 ${cost(p)} 金幣</button>`:''):act?`<button data-rest="${p.id}">休息</button>`:`<button data-go="${p.id}">出戰</button>`}${inV?`<button class="alt" data-free="${p.id}">放生</button>`:''}</div></div>`}).join('')}</div>`:'<p>你還沒有寵物。到野外找頭上有綠色名字的動物，餵牠吃名字旁邊寫的食物試試看！</p>'}
+   <p class="small">寵物會在戰鬥中幫忙攻擊，也會跟你一起升級。答錯時怪物會連寵物一起打，怪物等級越比寵物高，打得越痛。寵物有四種特長：攻擊型、守護型、敏捷型（有機會連打兩下）、治癒型（攻擊時幫你回一點血）。寵物最多比你高 2 級，落後你很多的寵物升級會比較快。寵物生命歸零會昏倒，${inV?'可以在這裡花錢復活':'要到任何村莊的寵物召喚師花錢復活'}。在村莊裡寵物會很快恢復生命。</p>`,[['關閉',null,'primary']]);
   const dB=$('dB');
-  for(const b of dB.querySelectorAll('[data-meat]'))b.onclick=()=>{const n=+b.dataset.meat;if(P.gold<mp*n)return;P.gold-=mp*n;P.meat=(P.meat||0)+n;beep(true);save();updHud();petWin(v)};
+  for(const b of dB.querySelectorAll('[data-food]'))b.onclick=()=>{const k=b.dataset.food,n=+b.dataset.n;if(!FOODS[k]||!(n>0))return;const fp=fP(k);if(P.gold<fp*n)return;P.gold-=fp*n;fAdd(k,n);beep(true);save();updHud();petWin(v)};
   for(const b of dB.querySelectorAll('[data-rev]'))b.onclick=()=>{const p=list.find(x=>x.id===+b.dataset.rev);if(!p||P.gold<cost(p))return;P.gold-=cost(p);p.dead=false;p.hp=petMax(p);if(!petAlive())P.petA=p.id;buildPet();log(`${p.n} 復活了！`,'g');beep(true);save();updHud();petWin(v)};
   for(const b of dB.querySelectorAll('[data-go]'))b.onclick=()=>{P.petA=+b.dataset.go;buildPet();save();updHud();petWin(v)};
   for(const b of dB.querySelectorAll('[data-rest]'))b.onclick=()=>{P.petA=null;buildPet();save();updHud();petWin(v)};
@@ -3364,26 +3391,33 @@ function lgDecor(g,tier,pet){if(!g)return;const T=LGTT[tier];
     const w1=new THREE.Mesh(new THREE.CircleGeometry(.14,12),wm),w2=w1.clone();w1.scale.set(1,.55,1);w2.scale.set(1,.55,1);w1.position.set(.14,.03,-.03);w2.position.set(-.14,.03,-.03);sp.add(w1,w2);g.add(sp);
     core.onBeforeRender=()=>{const t=performance.now()/1000;sp.position.set(Math.cos(t*.9)*.62,1.55+Math.sin(t*2.6)*.09,Math.sin(t*.9)*.4-.1);core.rotation.y=t*2;const f=.6+.5*Math.sin(t*14);w1.rotation.y=f;w2.rotation.y=-f}}}
 const LGWG=(()=>{const s=new THREE.Shape(),P2=[[0,-.1],[.7,-.25],[1.4,-.2],[2.1,.05],[1.85,.3],[2.05,.5],[1.6,.55],[1.7,.8],[1.2,.75],[1.2,.98],[.78,.82],[.62,.95],[.28,.62],[0,.42]];s.moveTo(P2[0][0],P2[0][1]);for(const p of P2.slice(1))s.lineTo(p[0],p[1]);return new THREE.ShapeGeometry(s)})();
-function lgMount(g){if(!g||g.userData.ride)return;g.userData.ride=1;const lift=new THREE.Group(),rider=new THREE.Group(),m=new THREE.Group();
+const MNT={peg:{n:'金色天馬',a:'#ffcf4a',ae:'#5a3600',b:'#fff8ea',be:'#2e2616',s:'#b3262a',e:'#7fe8ff',horn:1,m:'#ffe58a',me:'#7a5000',g:'#ffd24a',w:'#fffaf0',we:'#8a6a20',wing:1,fx:1,p1:'#fff2a8',p2:'#7fe8ff'},drake:{n:'赤焰龍駒',a:'#2a1a1a',ae:'#3a0a00',b:'#b3261a',be:'#3a0800',s:'#ffb02a',e:'#ffd24a',horn:1,m:'#ff7a2a',me:'#7a2000',g:'#ff5a1f',w:'#8a1a12',we:'#5a1000',wing:1,fx:1,p1:'#ffd24a',p2:'#ff5a1f'},uni:{n:'冰晶獨角獸',a:'#bfe8ff',ae:'#1a4a6a',b:'#f4fbff',be:'#22303a',s:'#3a7ad8',e:'#8ae8ff',horn:'glow',hc:'#8ae8ff',m:'#9ad8ff',me:'#1a5a8a',g:'#8ae8ff',fx:1,p1:'#ffffff',p2:'#8ae8ff'},horse:{n:'銀鬃戰馬',a:'#c8ccd4',ae:'#20242a',b:'#8a5a32',be:'#1a1008',s:'#2a4a8a',e:'#1b140e',m:'#e8ecf0',me:'#30343a',g:'#c8ccd4'}};
+function lgMount(g,kind){if(!g||g.userData.ride)return;const K=MNT[kind]?kind:'peg',MK=MNT[K];g.userData.ride=1;const lift=new THREE.Group(),rider=new THREE.Group(),m=new THREE.Group();
   for(const c of g.children.slice()){if(c.isMesh&&c.geometry&&c.geometry.type==='RingGeometry')continue;rider.add(c)}
   m.scale.setScalar(1.15);rider.position.y=.62;lift.add(m,rider);g.add(lift);
-  const gold=SM('#ffcf4a',{shininess:100,emissive:'#5a3600'}),white=SM('#fff8ea',{shininess:50,emissive:'#2e2616'}),red=SM('#b3262a',{shininess:40}),eyeM=glow('#7fe8ff');
+  const gold=SM(MK.a,{shininess:100,emissive:MK.ae}),white=SM(MK.b,{shininess:50,emissive:MK.be}),red=SM(MK.s,{shininess:40}),eyeM=glow(MK.e);
   const body=add(m,G.sphS,white,.62,.5,1.25,0,.95,0);add(m,G.sphS,red,.66,.22,.62,0,1.1,0);add(m,G.box,gold,.46,.08,.5,0,1.2,0);add(m,G.sphS,gold,.52,.42,.4,0,1.0,.48);
   add(m,cylB,white,.17,.75,.17,0,1.02,.48,.55);add(m,G.sphS,white,.32,.3,.56,0,1.78,1.0,.25);add(m,G.sphS,gold,.24,.12,.3,0,1.72,1.22,.25);
   for(const sx of[-1,1]){add(m,G.sph,eyeM,.07,.07,.05,sx*.13,1.84,1.16);add(m,coneB,gold,.04,.16,.04,sx*.1,1.9,.86,-.4)}
-  add(m,coneB,gold,.05,.5,.05,0,1.88,1.1,.55);for(let k=0;k<5;k++)add(m,coneB,SM('#ffe58a',{shininess:80,emissive:'#7a5000'}),.06,.24,.06,0,1.22+k*.12,.38+k*.11,-.5);
+  if(MK.horn)add(m,coneB,MK.horn==='glow'?glow(MK.hc):gold,.05,MK.horn==='glow'?.64:.5,.05,0,1.88,1.1,.55);for(let k=0;k<5;k++)add(m,coneB,SM(MK.m,{shininess:80,emissive:MK.me}),.06,.24,.06,0,1.22+k*.12,.38+k*.11,-.5);
+  if(K==='drake'){for(let k=0;k<4;k++)add(m,coneB,gold,.08,.3,.08,0,1.3,-.12-k*.17,0);for(const sx of[-1,1])add(m,coneB,gold,.06,.36,.06,sx*.13,1.94,.92,-.8)}
   for(const sx of[-1,1])for(const sz of[-1,1]){add(m,cylB,white,.09,.62,.09,sx*.28,.12,sz*.48);add(m,cylB,gold,.11,.12,.11,sx*.28,.04,sz*.48)}
-  const tail=new THREE.Group();tail.position.set(0,1.05,-.6);m.add(tail);for(let k=0;k<4;k++)add(tail,G.sphS,k%2?gold:white,.16-k*.02,.16-k*.02,.3,0,k*.12,-k*.2,-.5);const tg=glowSprite('#ffd24a',1);tg.scale.set(.6,.6,1);tg.position.set(0,.5,-.85);tail.add(tg);
-  const wm=new THREE.MeshStandardMaterial({color:'#fffaf0',emissive:'#8a6a20',roughness:.5,metalness:.2,side:THREE.DoubleSide}),wg=new THREE.MeshBasicMaterial({color:'#ffd76a',transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
-  const wings=[];for(const sx of[1,-1]){const pv=new THREE.Group();pv.position.set(sx*.26,1.18,.12);const a=new THREE.Mesh(LGWG,wm),b=new THREE.Mesh(LGWG,wg);a.rotation.x=b.rotation.x=-Math.PI/2;a.scale.set(sx,1,1);b.scale.set(sx*1.08,1.1,1);b.position.y=-.01;pv.add(a,b);m.add(pv);wings.push([pv,sx])}
-  const aura=new THREE.Mesh(new THREE.RingGeometry(1.05,1.35,56),new THREE.MeshBasicMaterial({color:'#ffd24a',transparent:true,opacity:.45,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));aura.rotation.x=-Math.PI/2;aura.position.y=.03;g.add(aura);
-  const sparks=[];for(let k=0;k<6;k++){const s=glowSprite(k%2?'#fff2a8':'#7fe8ff',1);s.scale.set(.32,.32,1);g.add(s);sparks.push(s)}
+  const tail=new THREE.Group();tail.position.set(0,1.05,-.6);m.add(tail);for(let k=0;k<4;k++)add(tail,G.sphS,k%2?gold:white,.16-k*.02,.16-k*.02,.3,0,k*.12,-k*.2,-.5);const tg=glowSprite(MK.g,1);tg.visible=!!MK.fx;tg.scale.set(.6,.6,1);tg.position.set(0,.5,-.85);tail.add(tg);
+  const wm=new THREE.MeshStandardMaterial({color:MK.w||'#fffaf0',emissive:MK.we||'#8a6a20',roughness:.5,metalness:.2,side:THREE.DoubleSide}),wg=new THREE.MeshBasicMaterial({color:MK.g,transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
+  const wings=[];if(MK.wing)for(const sx of[1,-1]){const pv=new THREE.Group();pv.position.set(sx*.26,1.18,.12);const a=new THREE.Mesh(LGWG,wm),b=new THREE.Mesh(LGWG,wg);a.rotation.x=b.rotation.x=-Math.PI/2;a.scale.set(sx,1,1);b.scale.set(sx*1.08,1.1,1);b.position.y=-.01;pv.add(a,b);m.add(pv);wings.push([pv,sx])}
+  const aura=new THREE.Mesh(new THREE.RingGeometry(1.05,1.35,56),new THREE.MeshBasicMaterial({color:MK.g,transparent:true,opacity:.45,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));aura.rotation.x=-Math.PI/2;aura.position.y=.03;aura.visible=!!MK.fx;g.add(aura);
+  const sparks=[];for(let k=0;k<(MK.fx?6:0);k++){const s=glowSprite(k%2?MK.p1:MK.p2,1);s.scale.set(.32,.32,1);g.add(s);sparks.push(s)}
   try{shadowAll(m)}catch(e){}
   body.onBeforeRender=()=>{const t=performance.now()/1000;lift.position.y=.2+Math.sin(t*1.7)*.08;for(const[pv,sx]of wings)pv.rotation.z=sx*(.25+.5*Math.sin(t*3.2));tail.rotation.y=Math.sin(t*1.3)*.35;
     aura.rotation.z=t*.4;aura.material.opacity=.3+.15*Math.sin(t*2);sparks.forEach((s,i)=>{const a=t*.8+i*1.047;s.position.set(Math.cos(a)*1.3,.5+((t*.5+i*.37)%1)*2.2,Math.sin(a)*1.3);s.material.opacity=.9-((t*.5+i*.37)%1)*.8})}}
-function lgHeroDeco(){if(!hero||!P||FRM())return;if(P.gm){lgMount(hero.g);return}P.lg=lgAcc();lgDecor(hero.g,lgTier(P.lg.days),P.lg.pet)}
+function gmRide(){try{return localStorage.getItem('sq_gmride')!=='0'}catch(e){return true}}
+function gmRideToggle(){const on=!gmRide();try{localStorage.setItem('sq_gmride',on?'1':'0')}catch(e){}try{buildHero()}catch(e){}toast(on?'🐎 騎上坐騎了':'🚶 下坐騎走路')}
+function gmMk(){try{const k=localStorage.getItem('sq_gmmount');return MNT[k]&&k!=='horse'?k:'peg'}catch(e){return'peg'}}
+function gmMountWin(){dlg('🐎 換坐騎',`<p>選一隻坐騎，學生在地圖上也會看到。現在騎的是 <b>${MNT[gmMk()].n}</b>。</p><p class="small">金色天馬：金色翅膀和光環。赤焰龍駒：紅黑色、有龍角和背刺、火焰翅膀。冰晶獨角獸：白藍色、會發光的長角，沒有翅膀。</p>`,[...['peg','drake','uni'].map(k=>[(k===gmMk()?'✔ ':'')+MNT[k].n,()=>{try{localStorage.setItem('sq_gmmount',k);localStorage.setItem('sq_gmride','1')}catch(e){}try{buildHero()}catch(e){}toast('🐎 換成'+MNT[k].n)}]),['關閉',null,'primary']])}
+function stuRideToggle(){if(!P||!P.mount)return;P.mount.ride=P.mount.ride?0:1;save();try{buildHero()}catch(e){}toast(P.mount.ride?'🐎 騎上銀鬃戰馬了':'🚶 下坐騎走路')}
+function lgHeroDeco(){if(!hero||!P||FRM())return;if(P.gm){if(gmRide())lgMount(hero.g,gmMk());return}P.lg=lgAcc();lgDecor(hero.g,lgTier(P.lg.days),P.lg.pet);if(P.mount&&P.mount.ride)lgMount(hero.g,'horse')}
 {const _bh=buildHero;buildHero=function(){const r=_bh.apply(this,arguments);try{lgHeroDeco()}catch(e){console.warn('lg hero',e)}return r};
- const _mk=mkAvatar;mkAvatar=function(q,key){const a=_mk(q,key);try{if(a&&a.r){if(q.gm)lgMount(a.r.g);else lgDecor(a.r.g,lgTier(q.ld|0),q.mt)}}catch(e){console.warn('lg av',e)}return a};
+ const _mk=mkAvatar;mkAvatar=function(q,key){const a=_mk(q,key);try{if(a&&a.r){if(q.gm){if(!q.nr)lgMount(a.r.g,q.mk)}else{lgDecor(a.r.g,lgTier(q.ld|0),q.mt);if(q.rm)lgMount(a.r.g,'horse')}}}catch(e){console.warn('lg av',e)}return a};
  const _ln=loginNotice;loginNotice=function(){if(!P||mode==='title')return;if(lgDue()){if(mode!=='play'){clearTimeout(loginNotice.lt);loginNotice.lt=setTimeout(loginNotice,2000);return}lgOpen(null,()=>_ln());return}return _ln.apply(this,arguments)};
  const st=document.createElement('style');st.textContent=`.lgw{display:grid;gap:10px}.lgtop{padding:10px 12px;border:1px solid #c9a45c;border-radius:10px;background:linear-gradient(90deg,rgba(255,120,40,.18),rgba(255,215,106,.08))}.lgtop>div{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.lgtop b span{font-size:24px;color:#ffd76a}.lgtop em{font-style:normal;font-weight:900}.lgtop p{margin:4px 0 0;line-height:1.5}
 .lgtoday{padding:8px 12px;border-radius:10px;background:rgba(90,208,122,.14);border:1px solid #5ad07a;line-height:1.6}.lgsp{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.lgwh{position:relative;width:176px;height:186px;flex:none}.lgptr{position:absolute;left:50%;top:-2px;transform:translateX(-50%);z-index:2;color:#ffd76a;font-size:22px;text-shadow:0 2px 4px #000}
