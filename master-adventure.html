@@ -2403,9 +2403,59 @@ function mkAvatar(q,key){if(q.gm){const r=buildModel({cls:'lord',sex:'f',hc:1,na
     helm:t>=1?ac:null,helmType:(cls==='knight'||cls==='lord')?'knight':'',cape:t>=1?'#2a6a4a':(cls==='lord'?C.cape:null),gloves:t>=1?ac:null,boots:t>=1?ac:null,tiers:{helm:t,armor:t,cloak:t,gloves:t,boots:t},weapon:{type:C.wtype,t},shield:cls==='knight'?'#5a4a3a':null,aura:'#7fffb0'});
   decorateClass(r,cls,q.s,null,0);const lb=textSprite(String(q.n||'同學').slice(0,12),{size:25,color:rankOf(q.l).c}),lb2=textSprite(`線上同學・${rankOf(q.l).n}・${C.n} Lv${Math.max(1,q.l|0)}`,{size:18,color:'#c8ffe0',scale:.0088});lb2.position.y=r.top+.34;lb.position.y=lb2.position.y+.28*lblF();r.g.add(lb,lb2);scene.add(r.g);
   return{r,key,x:q.x,y:q.y,tx:q.x,ty:q.y,f:0,tf:0,fb:false,mv:0}}
+/* ===== v32 組隊：用線上同學每幾秒交換一次的位置資料組隊（最多 4 人）。各自在自己畫面打怪，
+   隊友在附近（15 格內）打倒怪物時分到一成經驗；比自己低 5 級以上的怪不分；每天分到的經驗最多是升一級所需的四分之一 ===== */
+const PTY={pk:'',lead:'',inv:'',invN:'',invT:0,kl:[],kid:(Date.now()/1000|0)%100000,got:{},kseen:{},seen:{},told:{},known:{},lostT:0,aloneT:0,T:0,peers:[],mem:[],capT:'',box:null};
+try{PTY.pk=sessionStorage.getItem('sq_pk')||('p'+Math.random().toString(36).slice(2,8));sessionStorage.setItem('sq_pk',PTY.pk)}catch(e){PTY.pk='p'+Math.random().toString(36).slice(2,8)}
+const PTYMAX=4,PTYR=15,PTYS=.1;
+function ptyPres(){if(!P||P.gm)return{};const now=Date.now();return{pk:PTY.pk,pt:PTY.lead||undefined,iv:PTY.inv&&now<PTY.invT?PTY.inv:undefined,kx:PTY.lead&&PTY.kl.length?PTY.kl.map(k=>k.slice(0,3)):undefined}}
+function ptyKill(xp,m){if(!PTY.lead||!P||P.gm||!m||m.tower||m.raid)return;PTY.kl.push([++PTY.kid,xp|0,m.L|0,Date.now()]);while(PTY.kl.length>3)PTY.kl.shift()}
+const ptyIsLead=()=>!!PTY.lead&&PTY.lead===PTY.pk;
+const ptySize=lead=>PTY.peers.filter(q=>q.pt===lead&&q.pk!==lead).length+1;
+function ptyLeave(msg){if(!PTY.lead)return;PTY.lead='';PTY.mem=[];PTY.known={};PTY.kseen={};PTY.lostT=PTY.aloneT=0;if(msg)log(msg,'b');ptyHud()}
+function ptyTick(dt){if(!P||P.gm||mode==='title')return;if((PTY.T-=dt)>0)return;PTY.T=.5;const now=Date.now();
+  PTY.kl=PTY.kl.filter(k=>now-k[3]<30000);
+  const L=[];for(const p of netPeers||[]){if(p.isMe||p.kind==='agent')continue;const q=p.presence||{};if(!q.pk||typeof q.x!=='number'||q.pk===PTY.pk||q.gm)continue;L.push(q);const a=peerAv.get(p.peer);if(a)a.q=q}
+  PTY.peers=L;
+  /* 有人答應我的邀請：我變成隊長 */
+  if(!PTY.lead&&PTY.inv&&now<PTY.invT+20000){const j=L.find(q=>q.pt===PTY.pk&&q.pk===PTY.inv);if(j){PTY.lead=PTY.pk;PTY.inv='';log(`👥 ${String(j.n||'同學').slice(0,12)} 加入了你的隊伍！`,'g')}}
+  /* 別人邀請我 */
+  if(!PTY.lead){for(const q of L){if(q.iv!==PTY.pk||(PTY.seen[q.pk]&&now-PTY.seen[q.pk]<60000))continue;
+    if(mode==='play'&&$('dlg').hidden&&$('dlgL').hidden){PTY.seen[q.pk]=now;ptyAsk(q);break}
+    else if(!PTY.told[q.pk]){PTY.told[q.pk]=1;toast(`👥 ${String(q.n||'同學').slice(0,12)} 邀請你組隊`)}}}
+  /* 隊伍成員 */
+  let mem=[];if(PTY.lead){mem=L.filter(q=>q.pt===PTY.lead);
+    if(!ptyIsLead()){const ld=L.find(q=>q.pk===PTY.lead&&q.pt===PTY.lead);PTY.lostT=ld?0:PTY.lostT+.5;if(PTY.lostT>20){ptyLeave('👥 隊長已經離開，隊伍解散了');mem=[]}}
+    else{PTY.aloneT=mem.length?0:PTY.aloneT+.5;if(PTY.aloneT>20){ptyLeave('👥 隊友都離開了，隊伍解散了');mem=[]}}}
+  PTY.mem=mem;if(PTY.inv&&mem.some(q=>q.pk===PTY.inv))PTY.inv='';
+  for(const q of mem){if(!PTY.known[q.pk]){PTY.known[q.pk]=1;if(!ptyIsLead()||PTY.kseen[q.pk])log(`👥 ${String(q.n||'同學').slice(0,12)} 是你的隊友`,'g')}
+    if(!PTY.kseen[q.pk]){PTY.kseen[q.pk]=1;for(const k of q.kx||[])PTY.got[q.pk+':'+k[0]]=1;continue}
+    for(const k of Array.isArray(q.kx)?q.kx.slice(0,3):[]){if(!Array.isArray(k))continue;const key=q.pk+':'+k[0];if(PTY.got[key])continue;PTY.got[key]=1;if(Math.hypot(q.x-pos.x,q.y-pos.y)<=PTYR)ptyShare(q,k)}}
+  /* 隊友頭上的標記 */
+  for(const a of peerAv.values()){if(!a.r||!a.r.g)continue;const on=!!(a.q&&mem.includes(a.q)),s=a.r.g.userData.ptyS;
+    if(on&&!s){const sp=textSprite('👥 隊友',{size:20,color:'#8fd8ff',scale:.0088});sp.position.y=(a.r.top||1.8)+.8;a.r.g.add(sp);a.r.g.userData.ptyS=sp}else if(!on&&s){spDrop(a.r.g,s);a.r.g.userData.ptyS=null}}
+  ptyHud()}
+function ptyShare(q,k){const L=k[2]|0;if(P.lv-L>=5)return;let n=Math.round((+k[1]||0)*PTYS*xpdMul());n=Math.min(n,Math.round((5+P.lv*5)*.5));
+  const d=today();if(!P.ptyD||P.ptyD.d!==d)P.ptyD={d,x:0};n=Math.min(n,Math.round(need()*.25)-(P.ptyD.x|0));
+  if(n<1){if(PTY.capT!==d&&Math.round(need()*.25)-(P.ptyD.x|0)<1){PTY.capT=d;log('👥 今天從隊伍分到的經驗已經滿了，明天再一起打吧！','b')}return}
+  P.ptyD.x=(P.ptyD.x|0)+n;const up=gainXp(n);log(`👥 隊友 ${String(q.n||'同學').slice(0,12)} 打倒了怪物，你分到經驗 +${n}`,'g');try{klogAdd([['隊友 '+String(q.n||'同學').slice(0,12)+' 打倒怪物','mon'],['經驗 +'+n,'xp'],up?['升到 Lv'+P.lv+'！','lv']:null])}catch(e){}save();updHud()}
+function ptyAsk(q){const n=esc(String(q.n||'同學').slice(0,12));
+  dlg('👥 組隊邀請',`<p><b>${n}</b>（Lv${q.l|0}）邀請你加入隊伍。</p><p class="small">隊友在你附近（${PTYR} 格內）打倒怪物時，你會分到牠一成的經驗。比你低 5 級以上的怪物不分，每天從隊伍分到的經驗最多是升一級所需的四分之一。每個人還是打自己畫面上的怪物。</p>`,
+   [['不要'],['加入隊伍',()=>{const lead=q.pt||q.pk;if(PTY.lead)return;if(ptySize(lead)>=PTYMAX)return toast(`隊伍已經滿 ${PTYMAX} 人了`);PTY.lead=lead;PTY.inv='';PTY.lostT=0;PTY.known={};PTY.kseen={};log(`👥 你加入了 ${n} 的隊伍！`,'g');ptyHud()},'primary']])}
+function ptyPeerWin(q){if(!q||!q.pk||P.gm)return;const n=esc(String(q.n||'同學').slice(0,12)),mate=!!PTY.lead&&PTY.mem.includes(q),can=!mate&&!q.pt&&(!PTY.lead||ptyIsLead())&&(!PTY.lead||ptySize(PTY.pk)<PTYMAX);
+  const why=mate?'他是你的隊友。':q.pt?'他已經在別的隊伍裡了。':PTY.lead&&!ptyIsLead()?'只有隊長可以邀請新隊友。':PTY.lead&&ptySize(PTY.pk)>=PTYMAX?`隊伍已經滿 ${PTYMAX} 人了。`:'';
+  const B2=[['關閉',null,mate||!can?'primary':'']];if(can)B2.push(['邀請組隊',()=>{PTY.inv=q.pk;PTY.invN=String(q.n||'同學').slice(0,12);PTY.invT=Date.now()+45000;toast(`已經邀請 ${PTY.invN}，等對方答應`);log(`👥 邀請 ${PTY.invN} 組隊，等對方答應`,'b')},'primary']);if(mate)B2.unshift(['離開隊伍',()=>ptyLeave('👥 你離開了隊伍')]);
+  dlg(`${n}`,`<p><b>${n}</b>・Lv${q.l|0}${CLASSES[q.c]?'・'+CLASSES[q.c].n:''}・${esc(areaName(q.x,q.y))}</p>${why?`<p>${why}</p>`:`<p class="small">組隊後，隊友在附近打倒怪物時，你們會互相分到一成經驗（每天有上限）。隊伍最多 ${PTYMAX} 人。</p>`}`,B2)}
+function ptyWin(){const M=PTY.mem;
+  dlg('👥 我的隊伍',PTY.lead?`<p>隊伍 ${M.length+1}/${PTYMAX} 人${ptyIsLead()?'，你是隊長':''}：</p><p>${[`<b>${esc(P.name)}</b>（你）Lv${P.lv}`].concat(M.map(q=>`${q.pk===PTY.lead?'★ ':''}${esc(String(q.n||'同學').slice(0,12))} Lv${q.l|0}・${esc(areaName(q.x,q.y))}${Math.hypot(q.x-pos.x,q.y-pos.y)<=PTYR?'・在附近':''}`)).join('<br>')}</p><p class="small">隊友在你附近（${PTYR} 格內）打倒怪物時，你會分到一成經驗；比你低 5 級以上的怪物不分。今天已經分到 ${P.ptyD&&P.ptyD.d===today()?P.ptyD.x|0:0}／${Math.round(need()*.25)} 經驗。</p>`:`<p>你現在沒有隊伍。點一下地圖上的線上同學，按「邀請組隊」就可以組隊。</p>`,
+   PTY.lead?[['離開隊伍',()=>ptyLeave('👥 你離開了隊伍')],['關閉',null,'primary']]:[['關閉',null,'primary']])}
+function ptyHud(){let b=PTY.box;const on=!!PTY.lead&&P&&!P.gm&&(mode==='play'||mode==='battle'||mode==='dlg');
+  if(!b){if(!on)return;b=PTY.box=document.createElement('div');b.id='ptyB';b.style.cssText='position:fixed;left:10px;top:170px;width:250px;z-index:9;box-sizing:border-box;padding:4px 7px 5px;font:700 12px/1.35 "Noto Sans TC","PingFang TC",sans-serif;color:#dff2ff;background:rgba(8,16,26,.8);border:1px solid rgba(120,190,240,.6);border-radius:8px;cursor:pointer';b.onclick=e=>{e.stopPropagation();if(mode==='play')ptyWin()};document.body.appendChild(b)}
+  b.hidden=!on;if(!on)return;try{const d=$('dqT');b.style.top=(d&&!d.hidden&&d.getBoundingClientRect().height?Math.round(d.getBoundingClientRect().bottom+6):170)+'px'}catch(e){}
+  const h=`👥 隊伍 ${PTY.mem.length+1}/${PTYMAX}`+PTY.mem.map(q=>`<br>${q.pk===PTY.lead?'★':'・'}${esc(String(q.n||'同學').slice(0,12))} Lv${q.l|0}${Math.hypot(q.x-pos.x,q.y-pos.y)<=PTYR?' 🟢':''}`).join('');if(b.innerHTML!==h)b.innerHTML=h}
 function netTick(dt){if(!netOn||!P||mode==='title')return;
   if((presT-=dt)<=0){presT=.2;const pr={n:String(P.name).slice(0,12),c:P.cls,s:P.sex,l:P.lv,t:avTier(),x:Math.round(pos.x*100)/100,y:Math.round(pos.y*100)/100,f:Math.round(pos.face*100)/100,fb:mode==='battle'?1:0,bt:mode==='battle'&&B&&B.m&&typeof B.m.x==='number'?{n:String(B.m.n||'').slice(0,14),x:Math.round(B.m.x*10)/10,y:Math.round(B.m.y*10)/10}:undefined,
-      pz:!CLOUD&&(P.gm?GM.ann.length:PLZ.out.length)?(P.gm?GM.ann.slice(-3).concat(PLZ.out.slice(-2)):PLZ.out.slice(-4)):undefined,gm:P.gm?1:undefined,wc:P.gm&&WCFG.t?{cap:WCFG.cap,open:WCFG.open,t:WCFG.t}:undefined,nr:P.gm&&!gmRide()?1:undefined,mk:P.gm&&gmRide()?gmMk():undefined,rm:!P.gm&&P.mount&&P.mount.ride?1:undefined,ld:!P.gm&&P.lg&&P.lg.days?P.lg.days:undefined,mt:!P.gm&&P.lg&&P.lg.pet?1:undefined,hid:P.gm&&GM.hide?1:undefined,gift:P.gm&&GM.gift?GM.gift:undefined,rd:(RAID.cur||RAID.watch)?{k:RAID.dead?1:undefined,o:RAID.cur&&RAID.ot&&!RAID.dead?1:undefined,id:RAID.slot,b:(B&&RAID.m&&B.m===RAID.m&&!RAID.dead)?1:0,d:Math.round(RAID.my+RAID.bot),u:raidU(),a:P.gm?0:atk(),g:P.gm?1:undefined,t:Math.round(RAID.tt||0),x:Math.round(RAID.mx||0)}:null,rp:RAID.cur||RAID.picked.length?{id:RAID.slot,k:RAID.picked.slice(0,40)}:null};
+      pz:!CLOUD&&(P.gm?GM.ann.length:PLZ.out.length)?(P.gm?GM.ann.slice(-3).concat(PLZ.out.slice(-2)):PLZ.out.slice(-4)):undefined,gm:P.gm?1:undefined,wc:P.gm&&WCFG.t?{cap:WCFG.cap,open:WCFG.open,t:WCFG.t}:undefined,nr:P.gm&&!gmRide()?1:undefined,mk:P.gm&&gmRide()?gmMk():undefined,rm:!P.gm&&P.mount&&P.mount.ride?1:undefined,ld:!P.gm&&P.lg&&P.lg.days?P.lg.days:undefined,mt:!P.gm&&P.lg&&P.lg.pet?1:undefined,hid:P.gm&&GM.hide?1:undefined,gift:P.gm&&GM.gift?GM.gift:undefined,rd:(RAID.cur||RAID.watch)?{k:RAID.dead?1:undefined,o:RAID.cur&&RAID.ot&&!RAID.dead?1:undefined,id:RAID.slot,b:(B&&RAID.m&&B.m===RAID.m&&!RAID.dead)?1:0,d:Math.round(RAID.my+RAID.bot),u:raidU(),a:P.gm?0:atk(),g:P.gm?1:undefined,t:Math.round(RAID.tt||0),x:Math.round(RAID.mx||0)}:null,rp:RAID.cur||RAID.picked.length?{id:RAID.slot,k:RAID.picked.slice(0,40)}:null,...ptyPres()};
     const js=JSON.stringify(pr);if(js!==lastPres){lastPres=js;RM.presence(pr).catch(()=>{})}}
   const seen=new Set();for(const p of netPeers){if(p.isMe||p.kind==='agent')continue;const q=p.presence||{};if(q.gm){gmGiftCheck(q);try{if(q.wc)wcSet(q.wc,true)}catch(e){}if(!q.hid)gmSeenT=Date.now()}if(q.hid)continue;if(typeof q.x!=='number'||typeof q.y!=='number')continue;seen.add(p.peer);
     const key=[q.c,q.t|0,q.s,String(q.n||'').slice(0,12),q.l|0,q.gm?(q.nr?'gmw':'gm'):'',lgTier(q.ld|0),q.mt|0,String(q.mk||'').slice(0,8),q.rm|0].join('|');let a=peerAv.get(p.peer);if(!a||a.key!==key){if(a)avDrop(a);a=mkAvatar(q,key);peerAv.set(p.peer,a)}a.tx=q.x;a.ty=q.y;a.tf=+q.f||0;a.fb=!!q.fb;a.bt=q.fb&&q.bt&&typeof q.bt==='object'?{n:String(q.bt.n||'').slice(0,14),x:+q.bt.x,y:+q.bt.y}:null}
@@ -2650,7 +2700,7 @@ function tapScr(e){const L=[],pg=new Set();const add=(g,top,c)=>{if(!g||!g.paren
   return best?Object.assign({g:best.g},best.c):null}
 function tapAct(c){const fc=(x,y)=>Math.atan2(pos.x-x,pos.y-y);
   if(c.kind==='me'){moveT=null;emo(hero);return true}
-  if(c.kind==='peer'){const a=c.a;emo(a.r,{face:fc(a.x,a.y)});pos.face=Math.atan2(a.x-pos.x,a.y-pos.y);moveT=null;return true}
+  if(c.kind==='peer'){const a=c.a;emo(a.r,{face:fc(a.x,a.y)});pos.face=Math.atan2(a.x-pos.x,a.y-pos.y);moveT=null;if(a.q&&a.q.pk&&P&&!P.gm)setTimeout(()=>{if(mode==='play')ptyPeerWin(a.q)},350);return true}
   const en=c.ent;if(!en)return false;const r=tapR(c.g);
   if(en.kind==='bot'){const bt=en.ref;bt.face=Math.atan2(pos.x-bt.x,pos.y-bt.y);emo(bt.r);pos.face=Math.atan2(bt.x-pos.x,bt.y-pos.y);moveT=null;return true}
   if(en.kind==='tch'){const me=!!(tch&&r===tch.r);if(r)emo(r);const o=en.ref,dd=o?Math.hypot(o.x-pos.x,o.y-pos.y):99;if(dd<=12){moveT=null;pos.face=Math.atan2(o.x-pos.x,o.y-pos.y);setTimeout(()=>{if(mode==='play')arriveSafe(()=>tchTalk())},350);return true}moveT={ent:en};return true}
@@ -2721,7 +2771,7 @@ function animate(dt,t){
     if(hero.cape)hero.cape.rotation.x=.14+(pos.moving?.35+Math.sin(pos.walk*2)*.08:Math.sin(t*2)*.04);if(hero.g.userData.aura){hero.g.userData.aura.rotation.z=t;hero.g.userData.aura.material.opacity=.4+Math.sin(t*3)*.2}}
   autoLoot(dt,t);updFx(dt);invisFx(t);gmFx(t);updSums(dt,t);for(const l of loots){l.body.rotation.y=t*1.5;l.body.position.y=.05+Math.abs(Math.sin(t*2+l.x))*.08;if(l.g.userData.beam)l.g.userData.beam.material.opacity=(.16+l.gr*.07)*(.7+Math.sin(t*3+l.y)*.3);if(!l.auto)l.g.visible=l.life>15||Math.floor(t*6)%2===0}
   for(const o of OPOS)if(o.g&&o.g.userData.flame)o.g.userData.flame.scale.y=.7*(1+Math.sin(t*13+o[0])*.2);
-  updPet(dt,t);drawWilds(t);try{fcTick(dt)}catch(_){}try{mcapTick(dt)}catch(_){}drawBots(t);drawTch(t);drawAvatars(t,dt);if(mode!=='title'&&P){netTick(dt);raidTick(dt)}
+  updPet(dt,t);drawWilds(t);try{fcTick(dt)}catch(_){}try{mcapTick(dt)}catch(_){}try{ptyTick(dt)}catch(_){}drawBots(t);drawTch(t);drawAvatars(t,dt);if(mode!=='title'&&P){netTick(dt);raidTick(dt)}
   if(dollM&&hero){const hp=hero.g.position,a=pos.face+2.4,tx=hp.x+Math.sin(a)*1.1,tz=hp.z+Math.cos(a)*1.1;dollM.position.x+=(tx-dollM.position.x)*Math.min(1,dt*4);dollM.position.z+=(tz-dollM.position.z)*Math.min(1,dt*4);dollM.position.y=1.05+Math.sin(t*3)*.12;dollM.rotation.y=pos.face}
   for(const n of NPCS){const far=Math.abs(n.x-pos.x)>34||Math.abs(n.y-pos.y)>26;n.m.g.visible=!far;if(!far){n.m.inner.position.y=Math.sin(t*2+n.x)*.02;n.m.armR.rotation.x=n.id==='smith'?-1+Math.abs(Math.sin(t*3))*-.8:Math.sin(t*1.5+n.y)*.15}}
   for(const m of mons){const me=m.mesh;if(m.flag)m.flag.visible=!!m.boss&&!m.alive&&!m.dying;
@@ -2819,7 +2869,7 @@ function banner(z){const b=$('banner');if(z[0]==='o'){b.innerHTML=`<b>${ONAMES[+
   b.classList.add('show');clearTimeout(bTimer);bTimer=setTimeout(()=>b.classList.remove('show'),2600)}
 function toast(s){const e=$('toast');e.textContent=s;e.classList.add('show');clearTimeout(tTimer);tTimer=setTimeout(()=>e.classList.remove('show'),1700)}
 /* 新版本上線時（version.txt 比這一頁新）：開著的冒險大陸先存檔再自動重新整理。戰鬥中、開著視窗或廣場、大BOSS 進行中都先等 */
-const ADV_BUILD='202612171800';
+const ADV_BUILD='202612172200';
 (function(){function chk(){try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(!/^\d{12}$/.test(t)||t<=ADV_BUILD)return;
   const vk='adv-verReload-'+t;let tried=false;try{tried=sessionStorage.getItem(vk)==='1'}catch(e){}try{if(new URLSearchParams(location.search).get('_v')===t)tried=true}catch(e){}if(tried||window.__advVerGo)return;window.__advVerGo=1;
   const go=async()=>{let busy=false;try{const d=$('dlg');busy=mode==='battle'||(d&&!d.hidden)||(typeof PLZ!=='undefined'&&PLZ.open)||(typeof RAID!=='undefined'&&RAID.cur&&!RAID.dead)}catch(e){}
@@ -2876,7 +2926,7 @@ const ADV_BUILD='202612171800';
 (function(){try{
   const pl=document.getElementById('pills');if(!pl)return;
   const st=document.createElement('style');st.textContent=`
-#pills #bQ2{position:relative!important;overflow:visible}
+#pills #bQ2{display:none!important}
 #pills #bQ2.qt{border-color:#ff7a4a!important;box-shadow:0 0 0 1px rgba(255,122,74,.35),0 2px 8px rgba(0,0,0,.5)!important}
 #pills #bQ2.qr{background:linear-gradient(#f0b429,#b8741a)!important;border-color:#ffe08a!important;color:#fff!important;animation:qGlow 1.4s ease-in-out infinite}
 #pills #bQ2.qa{background:linear-gradient(#3fa85a,#1f6a3a)!important;border-color:#5ac87a!important;color:#fff}
@@ -3870,7 +3920,100 @@ const FOODS={meat:['🍖','寵物肉',MEATP],fruit:['🍎','甜水果',10],fish:
 const fOf=T=>FOODS[T&&T.f]?T.f:'meat',fI=T=>FOODS[fOf(T)][0]+FOODS[fOf(T)][1],fN=k=>k==='meat'?(P.meat|0):((P.food||{})[k]|0),fP=k=>Math.max(1,Math.round(FOODS[k][2]*(1-disc())));
 function fUse(k){if(k==='meat')P.meat=Math.max(0,(P.meat|0)-1);else{P.food=P.food||{};P.food[k]=Math.max(0,(P.food[k]|0)-1)}}
 function fAdd(k,n){if(k==='meat')P.meat=(P.meat|0)+n;else{P.food=P.food||{};P.food[k]=(P.food[k]|0)+n}}
-const fWho=k=>WILDT.flat().filter(t=>fOf(PETT[t])===k).map(t=>PETT[t].n).join('、');
+/* ===== v32 聖誕老公公寵物：紅衣白毛邊、白鬍子、紅帽子、背著禮物袋（聖誕節期間 12/10～1/10 在森林地區出現，一個人只能收服一隻） ===== */
+function XMAS(){const d=new Date(),m=d.getMonth(),t=d.getDate();return(m===11&&t>=10)||(m===0&&t<=10)}
+FOODS.cookie=['🍪','聖誕餅乾',15];
+PETT.santa={n:'聖誕老公公',c:'#c81e24',s:.56,hp:125,atk:12,ac:3,tr:'heal',L:10,f:'cookie',fx:'santa'};
+/* v33 精緻版聖誕老公公：層次大鬍子、上翹八字鬍、圓眼鏡、蓬蓬毛邊、金色皮帶扣、軟垂聖誕帽和毛球、冬青葉、禮物袋（補丁、繩結、三個禮物、拐杖糖） */
+/* 把同一個群組裡同材質的小零件合併成一個網格，減少 iPad 的繪製次數（動畫用的群組保持分開） */
+function santaMerge(grp){const by=new Map();for(const m of grp.children.slice())if(m.isMesh&&m.geometry&&m.geometry.index){m.updateMatrix();if(!by.has(m.material))by.set(m.material,[]);by.get(m.material).push(m)}
+  const v=new THREE.Vector3(),nm=new THREE.Matrix3();for(const[mat,L]of by){if(L.length<2)continue;let nv=0,ni=0;for(const m of L){nv+=m.geometry.attributes.position.count;ni+=m.geometry.index.count}
+    const P=new Float32Array(nv*3),N=new Float32Array(nv*3),I=nv>65535?new Uint32Array(ni):new Uint16Array(ni);let o=0,oi=0;
+    for(const m of L){const g=m.geometry,pa=g.attributes.position,na=g.attributes.normal,ix=g.index;nm.getNormalMatrix(m.matrix);
+      for(let k=0;k<pa.count;k++){v.fromBufferAttribute(pa,k).applyMatrix4(m.matrix);P[(o+k)*3]=v.x;P[(o+k)*3+1]=v.y;P[(o+k)*3+2]=v.z;v.fromBufferAttribute(na,k).applyMatrix3(nm).normalize();N[(o+k)*3]=v.x;N[(o+k)*3+1]=v.y;N[(o+k)*3+2]=v.z}
+      for(let k=0;k<ix.count;k++)I[oi+k]=ix.getX(k)+o;o+=pa.count;oi+=ix.count;grp.remove(m)}
+    const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(P,3));bg.setAttribute('normal',new THREE.BufferAttribute(N,3));bg.setIndex(new THREE.BufferAttribute(I,1));bg.computeBoundingSphere();grp.add(new THREE.Mesh(bg,mat))}}
+function fxSanta(s){const[g,inner]=mkG(s);
+  const red=fxStd('#cc1f2a',{roughness:.58}),red2=fxStd('#a5161f',{roughness:.6}),red3=fxStd('#e23a3f',{roughness:.5}),
+    fur=fxStd('#fbf8f1',{roughness:.95}),fur2=fxStd('#ece7dc',{roughness:.95}),blk=fxStd('#1c1919',{roughness:.32,metalness:.2}),sole=fxStd('#3a2a20',{roughness:.8}),
+    gold=fxStd('#f2c75a',{roughness:.25,metalness:.75}),skin=fxStd('#f6cbab',{roughness:.7}),rose=fxStd('#ef8c88',{roughness:.65}),nose=fxStd('#f0807a',{roughness:.45}),
+    eye=fxStd('#24160f',{roughness:.25}),shine=glow('#ffffff'),mouth=fxStd('#b04848',{roughness:.6}),gl=fxStd('#f7f5ef',{roughness:.85}),
+    sack=fxStd('#8c5a30',{roughness:.92}),sack2=fxStd('#74461f',{roughness:.92}),patch=fxStd('#c9a26a',{roughness:.95}),rope=fxStd('#e0c07e',{roughness:.85}),
+    gA=fxStd('#2f9a4a',{roughness:.45}),gB=fxStd('#3a6ad8',{roughness:.45}),gC=fxStd('#b04ad0',{roughness:.45}),rib=fxStd('#ffd84a',{roughness:.3,metalness:.35}),ribW=fxStd('#fff4f4',{roughness:.5}),
+    leaf=fxStd('#1f7a3a',{roughness:.5}),berry=fxStd('#e0182a',{roughness:.25,metalness:.1});
+  const S=G.sph,B=G.sphS;
+  /* 一圈蓬蓬的白毛 */
+  const ring=(p,m,cx,cy,cz,rx,rz,n,sz)=>{for(let k=0;k<n;k++){const a=Math.PI*2*k/n,j=Math.sin(sz*31+k*2.3);add(p,S,k%4===1?fur2:m,sz*(1+j*.08),sz*.78,sz*.9,cx+Math.sin(a)*(rx-sz*.22),cy+j*.012,cz+Math.cos(a)*(rz-sz*.22),0,a,0)}};
+  /* 兩條腿：紅褲子、白毛邊、亮黑靴子、靴底和金扣 */
+  const legs=[];for(const sx of[-1,1]){const L=new THREE.Group();L.position.set(sx*.2,.62,0);inner.add(L);
+    add(L,B,red2,.27,.5,.29,0,-.18,0);add(L,B,fur,.3,.12,.3,0,-.38,0);ring(L,fur,0,-.38,0,.15,.15,7,.11);
+    add(L,B,blk,.27,.26,.3,0,-.5,.02);add(L,G.box,blk,.25,.14,.32,0,-.57,.07);add(L,B,blk,.25,.17,.24,0,-.58,.2);add(L,G.box,sole,.25,.035,.37,0,-.655,.09);
+    add(L,G.box,gold,.09,.07,.02,0,-.47,.16);legs.push(L)}
+  /* 圓滾滾的身體：紅外套、亮紅反光、蓬蓬下襬、前襟白毛、黑皮帶和金扣 */
+  const belly=new THREE.Group();inner.add(belly);
+  add(belly,B,red,.98,.92,.86,0,1.03,0);add(belly,B,red3,.5,.4,.2,-.14,1.16,.33,0,-.3,0);
+  add(belly,B,fur,1.03,.2,.91,0,.66,0);ring(belly,fur,0,.66,0,.52,.46,15,.17);
+  const fz=y=>.43*Math.sqrt(Math.max(0,1-((y-1.03)/.46)**2))+.035;
+  for(const y of[.76,.85,1.07,1.15,1.23,1.31,1.38])add(belly,S,y===1.15?fur2:fur,.19,.14,.07,0,y,fz(y)-.012,-(y-1.03)*1.4);
+  add(belly,B,blk,1.0,.13,.9,0,.97,0);
+  add(belly,G.box,gold,.28,.21,.05,0,.97,.455);add(belly,G.box,blk,.18,.12,.06,0,.97,.465);add(belly,G.box,gold,.035,.12,.07,-.02,.97,.47);add(belly,G.box,blk,.12,.09,.04,.17,.96,.45,0,.25,0);
+  /* 毛領 */
+  add(belly,B,fur,.64,.19,.58,0,1.43,0);ring(belly,fur,0,1.43,.01,.32,.29,11,.14);
+  /* 手臂：右手揮手、左手垂下；毛袖口、白手套和大拇指 */
+  const arms=[];for(const sx of[-1,1]){const A=new THREE.Group();A.position.set(sx*.46,1.32,0);A.rotation.z=sx*.55;A.rotation.x=-.25;inner.add(A);arms.push(A);
+    add(A,B,red,.26,.4,.26,0,-.14,0);add(A,B,red2,.23,.34,.23,0,-.38,.01);add(A,B,fur,.29,.13,.29,0,-.52,0);ring(A,fur,0,-.52,0,.145,.145,6,.11);
+    add(A,B,gl,.21,.22,.2,0,-.64,0);add(A,S,gl,.085,.13,.085,-sx*.085,-.62,.05,0,0,sx*.45)}
+  /* 頭 */
+  const hd=new THREE.Group();hd.position.set(0,1.69,.05);inner.add(hd);add(hd,B,skin,.54,.52,.5,0,0,0);
+  for(const sx of[-1,1]){add(hd,S,skin,.09,.13,.07,sx*.26,-.01,-.02);
+    /* 眼睛和亮點、金框圓眼鏡 */
+    add(hd,B,eye,.07,.085,.05,sx*.11,.06,.235);add(hd,S,shine,.022,.022,.012,sx*.11+.018,.085,.262);
+    const ln=new THREE.Mesh(new THREE.TorusGeometry(.078,.011,6,18),gold);ln.position.set(sx*.115,.055,.27);hd.add(ln);
+    add(hd,G.box,gold,.012,.012,.16,sx*.19,.06,.19,0,sx*.25,0);
+    /* 蓬蓬白眉毛 */
+    for(let k=0;k<3;k++)add(hd,S,k===1?fur2:fur,.08,.055,.06,sx*(.06+k*.05),.155+(k===1?.012:0)-k*.005,.24-k*.02);
+    /* 紅臉頰 */
+    add(hd,B,rose,.11,.075,.05,sx*.2,-.045,.205);
+    /* 往上翹的八字鬍 */
+    add(hd,S,fur,.17,.095,.11,sx*.085,-.085,.285,0,0,-sx*.2);add(hd,S,fur2,.13,.08,.09,sx*.19,-.07,.26,0,0,-sx*.45);add(hd,S,fur,.08,.06,.06,sx*.27,-.03,.22,0,0,-sx*.9);
+    /* 兩側和後面的白頭髮 */
+    for(const[y,z,r]of[[.08,-.06,.12],[-.03,-.08,.13],[.05,-.2,.13],[-.06,-.2,.14]])add(hd,S,r>.125?fur2:fur,r,r,r,sx*.25,y,z)}
+  add(hd,B,fur2,.55,.44,.46,0,.01,-.06);add(hd,S,fur,.3,.18,.14,0,-.08,-.24);
+  add(hd,B,nose,.13,.11,.11,0,-.005,.285);add(hd,S,shine,.03,.025,.015,.025,.025,.335);add(hd,G.box,gold,.04,.012,.012,0,.07,.275);
+  add(hd,S,mouth,.08,.035,.04,0,-.15,.255);
+  /* 層次大鬍子：裡面一層填滿，外面一排排捲捲的鬍子越往下越窄 */
+  add(hd,B,fur2,.56,.46,.38,0,-.26,.1);add(hd,B,fur2,.46,.42,.3,0,-.46,.14);add(hd,B,fur2,.32,.3,.22,0,-.66,.18);
+  for(let i=0;i<5;i++){const y=-.12-i*.14,w=.27-i*.045,n=Math.max(2,5-i),sz=.21-i*.02,zc=.04+i*.035;
+    for(let k=0;k<n;k++){const t=n===1?0:-1.1+2.2*k/(n-1);add(hd,S,(i+k)%3===1?fur2:fur,sz,sz*1.05,sz*.62,Math.sin(t)*w,y+Math.abs(Math.sin(t))*.04,zc+Math.cos(t)*.21,0,t*.8,0)}}
+  add(hd,S,fur,.11,.12,.08,-.035,-.83,.25);add(hd,S,fur2,.08,.09,.06,.04,-.86,.24);
+  /* 聖誕帽：蓬蓬毛邊、往後側垂的軟帽身、圓滾滾的毛球、冬青葉和紅果子 */
+  add(hd,B,fur,.64,.18,.6,0,.2,0);ring(hd,fur,0,.2,0,.32,.3,13,.14);
+  let seg=new THREE.Group();seg.position.set(0,.24,-.02);seg.rotation.x=-.3;hd.add(seg);const segs=[];
+  {const R=[.29,.25,.2,.155,.115,.08];for(let k=0;k<R.length-1;k++){const h=.15;const c=new THREE.Mesh(new THREE.CylinderGeometry(R[k+1],R[k],h,16),k%2?red:red2);c.position.y=h/2;seg.add(c);
+    const n=new THREE.Group();n.position.y=h*.92;n.rotation.x=-.12-k*.04;n.rotation.z=.3+k*.04;seg.add(n);segs.push(n);seg=n}}
+  const pom=new THREE.Group();pom.position.y=.06;seg.add(pom);add(pom,B,fur,.17,.17,.17,0,0,0);
+  for(let k=0;k<8;k++){const a=k*.785,b=k%2?.5:-.4;add(pom,S,k%2?fur2:fur,.08,.08,.08,Math.cos(a)*.075,Math.sin(b)*.07,Math.sin(a)*.075)}
+  for(const[x,rz]of[[.2,.6],[.27,-.1]])add(hd,B,leaf,.13,.03,.07,x,.27,.18,.2,.5,rz);for(const[x,y]of[[.2,.29],[.235,.31],[.225,.27]])add(hd,S,berry,.045,.045,.045,x,y,.24);
+  /* 背上的禮物袋：鼓鼓的袋子、補丁、繩結、三個禮物和一支拐杖糖 */
+  add(inner,B,sack,.76,.84,.6,0,1.12,-.6);add(inner,B,sack2,.36,.38,.3,-.18,.92,-.76);add(inner,B,sack2,.3,.34,.28,.22,1.24,-.78);
+  add(inner,G.box,patch,.2,.18,.03,-.16,1.1,-.89,0,.25,.15);for(let k=0;k<4;k++)add(inner,G.box,sack2,.035,.012,.02,-.16+(k-1.5)*.05*Math.cos(.15),1.1+.095,-.905,0,.25,.15);
+  const rg=new THREE.Mesh(new THREE.TorusGeometry(.13,.035,6,16),rope);rg.position.set(0,1.52,-.62);rg.rotation.x=Math.PI/2;inner.add(rg);
+  add(inner,S,rope,.07,.05,.05,-.08,1.52,-.48,0,0,.5);add(inner,S,rope,.07,.05,.05,.08,1.52,-.48,0,0,-.5);add(inner,G.box,rope,.03,.14,.02,-.04,1.44,-.49,0,0,.2);
+  add(inner,B,sack,.3,.22,.3,0,1.6,-.62);
+  {const gift=(m,r2,sz,x,y,z,ry,rz)=>{const q=new THREE.Group();q.position.set(x,y,z);q.rotation.set(0,ry,rz);inner.add(q);add(q,G.box,m,sz,sz,sz,0,0,0);
+     add(q,G.box,r2,sz+.01,sz+.01,sz*.22,0,0,0);add(q,G.box,r2,sz*.22,sz+.01,sz+.01,0,0,0);add(q,S,r2,sz*.32,sz*.22,sz*.14,-sz*.16,sz*.56,0,0,0,.6);add(q,S,r2,sz*.32,sz*.22,sz*.14,sz*.16,sz*.56,0,0,0,-.6)};
+   gift(gA,rib,.22,-.13,1.72,-.58,.4,0);gift(gB,ribW,.18,.14,1.7,-.67,-.3,.2);gift(gC,rib,.15,.02,1.78,-.74,.9,-.15)}
+  {const cc=new THREE.Group();cc.position.set(-.25,1.62,-.7);cc.rotation.z=.35;inner.add(cc);const st=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.36,10),ribW);st.position.y=.12;cc.add(st);
+   for(let k=0;k<4;k++){const b=new THREE.Mesh(new THREE.CylinderGeometry(.032,.032,.035,10),berry);b.position.y=-.02+k*.085;b.rotation.z=.25;cc.add(b)}
+   const hk=new THREE.Mesh(new THREE.TorusGeometry(.065,.03,8,14,Math.PI),ribW);hk.position.set(.065,.3,0);cc.add(hk);add(cc,S,berry,.065,.035,.065,.13,.3,0)}
+  const r={g,inner,legs,top:2.12*s,size:.9*s};
+  r.fx=t=>{pom.rotation.z=Math.sin(t*2.6)*.18;for(const n of segs)n.rotation.z=.3+segs.indexOf(n)*.04+Math.sin(t*1.8)*.03;hd.rotation.y=Math.sin(t*1.1)*.14;
+    arms[1].rotation.z=.55+(Math.sin(t*.7)>.6?1.6+Math.sin(t*9)*.25:0);belly.scale.y=1+Math.sin(t*2.2)*.012};
+  g.traverse(o=>{if(o.isGroup)santaMerge(o)});shadowAll(g);hitBox(g,.8*s,.9*s);return r}
+function santaSpawn(){if(!XMAS()||!P||petsOf().some(p=>p.t==='santa'))return;const t='santa',T=PETT[t],r=mkPetR(T,null),w={t,b:0,L:T.L,r,x:0,y:0,face:Math.random()*6,alive:true,respawn:0,walking:false,santa:1};
+  const lb=textSprite(`${T.n} Lv${w.L}・餵${fI(T)}`,{size:21,color:'#ffd0d0',scale:.0092});lb.position.y=r.top+.35;r.g.add(lb);r.g.userData.ent={kind:'wild',ref:w};scene.add(r.g);pickables.push(r.g);placeWild(w);wilds.push(w);
+  if(!santaSpawn.told){santaSpawn.told=1;setTimeout(()=>{try{log('🎅 聖誕老公公來到森林地區散步了！帶著🍪聖誕餅乾去找他，有機會讓他成為你的寵物（聖誕節期間限定）','p')}catch(e){}},5000)}}
+const fWho=k=>WILDT.flat().concat(XMAS()?['santa']:[]).filter(t=>fOf(PETT[t])===k).map(t=>PETT[t].n).join('、');
 const PTR={atk:['⚔ 攻擊型','攻擊力比較高'],def:['🛡 守護型','生命和防禦比較高'],quick:['💨 敏捷型','有 25% 機會連續攻擊兩次'],heal:['💚 治癒型','每次攻擊會幫你恢復一點生命']};
 const petTr=p=>(PETT[p&&p.t]||{}).tr||'';
 const wildLv=t=>{for(let b=0;b<WILDT.length;b++)if(WILDT[b].includes(t))return PETT[t].L||WILDL[b];return 2};
@@ -3963,7 +4106,7 @@ function fxLava(s){const[g,inner]=mkG(s);
   const r2={g,inner,legs,tail:tip,top:.9*s,size:.75*s,beast:true};
   r2.fx=t=>{lava.emissiveIntensity=.9+Math.sin(t*3)*.45;fl.forEach((c,i)=>c.scale.y=.85+Math.abs(Math.sin(t*7+i*1.7))*.35)};
   shadowAll(g);hitBox(g,.75*s,.4*s);return r2}
-function fancyPet(T){try{if(T.fx==='amdragon')return fxDragon(T.s);if(T.fx==='shspider')return fxSpider(T.s);if(T.fx==='lavaliz')return fxLava(T.s)}catch(e){try{console.warn('pet',e)}catch(_){}}return null}
+function fancyPet(T){try{if(T.fx==='amdragon')return fxDragon(T.s);if(T.fx==='shspider')return fxSpider(T.s);if(T.fx==='lavaliz')return fxLava(T.s);if(T.fx==='santa')return fxSanta(T.s)}catch(e){try{console.warn('pet',e)}catch(_){}}return null}
 Object.assign(PETT.vdrake,{fx:'amdragon'});Object.assign(PETT.vspd,{fx:'shspider',c:'#1c1c24',s:.56});Object.assign(PETT.flz,{fx:'lavaliz',s:.75});
 function mkPetR(T,p){return petEvo(mkPetR0(T,p),p)}
 function mkPetR0(T,p){if(T&&T.fx&&!(p&&p.def)){const fr=fancyPet(T);if(fr)return fr}const D=(p&&p.def)||T.d;if(D){const r=makeMon({def:D,elite:false});const k=p&&p.def?.72:(T.s||.6);r.inner.scale.multiplyScalar(k);r.top=(r.top||1.5)*k;return r}return petBeast(T)}
@@ -3994,25 +4137,25 @@ let wilds=[];
 function placeWild(w){const list=candN[w.b];for(let k=0;k<40;k++){const i=pick(list),x=i%W+.5,y=Math.floor(i/W)+.5;if(Math.hypot(x-pos.x,y-pos.y)>8){w.x=w.hx=w.tx=x;w.y=w.hy=w.ty=y;break}}w.alive=true;w.r.g.visible=true}
 function spawnWilds(){try{dexSpawn()}catch(e){}for(const w of wilds){scene.remove(w.r.g);const j=pickables.indexOf(w.r.g);if(j>=0)pickables.splice(j,1)}wilds=[];
   for(let b=0;b<WILDT.length;b++)for(const t of WILDT[b])for(let k=0;k<(WILDT[b].indexOf(t)<2?2:1);k++){const T=PETT[t],r=mkPetR(T,null),w={t,b,L:wildLv(t),r,x:0,y:0,face:Math.random()*6,alive:true,respawn:0,walking:false};
-    const lb=textSprite(`${T.n} Lv${w.L}・餵${fI(T)}`,{size:21,color:'#9ff08f',scale:.0092});lb.position.y=r.top+.35;r.g.add(lb);r.g.userData.ent={kind:'wild',ref:w};scene.add(r.g);pickables.push(r.g);placeWild(w);wilds.push(w)}}
+    const lb=textSprite(`${T.n} Lv${w.L}・餵${fI(T)}`,{size:21,color:'#9ff08f',scale:.0092});lb.position.y=r.top+.35;r.g.add(lb);r.g.userData.ent={kind:'wild',ref:w};scene.add(r.g);pickables.push(r.g);placeWild(w);wilds.push(w)}try{santaSpawn()}catch(e){}}
 function updWilds(dt){try{dexUpd(dt)}catch(e){}for(const w of wilds){if(!w.alive){if((w.respawn-=dt)<=0)placeWild(w);continue}if(Math.abs(w.x-pos.x)>34||Math.abs(w.y-pos.y)>26){w.far=true;continue}w.far=false;
   const tx=w.tx-w.x,ty=w.ty-w.y,td=Math.hypot(tx,ty);let vx=0,vy=0;if(td>.1){vx=tx/td*.7;vy=ty/td*.7}else if(Math.random()<.006){w.tx=w.hx+(Math.random()-.5)*6;w.ty=w.hy+(Math.random()-.5)*6}
   if(vx||vy){const ox=w.x,oy=w.y;moveBody(w,vx*dt,vy*dt,w.b);if(Math.hypot(w.x-ox,w.y-oy)<.7*dt*.4){w.tx=w.x;w.ty=w.y}w.face=angTo(w.face,Math.atan2(vx,vy),Math.min(1,dt*6));w.walking=true}else w.walking=false}}
 function drawWilds(t){try{dexDraw(t)}catch(e){}for(const w of wilds){const g=w.r.g;if(!w.alive||w.far||bcNear(w.x,w.y)){g.visible=false;continue}g.visible=true;g.position.set(W2(w.x),0,W2(w.y));g.rotation.y=w.face;animLimbs(w.r,w.walking?Math.sin(t*10+w.hx):Math.sin(t*1.5)*.1,.55)}}
 function hideWild(w,sec){w.alive=false;w.r.g.visible=false;w.respawn=sec}
-function wildWin(w){if(!w.alive)return;const T=PETT[w.t],own=petsOf().length,ch=tameCh();w.face=Math.atan2(pos.x-w.x,pos.y-w.y);
+function wildWin(w){if(!w.alive)return;const T=PETT[w.t],own=petsOf().length,ch=tameCh()*(w.santa?.5:1);w.face=Math.atan2(pos.x-w.x,pos.y-w.y);
   const TR=PTR[T.tr],need=w.L-5;if((P.lv|0)<need)return dlg(`野生的${T.n}`,`<p>一隻野生的 <b>${T.n}</b>（Lv${w.L}）警戒地看著你，不肯靠近。</p><p>牠覺得你還太弱了。等你升到 <b>Lv ${need}</b> 再來，牠才願意讓你餵食。</p>${TR?`<p class="small">特長：${TR[0]}，${TR[1]}。</p>`:''}`,[['知道了',null,'primary']]);
   dlg(`野生的${T.n}`,`<p>一隻野生的 <b>${T.n}</b>（Lv${w.L}）正好奇地看著你。</p>${TR?`<p>特長：<b>${TR[0]}</b>，${TR[1]}。</p>`:''}<p>餵牠吃<b>${fI(T)}</b>，有 <b>${Math.round(ch*100)}%</b> 的機會讓牠成為你的寵物，跟你一起打怪：答對題目時寵物也會攻擊；答錯時怪物會連寵物一起打。</p><p class="small">你有${fI(T)} <b>${fN(fOf(T))}</b> 個（${fOf(T)==='meat'?'雜貨商人、':''}寵物召喚師有賣，一個 ${fP(fOf(T))} 金幣）。每種動物愛吃的食物不一樣，看牠名字旁邊寫的。寵物最多 ${PETMAX} 隻，你現在有 ${own} 隻。魅力越高越容易成功；每個地區有 4 種不同的動物，後面地區的動物等級比較高、比較強。收服後寵物最多只會比你高 2 級，你升級牠才能跟著變強。</p>`,
    [['離開'],[`餵食（用 1 個${FOODS[fOf(T)][1]}）`,()=>feedWild(w),'primary']])}
 function feedWild(w){const T=PETT[w.t],fk=fOf(T);if(!(fN(fk)>0)){toast(`沒有${FOODS[fk][1]}，到${fk==='meat'?'雜貨商人或':''}寵物召喚師買`);return wildWin(w)}if(petsOf().length>=PETMAX){toast(`寵物已經有 ${PETMAX} 隻了，到寵物召喚師放生一隻才能再收服`);return}
   if((P.lv|0)<w.L-5)return wildWin(w);fUse(fk);const pos3=w.r.g.position.clone().setY(.8);
-  if(Math.random()<tameCh()){const p={id:nid++,t:w.t,n:T.n,lv:Math.min(w.L,petCap()),xp:0,hp:0,dead:false};p.hp=petMax(p);petsOf().push(p);hideWild(w,90);burst(pos3,'#ff8ab8',24,3);beep(true);
+  if(Math.random()<tameCh()*(w.santa?.5:1)){const p={id:nid++,t:w.t,n:T.n,lv:Math.min(w.L,petCap()),xp:0,hp:0,dead:false};p.hp=petMax(p);petsOf().push(p);hideWild(w,w.santa?1e9:90);burst(pos3,'#ff8ab8',24,3);beep(true);
     let msg=`<p><b>${T.n}</b> 吃完${FOODS[fk][1]}，開心地靠過來——收服成功！</p>`;if(!petAlive()){P.petA=p.id;buildPet();msg+=`<p>牠現在是你的出戰寵物，會跟著你一起冒險。</p>`}else msg+=`<p>牠先在寵物召喚師那裡休息，你可以到任何村莊的寵物召喚師換牠出戰。</p>`;
     log(`收服了寵物 ${T.n}！`,'p');save();updHud();dlg('收服成功！',msg,[['太好了',null,'primary']])}
-  else{hideWild(w,40);burst(pos3,'#c8c8c8',10,2);beep(false);log(`${T.n} 吃完${FOODS[fk][1]}就跑走了……再找一隻試試看`,'r');save();updHud();closeDlg()}}
+  else{hideWild(w,w.santa?600:40);burst(pos3,'#c8c8c8',10,2);beep(false);log(w.santa?`${T.n} 吃完${FOODS[fk][1]}，笑著揮揮手走掉了……大約 10 分鐘後會再回到森林`:`${T.n} 吃完${FOODS[fk][1]}就跑走了……再找一隻試試看`,'r');save();updHud();closeDlg()}}
 /* --- 寵物召喚師 --- */
 function petWin(v){const list=petsOf(),inV=v!=null,cost=p=>Math.round((30+p.lv*20)*(1-disc())),mp=Math.max(1,Math.round(MEATP*(1-disc())));
-  dlg(inV?'寵物召喚師':'我的寵物',`${inV?`<p>你有 <b>${P.gold}</b> 金幣。每種動物愛吃的食物不一樣，野外動物頭上的綠色名字旁邊會寫要餵什麼，餵對了才有機會收服。</p>${Object.keys(FOODS).map(k=>{const fp=fP(k),who=fWho(k);return`<div class="it" style="margin-bottom:8px"><b>${FOODS[k][0]} ${FOODS[k][1]}　${fp} 金幣</b><div class="acts"><button data-food="${k}" data-n="1" ${P.gold<fp?'disabled':''}>買 1 個</button><button class="alt" data-food="${k}" data-n="5" ${P.gold<fp*5?'disabled':''}>買 5 個</button></div><span>你有 ${fN(k)} 個。${who?`愛吃的動物：${who}`:''}</span></div>`}).join('')}`:''}
+  dlg(inV?'寵物召喚師':'我的寵物',`${inV?`<p>你有 <b>${P.gold}</b> 金幣。每種動物愛吃的食物不一樣，野外動物頭上的綠色名字旁邊會寫要餵什麼，餵對了才有機會收服。</p>${Object.keys(FOODS).filter(k=>k!=='cookie'||XMAS()||fN(k)>0).map(k=>{const fp=fP(k),who=fWho(k);return`<div class="it" style="margin-bottom:8px"><b>${FOODS[k][0]} ${FOODS[k][1]}　${fp} 金幣</b><div class="acts"><button data-food="${k}" data-n="1" ${P.gold<fp?'disabled':''}>買 1 個</button><button class="alt" data-food="${k}" data-n="5" ${P.gold<fp*5?'disabled':''}>買 5 個</button></div><span>你有 ${fN(k)} 個。${who?`愛吃的動物：${who}`:''}</span></div>`}).join('')}`:''}
    ${list.length?`<div class="pcards">${list.map(p=>{const act=p.id===P.petA,mx=petMax(p);return`<div class="pcard${act?' on':''}${p.dead?' dead':''}"><div class="pimg" style="background-image:url(${petThumb(p.t,p)})"></div><b class="pn">${esc(p.n)}${evStar(p)} <small>${esc(p.def?'迷魅的怪物':PETT[p.t].n)}・Lv${p.lv}</small></b><span class="pst">${p.dead?'<span style="color:#b02a1a">昏倒了</span>':act?'<span style="color:#1a7a2a">⚔ 出戰中</span>':'休息中'}</span><table class="ptab"><tr><td>生命</td><td>${Math.floor(p.hp)}/${mx}</td></tr><tr><td>攻擊</td><td>${petAtk(p)}</td></tr><tr><td>防禦</td><td>${petAc(p)}</td></tr><tr><td>經驗</td><td>${Math.floor(p.xp/petNeed(p)*100)}%</td></tr>${PTR[petTr(p)]?`<tr><td>特長</td><td>${PTR[petTr(p)][0]}</td></tr>`:''}</table><div class="acts">${p.dead?'':evoBtn(p)}${p.dead?(inV?`<button data-rev="${p.id}" ${P.gold<cost(p)?'disabled':''}>復活 ${cost(p)} 金幣</button>`:''):act?`<button data-rest="${p.id}">休息</button>`:`<button data-go="${p.id}">出戰</button>`}${inV?`<button class="alt" data-free="${p.id}">放生</button>`:''}</div></div>`}).join('')}</div>`:'<p>你還沒有寵物。到野外找頭上有綠色名字的動物，餵牠吃名字旁邊寫的食物試試看！</p>'}
    <p class="small">✨ <b>寵物進化</b>：寵物到 Lv${EVO[0]} 可以第一次進化（${EVN[1]}），Lv${EVO[1]} 可以第二次進化（${EVN[2]}）。按卡片上的「✨ 進化」，答對牠家鄉地區的題目就能變身：外型變大、發光，生命、攻擊、防禦都變強。</p><p class="small">寵物會在戰鬥中幫忙攻擊，也會跟你一起升級。答錯時怪物會連寵物一起打，怪物等級越比寵物高，打得越痛。寵物有四種特長：攻擊型、守護型、敏捷型（有機會連打兩下）、治癒型（攻擊時幫你回一點血）。寵物最多比你高 2 級，落後你很多的寵物升級會比較快。寵物生命歸零會昏倒，${inV?'可以在這裡花錢復活':'要到任何村莊的寵物召喚師花錢復活'}。在村莊裡寵物會很快恢復生命。</p>`,[['關閉',null,'primary']]);
   const dB=$('dB');
@@ -4048,7 +4191,7 @@ function win(msg){if(!B)return;const m=B.m;sfx('win');if(m.raid){raidDead();retu
   else if(m.world){stAdd('world',1);worldM=null;worldT=300;log(`【世界首領】${m.n} 被 ${P.name} 討伐了！`,'y')}
   else if(!m.tower)m.respawn=m.elite?45:20;
   if(!m.tower&&!m.world&&m.b<4&&P.q[m.b].st===0&&!m.boss)P.q[m.b].k++;
-  const got=m.tower?[]:drop(m),up=gainXp(xp),pxm=petXp(m);rareBookDrop(m);try{klogAdd([['打倒 '+m.n+'（Lv'+(m.L|0)+'）',m.boss||m.world?'mb':m.elite?'me':'mon'],['經驗 +'+xp+(xlk===2?' 🌟':xlk?' 🍀':''),'xp'],...klogParts(got),up?['升到 Lv'+P.lv+'！','lv']:null])}catch(e){}
+  const got=m.tower?[]:drop(m),up=gainXp(xp),pxm=petXp(m);rareBookDrop(m);try{ptyKill(xp,m)}catch(_){}try{klogAdd([['打倒 '+m.n+'（Lv'+(m.L|0)+'）',m.boss||m.world?'mb':m.elite?'me':'mon'],['經驗 +'+xp+(xlk===2?' 🌟':xlk?' 🍀':''),'xp'],...klogParts(got),up?['升到 Lv'+P.lv+'！','lv']:null])}catch(e){}
   const gl=got.filter(x=>x!=='紅色藥水'),gd=got.filter(x=>x==='紅色藥水');
   const tail=`<div class="win">打倒了${esc(m.n)}！獲得經驗 ${xp}${note}${gd.length?'、'+gd.join('、'):''}。${pxm?`<br>${pxm}`:''}${gl.length?`<br>獲得寶物：${gl.join('、')}（自動收進背包）`:''}${up?`<br>升級了！現在是 Lv ${P.lv}，生命和魔力全滿。`:''}${m.rep?'<br>今天已經打倒過這隻首領（或你的等級比牠高太多），這次沒有裝備和卷軸，經驗也只剩一點點。每天第一次打倒才有完整獎勵。':''}${B.wr?`<br>這場戰鬥答錯 ${B.wr} 題，掉寶機率只剩 ${Math.round(m.accF*100)}%、經驗也變少了。認真答題，一題都不錯，獎勵最多！`:''}${m.boss?`<br>首領會在 ${m.boss==='final'?40:20} 分鐘後重生，牠會在${BIOMES[m.b].n}四處遊蕩。`:''}</div>`;
   if(m.tower)return towerCleared(msg+tail+LRN.recap());
