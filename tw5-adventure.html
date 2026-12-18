@@ -485,6 +485,7 @@ label.chk input{width:22px;height:22px}
 #bSkill{background:linear-gradient(#2f4a7a,#172846);border-color:#7ab8ff}
 .bfoot #bNext{margin-left:auto;background:linear-gradient(#f2d48a,#b8862e);color:#1b120a;border-color:#f6e2a8;min-width:130px}
 .bfoot button:disabled{opacity:.45}
+#bPetH{background:linear-gradient(#2f6a3a,#173f1f);border-color:#8af08a}
 @media (max-width:600px){.opts{grid-template-columns:1fr}.q{font-size:17px}.opt{min-height:44px;font-size:16px}.bbox{max-height:72vh}.bhead{grid-template-columns:1fr 1fr}.bhead>div:first-child{grid-column:1/-1}.bfoot button{padding:4px 10px;font-size:14px}}
 </style>
 <div id="bt" hidden>
@@ -500,7 +501,7 @@ label.chk input{width:22px;height:22px}
     <div id="dq" hidden></div>
     <div class="fb" id="fb" hidden></div>
     <div class="spellbar" id="spellBar"></div>
-    <div class="bfoot"><button id="bSkill"></button><button id="bSkill2" hidden></button><button id="bPot2">🧪 藥水（<span id="potN"></span>）</button><button id="bRun">逃跑</button><button id="bExit" hidden>離開試煉之塔</button><button id="bNext" hidden>下一題</button></div>
+    <div class="bfoot"><button id="bSkill"></button><button id="bSkill2" hidden></button><button id="bPot2">🧪 藥水（<span id="potN"></span>）</button><button id="bPetH" hidden>🐾 幫寵物補血</button><button id="bRun">逃跑</button><button id="bExit" hidden>離開試煉之塔</button><button id="bNext" hidden>下一題</button></div>
   </div>
 </div>
 
@@ -2806,7 +2807,7 @@ try{ACH.push(['tb1','雪暴討伐隊',`和隊伍一起打倒隊伍頭目「${TBN
 
 function netTick(dt){if(!netOn||!P||mode==='title')return;
   if((presT-=dt)<=0){presT=.2;const pr={n:String(P.name).slice(0,12),c:P.cls,s:P.sex,l:P.lv,t:avTier(),x:Math.round(pos.x*100)/100,y:Math.round(pos.y*100)/100,f:Math.round(pos.face*100)/100,fb:mode==='battle'?1:0,bt:mode==='battle'&&B&&B.m&&typeof B.m.x==='number'?{n:String(B.m.n||'').slice(0,14),x:Math.round(B.m.x*10)/10,y:Math.round(B.m.y*10)/10}:undefined,
-      pz:!CLOUD&&(P.gm?GM.ann.length:PLZ.out.length)?(P.gm?GM.ann.slice(-3).concat(PLZ.out.slice(-2)):PLZ.out.slice(-4)):undefined,gm:P.gm?1:undefined,wc:P.gm&&WCFG.t?{cap:WCFG.cap,open:WCFG.open,tb:WCFG.tb?1:0,t:WCFG.t}:undefined,nr:P.gm&&!gmRide()?1:undefined,mk:P.gm&&gmRide()?gmMk():undefined,rm:!P.gm&&stuMk()?({horse:1,deer:2,uni:3})[stuMk()]:undefined,ld:!P.gm&&P.lg&&P.lg.days?P.lg.days:undefined,mt:!P.gm&&P.lg&&P.lg.pet?1:undefined,hid:P.gm&&GM.hide?1:undefined,gift:P.gm&&GM.gift?GM.gift:undefined,rd:(RAID.cur||RAID.watch)?{k:RAID.dead?1:undefined,o:RAID.cur&&RAID.ot&&!RAID.dead?1:undefined,id:RAID.slot,b:(B&&RAID.m&&B.m===RAID.m&&!RAID.dead)?1:0,d:Math.round(RAID.my+RAID.bot),u:raidU(),a:P.gm?0:atk(),g:P.gm?1:undefined,t:Math.round(RAID.tt||0),x:Math.round(RAID.mx||0)}:null,rp:RAID.cur||RAID.picked.length?{id:RAID.slot,k:RAID.picked.slice(0,40)}:null,...ptyPres(),...pkPres()};
+      pz:!CLOUD&&(P.gm?GM.ann.length:PLZ.out.length)?(P.gm?GM.ann.slice(-3).concat(PLZ.out.slice(-2)):PLZ.out.slice(-4)):undefined,gm:P.gm?1:undefined,wc:P.gm&&WCFG.t?{cap:WCFG.cap,open:WCFG.open,tb:WCFG.tb?1:0,t:WCFG.t}:undefined,nr:P.gm&&!gmRide()?1:undefined,mk:P.gm&&gmRide()?gmMk():undefined,rm:!P.gm&&stuMk()?({horse:1,deer:2,uni:3})[stuMk()]:undefined,ld:!P.gm&&P.lg&&P.lg.days?P.lg.days:undefined,mt:!P.gm&&P.lg&&P.lg.pet?1:undefined,hid:P.gm&&GM.hide?1:undefined,gift:P.gm&&GM.gift?GM.gift:undefined,rd:(RAID.cur||RAID.watch)?{k:RAID.dead?1:undefined,o:RAID.cur&&RAID.ot&&!RAID.dead?1:undefined,id:RAID.slot,b:(B&&RAID.m&&B.m===RAID.m&&!RAID.dead)?1:0,d:Math.round(RAID.my+RAID.bot),u:raidU(),a:P.gm?0:atk(),g:P.gm?1:undefined,t:Math.round(RAID.tt||0),x:Math.round(RAID.mx||0),h:Math.round(RAID.hm||0)||undefined,ht:Math.round(RAID.ht||0)||undefined}:null,rp:RAID.cur||RAID.picked.length?{id:RAID.slot,k:RAID.picked.slice(0,40)}:null,...ptyPres(),...pkPres()};
     const js=JSON.stringify(pr);if(js!==lastPres){lastPres=js;RM.presence(pr).catch(()=>{})}}
   const seen=new Set();for(const p of netPeers){if(p.isMe||p.kind==='agent')continue;const q=p.presence||{};if(q.gm){gmGiftCheck(q);try{if(q.wc)wcSet(q.wc,true)}catch(e){}if(!q.hid)gmSeenT=Date.now()}if(q.hid)continue;if(typeof q.x!=='number'||typeof q.y!=='number')continue;seen.add(p.peer);
     const key=[q.c,q.t|0,q.s,String(q.n||'').slice(0,12),q.l|0,q.gm?(q.nr?'gmw':'gm'):'',lgTier(q.ld|0),q.mt|0,String(q.mk||'').slice(0,8),q.rm|0].join('|');let a=peerAv.get(p.peer);if(!a||a.key!==key){if(a)avDrop(a);a=mkAvatar(q,key);peerAv.set(p.peer,a)}a.tx=q.x;a.ty=q.y;a.tf=+q.f||0;a.fb=!!q.fb;a.bt=q.fb&&q.bt&&typeof q.bt==='object'?{n:String(q.bt.n||'').slice(0,14),x:+q.bt.x,y:+q.bt.y}:null}
@@ -2847,13 +2848,23 @@ const RAIDP=1800,RAIDL=900;
 /* 大BOSS 時間到（12-16）：倒數結束時還在戰鬥中的同學可以打完（延長賽最多 5 分鐘），打倒了有參加的同學照樣有獎；倒數結束後新的人不能加入。
    防止等到大BOSS 快沒血才加入：第一次打中大BOSS 時，牠剩不到兩成血 → 要自己打掉一成以上的血才有獎 */
 const RAIDOT=300,RAIDLATE=.2,RAIDSELF=.1;
+/* v47 大BOSS：答錯一題，牠回復「你答對一題傷害」的一半；參加獎經驗照答對題數給，答對 10 題拿滿，答對 1~2 題也有一點經驗（寶箱還是要答對 3 題） */
+const RAIDHEAL=.5,RAIDFULL=10;
+/* v48 傷害倍數：自己的傷害 ÷ 大家平均的傷害。平均 = 1 倍；經驗乘 0.5+0.5x倍數（0.5~1.5），好寶物機率乘倍數（0.5~2） */
+const raidShare=()=>{const n=Math.max(1,RAID.n||1),t=Math.max(1,RAID.tt||0);return Math.max(0,(RAID.my||0)/(t/n))};
+const raidDmgMul=()=>Math.max(.5,Math.min(1.5,.5+.5*raidShare()));
+const raidLuck=()=>Math.max(.5,Math.min(2,raidShare()));
+const raidPart=()=>Math.min(1,(RAID.hits||0)/RAIDFULL)*raidDmgMul();
+const raidSmall=()=>!(P&&P.gm)&&!raidLate()&&(RAID.hits||0)>0&&(RAID.hits||0)<3;
+function raidSmallXp(){const xp=Math.max(1,Math.round(needR()*.35*xpdMul()*raidPart()));gainXp(xp);return xp}
 const raidLate=()=>RAID.jf!=null&&RAID.jf<RAIDLATE&&(RAID.my||0)<RAIDSELF*(RAID.max||3000);
 const raidOK=()=>(RAID.hits||0)>=3&&!raidLate();
 function raidNoMsg(old){return'大BOSS 被同學們打倒了！'+(raidLate()?'你是在牠剩不到兩成血時才加入的，'+(old?'這次沒有參加獎，但地上的寶物還是可以撿！':'這次沒有寶箱。下次牠一出現就趕快來！'):(old?'你答對不到 3 題，沒有參加獎，但地上的寶物還是可以撿！':'你答對不到 3 題，這次沒有寶箱，下次早點來一起打！'))}
 function raidEscape(){if(RAID.esc===RAID.slot)return;RAID.esc=RAID.slot;
-  if(raidOK()&&!P.gm){const xp=Math.round(needR()*.35*xpdMul());gainXp(xp);const k2=Math.random()<.05?pick(['bsw','bsa']):pick(['sw','sa']);P[k2]=(P[k2]||0)+1;log(`大BOSS 逃走了……你有參加，還是拿到參加獎：經驗 ${xp}、${RWN[k2]}。打倒牠才有寶箱喔！`,'p');if(k2[0]==='b')rare(RWN[k2]);save();updHud()}
+  if(raidOK()&&!P.gm){const xp=Math.max(1,Math.round(needR()*.35*xpdMul()*raidPart()));gainXp(xp);const k2=Math.random()<.05?pick(['bsw','bsa']):pick(['sw','sa']);P[k2]=(P[k2]||0)+1;log(`大BOSS 逃走了……你有參加，還是拿到參加獎：經驗 ${xp}、${RWN[k2]}。打倒牠才有寶箱喔！`,'p');if(k2[0]==='b')rare(RWN[k2]);save();updHud()}
+  else if(raidSmall()){const xp=raidSmallXp();log(`大BOSS 逃走了……你答對 ${RAID.hits} 題，照答對題數拿到經驗 ${xp}。答對 3 題以上還有卷軸。`,'p');save();updHud()}
   else log(P.gm?'大BOSS 逃走了……':raidLate()?'大BOSS 逃走了……你是在牠剩不到兩成血時才加入的，這次沒有參加獎。':'大BOSS 逃走了……答對 3 題以上才有參加獎喔。','r')}
-const raidEscTxt=()=>P.gm?'':raidOK()?'你有參加，還是拿到參加獎（經驗和強化卷軸，有時是祝福卷軸），已經放進背包。打倒牠才有寶箱喔！':raidLate()?'你是在牠剩不到兩成血時才加入的，這次沒有參加獎。':'答對 3 題以上才有參加獎喔。';
+const raidEscTxt=()=>P.gm?'':raidSmall()?`你答對 ${RAID.hits} 題，照答對題數拿到一點經驗。答對 3 題以上還有卷軸。`:raidOK()?'你有參加，還是拿到參加獎（經驗和強化卷軸，有時是祝福卷軸），已經放進背包。打倒牠才有寶箱喔！':raidLate()?'你是在牠剩不到兩成血時才加入的，這次沒有參加獎。':'答對 3 題以上才有參加獎喔。';
 function raidOut(){const m=RAID.m;if(m&&!m._gone&&!(B&&B.m===m)){m._gone=1;removeMon(m)}RAID.cur=false;RAID.ot=false;
   if(!RAID.dead&&((RAID.my||0)>0||(RAID.hits||0)>0)&&!P.gm){RAID.watch=true;RAID.wT=Date.now();RAID.seenF=0;log('大BOSS 的時間到了，新的同學不能再加入。還在戰鬥中的同學如果把牠打倒，你照樣有獎；沒打倒，答對 3 題以上也有參加獎。','y')}
   else{RAID.watch=false;if(!RAID.dead){log('大BOSS 離開了……時間到了就不能再加入，下次早點去！','r');RAID.m=null}}}
@@ -2887,27 +2898,27 @@ function raidStart(slot){if(RAID.m){removeMon(RAID.m)}const R=RAIDS[slot%RAIDS.l
   const m=newMon(0,[R[0],R[1],R[2],15,'f'],false,null);m.raid=true;m.aggro=false;m.n='大BOSS '+R[0];m.baseS*=2.3;m.mesh.inner.scale.setScalar(m.baseS);m.stun=1e12;m.respawn=1e12;m.x=m.hx=m.tx=x;m.y=m.hy=m.ty=y;m.face=0;
   const wl=textSprite('【大BOSS】大家一起來打！',{size:30,color:'#ff7a5a',scale:.013});wl.position.y=m.mesh.top*1.35+1.4;m.mesh.g.add(wl);
   const ring=new THREE.Mesh(new THREE.RingGeometry(3,3.4,40),new THREE.MeshBasicMaterial({color:'#ff5a3a',transparent:true,opacity:.6,side:THREE.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.06;m.mesh.g.add(ring);m.mesh.aura=ring;
-  mons.push(m);Object.assign(RAID,{ot:false,watch:false,deadT:0,jf:null,wT:0,seenF:0},{slot,cur:true,m,my:0,bot:0,hits:0,picked:[],dead:false,ps:{},tt:0,mx:0,max:3000,n:1});try{const o=JSON.parse(localStorage.getItem('sq_raidmy_tw5')||'null');if(o&&o.s===slot&&o.u===raidU()){RAID.my=+o.d||0;RAID.bot=+o.b||0;RAID.hits=+o.h||0;RAID.jf=o.j==null?null:+o.j}}catch(e){}log(`【大BOSS】${R[0]} 出現在翠綠森林！和同學一起打倒牠，牠倒下時每個人會依自己打出的傷害開寶箱！`,'p');toast(`大BOSS「${R[0]}」出現了！點上方的紅色長條可以自動走過去`);beep(true)}
+  mons.push(m);Object.assign(RAID,{ot:false,watch:false,deadT:0,jf:null,wT:0,seenF:0},{slot,cur:true,m,my:0,bot:0,hits:0,picked:[],dead:false,ps:{},tt:0,mx:0,max:3000,n:1,hm:0,ht:0,hs:{}});try{const o=JSON.parse(localStorage.getItem('sq_raidmy_tw5')||'null');if(o&&o.s===slot&&o.u===raidU()){RAID.my=+o.d||0;RAID.bot=+o.b||0;RAID.hits=+o.h||0;RAID.jf=o.j==null?null:+o.j}}catch(e){}log(`【大BOSS】${R[0]} 出現在翠綠森林！和同學一起打倒牠，牠倒下時每個人會依自己打出的傷害開寶箱！`,'p');toast(`大BOSS「${R[0]}」出現了！點上方的紅色長條可以自動走過去`);beep(true)}
 /* 大BOSS 血量：
    ・打掉的傷害永遠算數：同學斷線、重新整理、離開，傷害都留著（用帳號記，不會重複算），血條不會往回跳
    ・每多一位同學參戰，只加大約「這位同學 10 分鐘認真答題打得出的傷害」（攻擊力 × 22，最少 300、最多 2500）
    ・島主參戰不加血 */
 function raidU(){try{if(P&&P.gm)return 'gm';return String((CRED&&CRED.id)||PROF.cur||devId).slice(0,40)}catch(e){return 'me'}}
 const raidAdd=a=>Math.max(300,Math.min(2500,Math.round((+a||27)*22)));
-function raidTotals(){const S=RAID.ps||(RAID.ps={}),me=raidU();let pT=0,pX=0;
+function raidTotals(){const S=RAID.ps||(RAID.ps={}),Hs=RAID.hs||(RAID.hs={}),me=raidU();let pT=0,pX=0,pH=0;
   for(const p of netPeers){if(p.isMe||p.kind!=='viewer')continue;const q=p.presence||{},rd=q.rd;if(!rd||rd.id!==RAID.slot)continue;
-    if(typeof rd.t==='number'&&rd.t>0)pT=Math.max(pT,Math.min(rd.t,2e6));if(typeof rd.x==='number'&&rd.x>0)pX=Math.max(pX,Math.min(rd.x,2e6));
+    if(typeof rd.t==='number'&&rd.t>0)pT=Math.max(pT,Math.min(rd.t,2e6));if(typeof rd.ht==='number'&&rd.ht>0)pH=Math.max(pH,Math.min(rd.ht,2e6));if(typeof rd.h==='number'&&rd.h>0){const hu=String(rd.u||p.peer).slice(0,40);if(hu!==me)Hs[hu]=Math.max(Hs[hu]||0,Math.min(rd.h,2e6))}if(typeof rd.x==='number'&&rd.x>0)pX=Math.max(pX,Math.min(rd.x,2e6));
     if(typeof rd.d==='number'&&rd.d>0){const u=String(rd.u||p.peer).slice(0,40);if(u===me)continue;const o=S[u]||(S[u]={d:0,a:0,g:0});o.d=Math.max(o.d,Math.min(rd.d,200000));if(+rd.a>0)o.a=+rd.a;if(rd.g||q.gm)o.g=1}}
   const mine=RAID.my+RAID.bot,adds=[];let tot=mine,n=mine>0?1:0;if(mine>0&&!(P&&P.gm))adds.push(raidAdd(atk()));
   for(const u in S){const o=S[u];tot+=o.d;n++;if(!o.g)adds.push(raidAdd(o.a))}
   let mx=3000;if(adds.length>1){adds.sort((a,b)=>a-b);for(let i=1;i<adds.length;i++)mx+=adds[i]}
-  RAID.tt=Math.max(RAID.tt||0,tot,pT);RAID.mx=Math.max(RAID.mx||0,mx,pX);return{tot:RAID.tt,n:Math.max(1,n),max:RAID.mx}}
+  RAID.tt=Math.max(RAID.tt||0,tot,pT);RAID.mx=Math.max(RAID.mx||0,mx,pX);{let ht=RAID.hm||0;for(const u in Hs)ht+=Hs[u];RAID.ht=Math.max(RAID.ht||0,ht,pH)}return{tot:Math.max(0,RAID.tt-(RAID.ht||0)),n:Math.max(1,n),max:RAID.mx}}
 function raidSaveMine(){try{const k=[RAID.slot,raidU(),Math.round(RAID.my),Math.round(RAID.bot),RAID.hits||0,RAID.jf].join('|');if(k===raidSaveMine.k)return;raidSaveMine.k=k;localStorage.setItem('sq_raidmy_tw5',JSON.stringify({s:RAID.slot,u:raidU(),d:RAID.my,b:RAID.bot,h:RAID.hits||0,j:RAID.jf}))}catch(e){}}
 /* 大BOSS 倒下：地上不掉寶物，改成每個人依自己打出的傷害開寶箱
    答對 3 題保底 1 抽，之後每打 300 點傷害多 1 抽，最多 5 抽；每一抽都是運氣，開到傳說裝備全班廣播 */
 const RCH=[{id:'legend',p:.2,tier:0,ic:'🌟'},{id:'hero',p:1,tier:1,ic:'💎'},{id:'bless',p:1,tier:1,ic:'💠'},{id:'scroll',p:20,tier:2,ic:'📜'},{id:'pot',p:24.5,tier:3,ic:'🧪'},{id:'mp',p:14,tier:3,ic:'🔵'},{id:'gold',p:39.3,tier:3,ic:'💰'}];
 const raidDraws=()=>raidOK()?Math.min(5,1+Math.floor(Math.max(0,RAID.my||0)/300)):0;
-function raidPrize(){let r=Math.random()*100,c=RCH[RCH.length-1];for(const x of RCH){if((r-=x.p)<0){c=x;break}}
+function raidPrize(){let r=Math.random()*100,c=RCH[RCH.length-1];const lk=raidLuck();for(const x of RCH){if((r-=x.p*(x.tier<=1?lk:x.tier===2?.5+.5*lk:1))<0){c=x;break}}
   const itTxt=it=>{const d=itemDef(it);return`<b class="r${d.g}">${itemName(it)}</b>`+(P.lv<d.req?`<small>（Lv${d.req} 才能裝備）</small>`:'')};
   switch(c.id){
   case'legend':{let it=null;for(let L=Math.max(4,P.lv+2);L<=60;L+=2){it=genItem(L,[0,0,0,0,100]);if(gOf(it)>=4)break}P.bag.push(it);rare(itemName(it),1);announce('gear',itemName(it),0,'l');return{c,t:itTxt(it),plain:itemName(it)}}
@@ -2925,10 +2936,11 @@ function raidChestShow(){const L=RAID.prizes;if(!L||!L.length||!P||mode==='title
       k++;busy=false;const b=$('rcOpen');if(b){b.disabled=k>=L.length;b.textContent=k>=L.length?'全部打開了！':`打開第 ${k+1} 個寶箱`}},950)}}
 function raidDead(){if(RAID.dead)return;RAID.dead=true;const m=RAID.m;m.hp=0;m.alive=false;m.dying=1;burst(new THREE.Vector3(W2(m.x),2,W2(m.y)),'#ffd24a',60,7);
   const nd=P.gm?0:raidDraws();
-  if(raidOK()){gainKey(1,'大BOSS 參加獎');rareBookDrop({raid:1,n:'大BOSS'});const xp=Math.round(needR()*.35*xpdMul());gainXp(xp);const k2=Math.random()<.05?pick(['bsw','bsa']):pick(['sw','sa']);P[k2]=(P[k2]||0)+1;if(k2[0]==='b')rare(RWN[k2]);
+  if(raidOK()){gainKey(1,'大BOSS 參加獎');rareBookDrop({raid:1,n:'大BOSS'});const xp=Math.max(1,Math.round(needR()*.35*xpdMul()*raidPart()));gainXp(xp);const k2=Math.random()<.05?pick(['bsw','bsa']):pick(['sw','sa']);P[k2]=(P[k2]||0)+1;if(k2[0]==='b')rare(RWN[k2]);
     if(!P.gm&&!P.mount&&Math.random()<.01){P.mount={ride:1,t:Date.now()};log('🐎 超級幸運！大BOSS 掉落了稀有坐騎「銀鬃戰馬」！已經幫你騎上，在選單裡可以下來走路。','p');toast('🐎 獲得稀有坐騎：銀鬃戰馬！');try{buildHero()}catch(e){}if(!(nd>0))setTimeout(()=>dlg('🐎 稀有坐騎！','<p>超級幸運！大BOSS 掉落了只有大約 1% 機會出現的 <b>銀鬃戰馬</b>！</p><p>已經幫你騎上了，同學也看得到。想下來走路，打開選單按「下坐騎走路」。</p>',[['太棒了',null,'primary']]),900)}
-    if(nd>0){const L=[];for(let i=0;i<nd;i++)L.push(raidPrize());RAID.prizes=L;try{klogAdd([['👑 大BOSS 被打倒了！','mb'],['經驗 +'+xp,'xp'],[RWN[k2],'sb'],...L.map(x=>[x.plain||String(x.t).replace(/<[^>]+>/g,''),'r'+Math.max(0,4-(x.c&&x.c.tier|0))])])}catch(e){}log(`大BOSS 被打倒了！參加獎：經驗 ${xp}、${RWN[k2]}。你打出 ${Math.round(RAID.my||0)} 點傷害，可以開 ${nd} 個寶箱：${L.map(x=>x.plain||x.t.replace(/<[^>]+>/g,'')).join('、')}`,'p');setTimeout(raidChestShow,700)}
+    if(nd>0){const L=[];for(let i=0;i<nd;i++)L.push(raidPrize());RAID.prizes=L;try{klogAdd([['👑 大BOSS 被打倒了！','mb'],['經驗 +'+xp,'xp'],[RWN[k2],'sb'],...L.map(x=>[x.plain||String(x.t).replace(/<[^>]+>/g,''),'r'+Math.max(0,4-(x.c&&x.c.tier|0))])])}catch(e){}log(`大BOSS 被打倒了！參加獎：經驗 ${xp}、${RWN[k2]}。你打出 ${Math.round(RAID.my||0)} 點傷害，傷害是大家平均的 ${raidShare().toFixed(1)} 倍，可以開 ${nd} 個寶箱：${L.map(x=>x.plain||x.t.replace(/<[^>]+>/g,'')).join('、')}`,'p');setTimeout(raidChestShow,700)}
     else{log(`大BOSS 被打倒了！參加獎：經驗 ${xp}、${RWN[k2]}。`,'p');try{klogAdd([['👑 大BOSS 被打倒了！','mb'],['經驗 +'+xp,'xp'],[RWN[k2],'sb']])}catch(e){}}}
+  else if(raidSmall()){const xp=raidSmallXp();log(`大BOSS 被打倒了！你答對 ${RAID.hits} 題，照答對題數拿到經驗 ${xp}（答對 ${RAIDFULL} 題拿滿）。答對 3 題以上才有鑰匙、卷軸和寶箱。`,'y');try{klogAdd([['👑 大BOSS 被打倒了！','mb'],['經驗 +'+xp,'xp']])}catch(e){}}
   else log(P.gm?'大BOSS 被打倒了！':raidNoMsg(0),'y');
   daily('elite',1);save();updHud()}
 {const st=document.createElement('style');st.textContent=`/* 大BOSS 寶箱 */
@@ -2938,7 +2950,7 @@ function raidDead(){if(RAID.dead)return;RAID.dead=true;const m=RAID.m;m.hp=0;m.a
 .rch.shake i{animation:rshake .12s 8 alternate}@keyframes rshake{from{transform:rotate(-15deg) scale(1.05)}to{transform:rotate(15deg) scale(1.12)}}
 .rch.open{box-shadow:0 0 16px var(--tc)}.rch.open i{animation:rpop .35s}@keyframes rpop{from{transform:scale(.3)}to{transform:scale(1)}}
 `;document.head.appendChild(st)}
-function raidWin(msg){const xpTail=raidOK()&&!P.gm?`參加獎已經放進背包，回到地圖就能開 ${raidDraws()} 個寶箱！`:raidLate()?'你是在牠剩不到兩成血時才加入的，這次沒有寶箱。':'答對 3 題以上才有寶箱喔。';showFb(msg+`<div class="win">大BOSS 倒下了！${xpTail}</div>`,'回到地圖',endBattle)}
+function raidWin(msg){const xpTail=raidSmall()?`你答對 ${RAID.hits} 題，照答對題數拿到一點經驗；答對 3 題以上才有寶箱喔。`:raidOK()&&!P.gm?`參加獎已經放進背包，回到地圖就能開 ${raidDraws()} 個寶箱！`:raidLate()?'你是在牠剩不到兩成血時才加入的，這次沒有寶箱。':'答對 3 題以上才有寶箱喔。';showFb(msg+`<div class="win">大BOSS 倒下了！${xpTail}</div>`,'回到地圖',endBattle)}
 function raidTick(dt){if(!P||mode==='title')return;const c=raidClock(),bar=$('raidBar');
   if(c.left>0&&RAID.slot!==c.slot&&!TW)raidStart(c.slot);
   if(c.left<=0&&(RAID.cur||RAID.watch))raidOver(c);
@@ -3318,7 +3330,7 @@ function banner(z){const b=$('banner');if(z[0]==='o'){b.innerHTML=`<b>${ONAMES[+
   b.classList.add('show');clearTimeout(bTimer);bTimer=setTimeout(()=>b.classList.remove('show'),2600)}
 function toast(s){const e=$('toast');e.textContent=s;e.classList.add('show');clearTimeout(tTimer);tTimer=setTimeout(()=>e.classList.remove('show'),1700)}
 /* 新版本上線時（version.txt 比這一頁新）：開著的冒險大陸先存檔再自動重新整理。戰鬥中、開著視窗或廣場、大BOSS 進行中都先等 */
-const ADV_BUILD='202612190100';
+const ADV_BUILD='202612190300';
 (function(){function chk(){try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(!/^\d{12}$/.test(t)||t<=ADV_BUILD)return;
   const vk='adv-verReload-'+t;let tried=false;try{tried=sessionStorage.getItem(vk)==='1'}catch(e){}try{if(new URLSearchParams(location.search).get('_v')===t)tried=true}catch(e){}if(tried||window.__advVerGo)return;window.__advVerGo=1;
   const go=async()=>{let busy=false;try{const d=$('dlg');busy=mode==='battle'||(d&&!d.hidden)||(typeof PLZ!=='undefined'&&PLZ.open)||(typeof RAID!=='undefined'&&RAID.cur&&!RAID.dead)}catch(e){}
@@ -4388,7 +4400,7 @@ function castSpell(id){const sp=SPELLS.find(x=>x.id===id);if(!sp)return;if((sp.e
   if(inB){if(e.mul){B.mul2=e.mul;B.mul2tag=sp.n+'！'}if(e.nc){B.noCounter=(B.noCounter||0)+e.nc;B.ncTag='被冰凍了'}if(e.ac)B.acB=e.ac;if(e.atk)B.atkB=e.atk;if(e.shield)B.shield=(B.shield||0)+e.shield;if(e.calm){B.enraged=false;log(`${B.m.n} 冷靜下來了`,'b')}
     burst(hp.clone().setY(1.3),e.mul?'#9fd3ff':e.atk?'#ffd24a':'#c0f0ff',18,2.6);fx(sp.n,'crit',hp.clone().setY(2.3));updBattle()}
   else{fx(sp.n,'crit',hp.clone().setY(2.3));save();updHud()}}
-function updBattle(){const m=B.m;$('mHpBar').style.width=(m.hp/m.max*100)+'%';$('mHp').textContent=`${m.hp}/${m.max}`;const mh=maxHp(),mm=maxMp();$('pHpBar').style.width=(P.hp/mh*100)+'%';$('pHp').textContent=`${Math.floor(P.hp)}/${mh}`;$('pMpBar').style.width=(P.mp/mm*100)+'%';$('pMp').textContent=`${Math.floor(P.mp)}/${mm}`;$('potN').textContent=(P.pot|0)+(P.pot2|0)+(P.mp1|0)+(P.mp2|0);
+function updBattle(){const m=B.m;$('mHpBar').style.width=(m.hp/m.max*100)+'%';$('mHp').textContent=`${m.hp}/${m.max}`;const mh=maxHp(),mm=maxMp();$('pHpBar').style.width=(P.hp/mh*100)+'%';$('pHp').textContent=`${Math.floor(P.hp)}/${mh}`;$('pMpBar').style.width=(P.mp/mm*100)+'%';$('pMp').textContent=`${Math.floor(P.mp)}/${mm}`;$('potN').textContent=(P.pot|0)+(P.pot2|0)+(P.mp1|0)+(P.mp2|0);try{petHBtn()}catch(e){}
   {const pa=petA(),bp=$('bPet');bp.hidden=!pa;if(pa){const mx=petMax(pa);bp.innerHTML=`<span>寵物 ${esc(pa.n)} Lv${pa.lv}</span><div class="bar pet"><i style="width:${pa.dead?0:pa.hp/mx*100}%"></i><span>${pa.dead?'昏倒了':Math.floor(pa.hp)+'/'+mx}</span></div>`}}
   $('streak').textContent=(B.buff?`技能「${CL().skill.n}」準備好了！`:'')+(B.streak>=2?`　連續答對 ${B.streak} 題！${B.streak>=3?'暴擊發動中':'再對一題就暴擊'}`:'');$('bSkill').disabled=!!B.buff||P.mp<CL().skill.cost||B.locked;$('bSkill2').disabled=B.locked||P.mp<SKILL2[P.cls].cost||(P.cls==='darkelf'&&B.poison)||(P.cls==='lord'&&B.shield>0)||(B.mul2>0);if(B.enraged)$('streak').textContent+='　首領狂暴中！';if(B.mul2)$('streak').textContent+=`　${B.mul2tag.replace('！','')}準備好了`;renderSpellBar();updHud()}
 function tblHtml(tb){if(!tb||!tb.length)return '';return '<table class="qtb">'+tb.map((r,i)=>'<tr>'+r.map(c=>i?`<td>${esc(c)}</td>`:`<th>${esc(c)}</th>`).join('')+'</tr>').join('')+'</table>'}
@@ -4434,7 +4446,7 @@ function answer(i){if(!B||B.locked)return;const q=B.q;if(q.t!=='mc'&&q.t!=='tbl'
   if(i>=B.order.length)return;B.locked=true;const ok=i>=0&&B.order[i]===q.a,btns=[...$('opts').children];
   btns.forEach((b,j)=>{b.disabled=true;if(B.order[j]===q.a)b.classList.add('right')});if(!ok&&i>=0)btns[i].classList.add('wrong');
   resolveQ(ok,i<0,`正確答案是「${esc(q.o[q.a])}」。`)}
-function resolveQ(ok,timeout,rightHtml){const q=B.q,m=B.m,h0=m.hp;if(!timeout)PTY.fT=Date.now();let sk2='';P.ans++;$('bRun').disabled=true;
+function resolveQ(ok,timeout,rightHtml){const q=B.q,m=B.m,h0=m.hp;if(!timeout)PTY.fT=Date.now();let sk2='';P.ans++;if(B.phCd>0)B.phCd--;$('bRun').disabled=true;
   const ex=q.e?`<div class="ex">${esc(q.e)}</div>`:'';let msg;
   if(ok){P.cor++;keyTick();B.rt++;B.dq=(B.dq||0)+(XQW[q.t]||1);if(q.t!=='mc'&&q.t!=='tbl'&&B.bonus&&B.tLeft>0)B.fq=(B.fq|0)+1;B.streak++;daily('ans',1);if(q.t!=='mc')daily('drag',1);P.st.maxStreak=Math.max(ST('maxStreak'),B.streak);if(B.streak>=5&&!B.sk5){B.sk5=true;daily('streak',1)}
     P.mp=Math.min(maxMp(),P.mp+3+(P.doll==='spirit'?4:0));if(P.doll==='heal')P.hp=Math.min(maxHp(),P.hp+maxHp()*.04);
@@ -4444,11 +4456,11 @@ function resolveQ(ok,timeout,rightHtml){const q=B.q,m=B.m,h0=m.hp;if(!timeout)PT
     if(B.mul2){mul*=B.mul2;sk+=B.mul2tag;B.mul2=0}
     if(B.bonus&&B.tLeft>0){const bg=Math.round((5+m.L*2)*(m.boss||m.world||m.raid?2:1));P.gold+=bg;sk+=`快答加碼 +${bg} 金幣！`}B.bonus=false;
     const d=Math.round(atk()*(.9+Math.random()*.2)*mul*mdexBon(m));m.hp=Math.max(0,m.hp-d);if(wBon().leech){const lh=Math.round(d*wBon().leech);P.hp=Math.min(maxHp(),P.hp+lh);if(lh)sk+=`吸血 +${lh}！`}B.anim={k:'atk',t:0,d:CL().melee?.45:.5,dmg:d,crit,triple:sk.includes('三重矢')&&P.cls==='elf'};beep(true);
-    {const pa=petAlive();if(pa&&m.hp>0){const ptr=petTr(pa),dbl=ptr==='quick'&&Math.random()<.25;let pd=Math.round(petAtk(pa)*(.85+Math.random()*.3));if(dbl)pd+=Math.round(petAtk(pa)*(.85+Math.random()*.3));m.hp=Math.max(0,m.hp-pd);petLunge=.4;setTimeout(()=>{if(B&&petM){fxSlash(monHead(),'#9ff08f',1.2);burst(monHead(),'#c8ffb0',8,2.5)}},350);sk2=`寵物${esc(pa.n)}衝上去攻擊${dbl?'兩次':''}，造成 ${pd} 點傷害。`;if(ptr==='heal'&&P.hp>0&&P.hp<maxHp()){const hh=Math.max(1,Math.min(maxHp()-P.hp,Math.round(maxHp()*.03)));P.hp+=hh;sk2+=`牠也幫你恢復 ${hh} 點生命。`}}}if(SUMS.length)sk2+=sumAttack(m);
+    {const pa=petAlive();if(pa&&m.hp>0){const ptr=petTr(pa),dbl=ptr==='quick'&&Math.random()<.25;let pd=Math.round(petAtk(pa)*(.85+Math.random()*.3));if(dbl)pd+=Math.round(petAtk(pa)*(.85+Math.random()*.3));m.hp=Math.max(0,m.hp-pd);petLunge=.4;setTimeout(()=>{if(B&&petM){fxSlash(monHead(),'#9ff08f',1.2);burst(monHead(),'#c8ffb0',8,2.5)}},350);sk2=`寵物${esc(pa.n)}衝上去攻擊${dbl?'兩次':''}，造成 ${pd} 點傷害。`;if(ptr==='heal'&&P.hp>0&&P.hp<maxHp()){const hh=Math.max(1,Math.min(maxHp()-P.hp,Math.round(maxHp()*.03)));P.hp+=hh;sk2+=`牠也幫你恢復 ${hh} 點生命。`}}}{const pa=petAlive();if(pa){const pmx=petMax(pa),ph=Math.min(pmx-pa.hp,Math.max(1,Math.round(pmx*PETH_OK)));if(ph>0){pa.hp+=ph;sk2+=`寵物${esc(pa.n)}也恢復 ${ph} 點生命。`}}}if(SUMS.length)sk2+=sumAttack(m);
     msg=`<b class="g">答對了！</b>${sk}${crit?'暴擊！':''}你造成 ${d} 點傷害。${sk2}`}
   else{B.streak=0;B.wr++;let d=Math.max(1,Math.round(monAtk(m)*(.9+Math.random()*.2)*lvF(m.L,P.lv)-acv()*.6)),blk='',hl=0,pmsg='';
     if(B.buff==='knight'){d=0;blk='「堅守」擋下了攻擊！';B.buff=null}else if(B.shield>0){d=0;B.shield--;blk=`「聖光護盾」擋下了攻擊！（還能擋 ${B.shield} 次）`}else if(B.noCounter>0){d=0;B.noCounter--;blk=`${esc(m.n)}${B.ncTag}，沒辦法反擊！`}
-    else if(!m.raid&&!m.tb){hl=Math.min(m.max-m.hp,Math.round(m.max*(m.boss||m.world?.06:.04)));m.hp+=hl}
+    else if(!m.raid&&!m.tb){hl=Math.min(m.max-m.hp,Math.round(m.max*(m.boss||m.world?.06:.04)));m.hp+=hl}else if(m.raid&&!P.gm&&RAID.m===m&&!RAID.dead){hl=Math.max(0,Math.min(m.max-m.hp,Math.round(atk()*RAIDHEAL)));if(hl){m.hp+=hl;RAID.hm=(RAID.hm||0)+hl}}
     if(P.gm){d=0;blk='👑 無敵狀態，攻擊對你完全無效！'}{const pa=petAlive();if(pa&&!blk){const pd=Math.max(1,Math.round(monAtk(m)*.55*(.9+Math.random()*.2)*lvF(m.L,pa.lv)-petAc(pa)*.6));pa.hp=Math.max(0,pa.hp-pd);pmsg=`寵物${esc(pa.n)}也被打到，受到 ${pd} 點傷害。`;if(pa.hp<=0){pa.dead=true;pmsg+=`<b class="r">${esc(pa.n)} 昏倒了！要到村莊的寵物召喚師花錢復活。</b>`;log(`寵物 ${pa.n} 昏倒了`,'r');setTimeout(buildPet,500)}}}if(SUMS.length&&!blk)pmsg+=sumHurt(m);
     if(P.gm)d=0;P.hp=Math.max(0,P.hp-d);B.anim={k:'hurt',t:0,d:.45,dmg:d};if(d)setTimeout(()=>anim($('hurt'),'on'),200);beep(false);addWrong(q);
     msg=`<b class="r">${timeout?'時間到！':'答錯了！'}</b>${rightHtml}${blk||`${esc(m.n)}反擊，你受到 ${d} 點傷害。`}${pmsg}${hl>0?`<span class="r">牠趁機恢復了 ${hl} 點生命。</span>`:''}`}
@@ -4768,7 +4780,7 @@ function feedWild(w){const T=PETT[w.t],fk=fOf(T);if(!(fN(fk)>0)){toast(`沒有${
 function petWin(v){const list=petsOf(),inV=v!=null,cost=p=>Math.round((30+p.lv*20)*(1-disc())),mp=Math.max(1,Math.round(MEATP*(1-disc())));
   dlg(inV?'寵物召喚師':'我的寵物',`${inV?`<p>你有 <b>${P.gold}</b> 金幣。每種動物愛吃的食物不一樣，野外動物頭上的綠色名字旁邊會寫要餵什麼，餵對了才有機會收服。</p>${Object.keys(FOODS).filter(k=>k!=='cookie'||XMAS()||fN(k)>0).map(k=>{const fp=fP(k),who=fWho(k);return`<div class="it" style="margin-bottom:8px"><b>${FOODS[k][0]} ${FOODS[k][1]}　${fp} 金幣</b><div class="acts"><button data-food="${k}" data-n="1" ${P.gold<fp?'disabled':''}>買 1 個</button><button class="alt" data-food="${k}" data-n="5" ${P.gold<fp*5?'disabled':''}>買 5 個</button></div><span>你有 ${fN(k)} 個。${who?`愛吃的動物：${who}`:''}</span></div>`}).join('')}`:''}
    ${list.length?`<div class="pcards">${list.map(p=>{const act=p.id===P.petA,mx=petMax(p);return`<div class="pcard${act?' on':''}${p.dead?' dead':''}"><div class="pimg" style="background-image:url(${petThumb(p.t,p)})"></div><b class="pn">${esc(p.n)}${evStar(p)} <small>${esc(p.def?'迷魅的怪物':PETT[p.t].n)}・Lv${p.lv}</small></b><span class="pst">${p.dead?'<span style="color:#b02a1a">昏倒了</span>':act?'<span style="color:#1a7a2a">⚔ 出戰中</span>':'休息中'}</span><table class="ptab"><tr><td>生命</td><td>${Math.floor(p.hp)}/${mx}</td></tr><tr><td>攻擊</td><td>${petAtk(p)}</td></tr><tr><td>防禦</td><td>${petAc(p)}</td></tr><tr><td>經驗</td><td>${Math.floor(p.xp/petNeed(p)*100)}%</td></tr>${PTR[petTr(p)]?`<tr><td>特長</td><td>${PTR[petTr(p)][0]}</td></tr>`:''}</table><div class="acts">${p.dead?'':evoBtn(p)}${p.dead?(inV?`<button data-rev="${p.id}" ${P.gold<cost(p)?'disabled':''}>復活 ${cost(p)} 金幣</button>`:''):act?`<button data-rest="${p.id}">休息</button>`:`<button data-go="${p.id}">出戰</button>`}${inV?`<button class="alt" data-free="${p.id}">放生</button>`:''}</div></div>`}).join('')}</div>`:'<p>你還沒有寵物。到野外找頭上有綠色名字的動物，餵牠吃名字旁邊寫的食物試試看！</p>'}
-   <p class="small">✨ <b>寵物進化</b>：寵物到 Lv${EVO[0]} 可以第一次進化（${EVN[1]}），Lv${EVO[1]} 可以第二次進化（${EVN[2]}）。按卡片上的「✨ 進化」，答對牠家鄉地區的題目就能變身：外型變大、發光，生命、攻擊、防禦都變強。</p><p class="small">寵物會在戰鬥中幫忙攻擊，也會跟你一起升級。答錯時怪物會連寵物一起打，怪物等級越比寵物高，打得越痛。寵物有四種特長：攻擊型、守護型、敏捷型（有機會連打兩下）、治癒型（攻擊時幫你回一點血）。寵物最多比你高 2 級，落後你很多的寵物升級會比較快。寵物生命歸零會昏倒，${inV?'可以在這裡花錢復活':'要到任何村莊的寵物召喚師花錢復活'}。在村莊裡寵物會很快恢復生命。</p>`,[['關閉',null,'primary']]);
+   <p class="small">✨ <b>寵物進化</b>：寵物到 Lv${EVO[0]} 可以第一次進化（${EVN[1]}），Lv${EVO[1]} 可以第二次進化（${EVN[2]}）。按卡片上的「✨ 進化」，答對牠家鄉地區的題目就能變身：外型變大、發光，生命、攻擊、防禦都變強。</p><p class="small">寵物會在戰鬥中幫忙攻擊，也會跟你一起升級。答錯時怪物會連寵物一起打，怪物等級越比寵物高，打得越痛。寵物有四種特長：攻擊型、守護型、敏捷型（有機會連打兩下）、治癒型（攻擊時幫你回一點血）。寵物最多比你高 2 級，落後你很多的寵物升級會比較快。寵物生命歸零會昏倒，${inV?'可以在這裡花錢復活':'要到任何村莊的寵物召喚師花錢復活'}。在村莊裡寵物會很快恢復生命。戰鬥中可以按「🐾 幫寵物補血」：用你 1 瓶紅色藥水，寵物恢復最大生命的 40%（至少 30 點），但這一題不能攻擊，怪物會趁機打你一下；用過之後要再答 3 題才能再用，PK 時不能用。</p>`,[['關閉',null,'primary']]);
   const dB=$('dB');
   for(const b of dB.querySelectorAll('[data-food]'))b.onclick=()=>{const k=b.dataset.food,n=+b.dataset.n;if(!FOODS[k]||!(n>0))return;const fp=fP(k);if(P.gold<fp*n)return;P.gold-=fp*n;fAdd(k,n);beep(true);save();updHud();petWin(v)};
   for(const b of dB.querySelectorAll('[data-rev]'))b.onclick=()=>{const p=list.find(x=>String(x.id)===b.dataset.rev);if(!p||P.gold<cost(p))return;P.gold-=cost(p);p.dead=false;p.hp=petMax(p);if(!petAlive())P.petA=p.id;buildPet();log(`${p.n} 復活了！`,'g');beep(true);save();updHud();petWin(v)};
@@ -4842,7 +4854,27 @@ function endBattle(){{const pp=$('potP');if(pp)pp.hidden=true}seeThrough(false);
   if(!P.won&&P.boss.final){P.won=true;save();dlg('世界恢復了和平！',`<p>${esc(P.name)}打倒了混沌魔王，大陸恢復了和平！</p><p>總共作答 ${P.ans} 題，答對率 ${acc()}%，等級 Lv ${P.lv}。</p><p class="small">可以繼續練功、衝裝，或複習錯題本。</p>`,[['繼續冒險',null,'primary']])}}
 function addWrong(q){const fT=s=>s==null?s:fracText(s);q={u:q.u,q:fT(q.q)+(q.fig!=null?'（看圖題）':''),ans:q.ans?fT(q.ans):q.ans,o:q.o?q.o.map(fT):q.o,a:q.a,e:fT(q.e||'')};const w=P.wrong.find(x=>x.q===q.q);if(w){w.n++;P.wrong.splice(P.wrong.indexOf(w),1);P.wrong.push(w)}else{P.wrong.push({u:q.u,q:q.q,a:q.ans||q.o[q.a],e:q.e,n:1});if(P.wrong.length>80)P.wrong.shift()}}
 $('bRun').onclick=()=>{if(!B||B.locked)return;const lg=Math.floor(P.gold*.05);P.gold-=lg;if(lg)log(`逃跑時掉了 ${lg} 金幣`,'r');const d=Math.max(1,Math.round(B.m.atk*.8));P.hp=Math.max(1,P.hp-d);toast(`逃跑成功，但被抓傷了 ${d} 點`);endBattle()};
-$('bPot2').onclick=()=>{if(!B)return;potToggle()};
+/* v47 戰鬥中幫寵物補血：用你 1 瓶紅水，寵物回最大生命的 40%（至少 30）；這一題不攻擊、怪物趁機打你一下；之後再答 3 題才能再用；PK 不能用 */
+const PETH_PCT=.4,PETH_MIN=30,PETH_CD=3,PETH_OK=.05;
+const petHAmt=p=>Math.max(PETH_MIN,Math.round(petMax(p)*PETH_PCT));
+const pkBusy=()=>{try{return!!(PK&&(PK.st==='go'||PK.st==='walk'))}catch(e){return false}};
+function petHBtn(){const b=$('bPetH');if(!b||!B||!P)return;const p=petA();b.hidden=!p||pkBusy();if(b.hidden)return;const cd=B.phCd|0;let t,dis=!!B.locked;
+  if(p.dead){t='🐾 寵物昏倒了';dis=true}else if(cd>0){t=`🐾 再答 ${cd} 題可幫寵物補血`;dis=true}else if((P.pot|0)<=0){t='🐾 沒有紅水可以幫寵物補血';dis=true}else if(p.hp>=petMax(p)){t='🐾 寵物生命是滿的';dis=true}else t=`🐾 幫寵物補血（紅水 ${P.pot|0}）`;
+  if(b.textContent!==t)b.textContent=t;b.disabled=dis}
+function petHeal(){if(!B||B.locked||mode!=='battle'||!P)return;if(pkBusy()){toast('PK 時不能幫寵物補血');return}const p=petA();if(!p)return;
+  if(p.dead){toast('寵物昏倒了，要到村莊的寵物召喚師復活');return}if((B.phCd|0)>0){toast(`再答 ${B.phCd} 題才能再幫寵物補血`);return}
+  if((P.pot|0)<=0){toast('沒有紅色藥水了，去雜貨商人那裡買吧');return}const mx=petMax(p);if(p.hp>=mx){toast('寵物的生命是滿的');return}
+  B.locked=true;B.tMax=0;B.bonus=false;$('tBar').style.width='0%';$('bRun').disabled=true;
+  P.pot--;const a=Math.min(mx-p.hp,petHAmt(p));p.hp=Math.min(mx,p.hp+a);B.phCd=PETH_CD;sfx('heal');
+  try{if(petM&&petM.g)fx('+'+a,'heal',petM.g.position.clone().setY(1.6))}catch(e){}
+  const m=B.m;let d=Math.max(1,Math.round(monAtk(m)*(.9+Math.random()*.2)*lvF(m.L,P.lv)-acv()*.6)),blk='';
+  if(B.buff==='knight'){d=0;blk='「堅守」擋下了攻擊！';B.buff=null}else if(B.shield>0){d=0;B.shield--;blk=`「聖光護盾」擋下了攻擊！（還能擋 ${B.shield} 次）`}else if(B.noCounter>0){d=0;B.noCounter--;blk=`${esc(m.n)}${B.ncTag||''}，沒辦法反擊！`}
+  if(P.gm){d=0;blk='👑 無敵狀態，攻擊對你完全無效！'}
+  P.hp=Math.max(0,P.hp-d);if(d){B.anim={k:'hurt',t:0,d:.45,dmg:d};setTimeout(()=>{try{anim($('hurt'),'on')}catch(e){}},200)}
+  log(`餵寵物 ${p.n} 喝紅水，寵物生命 +${a}`,'g');save();updHud();try{renderPotP()}catch(e){}
+  const msg=`<b class="g">🐾 你餵 ${esc(p.n)} 喝了一瓶紅水，寵物恢復 ${a} 點生命。</b>這一題沒有攻擊，${blk||`${esc(m.n)}趁機打你，你受到 ${d} 點傷害。`}<br><span style="opacity:.8">再答 ${PETH_CD} 題才能再幫寵物補血。</span>`;
+  if(P.hp<=0)return lose(msg);showFb(msg,'下一題',newQ)}
+$('bPot2').onclick=()=>{if(!B)return;potToggle()};$('bPetH').onclick=petHeal;
 $('bSkill').onclick=useSkill;$('bSkill2').onclick=useSkill2;$('bExit').onclick=()=>{if(TW)towerExit()};
 
 /* ================= 角色選擇 ================= */
