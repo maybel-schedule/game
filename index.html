@@ -265,10 +265,17 @@ html.tin #tg svg,#btnDM .em{display:none}html.tin #tg .em{display:block}html.tin
 html.tin #tg i{position:absolute!important;top:-6px!important;right:-5px!important;left:auto;margin:0!important;min-width:25px!important;width:auto!important;height:25px!important;padding:0 6px!important;border:0!important;border-radius:99px!important;background:#e5484d!important;color:#fff!important;font:800 15px/25px system-ui,sans-serif!important;text-align:center;text-shadow:none!important;box-shadow:0 0 0 2px #fff!important;animation:none!important}
 @media(min-width:1001px){html.tin .bar0{padding-top:16px}}
 @media(max-width:1000px){html.tin #tg{left:8px;right:8px;top:8px;width:auto;grid-template-columns:repeat(4,1fr);gap:8px}html.tin #tg>*{justify-content:center!important}html.tin #who{display:none}}
-@media(max-width:620px){html.tin #tg{grid-template-columns:1fr 1fr;grid-auto-rows:44px}html.tin #tg>*{height:44px!important}}</style></head>
+@media(max-width:620px){html.tin #tg{grid-template-columns:1fr 1fr;grid-auto-rows:44px}html.tin #tg>*{height:44px!important}}html.tin #tg #btnDM{order:1}html.tin #tg #btnPW{order:2}html.tin #who{display:none}
+@media(min-width:1001px){html.tin #tg{left:auto;right:max(var(--gut),env(safe-area-inset-right,0px))}}
+@media(max-width:1000px){html.tin #tg{grid-template-columns:repeat(6,1fr);gap:8px 6px}html.tin #tg>*{padding:0 6px!important;gap:4px!important}}
+@media(max-width:880px){html.tin #tg>*{font-size:15px!important}}
+@media(max-width:760px){html.tin #tg{grid-template-columns:repeat(3,1fr)}html.tin #tg>*{padding:0 4px!important;gap:3px!important}html.tin #tg>*>span:first-child{width:21px;font-size:16px}}
+@media(min-width:621px) and (max-width:760px){.tin .logo{top:106px}}
+@media(max-width:620px){html.tin #tg i{top:-12px!important;right:-4px!important;min-width:21px!important;height:21px!important;padding:0 4px!important;font-size:13px!important;line-height:21px!important}}
+@media(max-width:359px){html.tin #tg>*{font-size:14px!important}}</style></head>
 <body>
 <header class="cover" id="cover">
- <div class="wrap bar0"><div id="tg"><a class="tbk" id="btnTB" href="isles.html?s=nature&dash=1#teacher"><span aria-hidden="true">👩‍🏫</span> 老師後台</a><button type="button" class="tbk rpb" id="btnRP" hidden><span aria-hidden="true">🚩</span> 回報錯誤</button><button type="button" class="tbk vsb" id="btnVS" hidden><span aria-hidden="true">📅</span> 誰登島</button></div><span class="who" id="who" hidden></span></div>
+ <div class="wrap bar0"><div id="tg"><a class="tbk" id="btnTB" href="isles.html?s=nature&dash=1#teacher"><span aria-hidden="true">👩‍🏫</span> 老師後台</a><button type="button" class="tbk rpb" id="btnRP" hidden><span aria-hidden="true">🚩</span> 回報錯誤</button><button type="button" class="tbk vsb" id="btnVS" hidden><span aria-hidden="true">📅</span> 誰登島</button><button type="button" class="tbk vsb" id="btnPW" hidden><span aria-hidden="true">🔑</span> 各群密碼</button><button type="button" class="tbk vsb" id="btnOL" hidden><span aria-hidden="true">🟢</span> 誰在線上</button></div><span class="who" id="who" hidden></span></div>
  <div class="tw" aria-hidden="true"><i style="left:8%;top:14%"></i><i style="left:30%;top:9%;animation-delay:-1s"></i><i style="left:41%;top:31%;animation-delay:-2s"></i><i style="left:58%;top:27%;animation-delay:-.6s"></i><i style="left:66%;top:8%;animation-delay:-1.6s"></i><i style="left:93%;top:12%;animation-delay:-2.4s"></i><b class="ss"></b></div>
  <img class="pl" src="hp/planet.webp" alt="" width="680" height="357"><img class="vd" src="hp/void.webp" alt="" width="560" height="564">
  <img class="le" src="hp/left.webp" alt="" width="1020" height="954"><img class="ri" src="hp/right.webp" alt="" width="1020" height="976">
@@ -350,7 +357,7 @@ function askT(to){const w=want;let o=$('lgB');if(!o){o=document.createElement('d
  const M=$('cMsg'),K=$('lgK'),G=$('lgG'),shut=()=>{o.hidden=true;o.innerHTML=''};$('lgX').onclick=shut;o.onclick=e=>{if(e.target===o&&!K.value)shut()};$('lgT').onclick=e=>{e.preventDefault();askIn(w)};setTimeout(()=>K.focus({preventScroll:true}),60);
  o.querySelector('form').onsubmit=async e=>{e.preventDefault();const key=K.value;if(!key){M.textContent='請輸入老師密碼';return}G.disabled=true;const t0=Date.now(),iv=setInterval(()=>{const n=Math.floor((Date.now()-t0)/1000);if(n>2)M.textContent='等雲端回應中…'+n+' 秒'},1000);M.textContent='登入中…';let r=null;try{r=await post({a:'ping',key})}catch(x){}clearInterval(iv);G.disabled=false;
   if(!r||!r.ok&&!r.teacher){M.textContent='這台連不到雲端，請確認網路後再試一次';return}if(!r.teacher){K.value='';M.textContent='老師密碼不對，再試一次';K.focus();return}
-  put('sessionStorage','nature-tkey',key);shut();/* v126 島主登入後一律留在首頁 */draw(1);dot(0);toast('老師好，登入好了。左上角可以看「老師後台」「回報錯誤」和「誰登島」');try{peek()}catch(e){}}}
+  put('sessionStorage','nature-tkey',key);shut();/* v126 島主登入後一律留在首頁 */draw(1);dot(0);toast('老師好，登入好了。老師的按鈕都在最上面');try{peek()}catch(e){}}}
 document.addEventListener('click',e=>{const a=e.target.closest('#teach,#btnTB,#lgB a[id=lgT]');if(!a||window.HOMEGO||a.getAttribute('href')==='#')return;const t=!!state().teach;if(a.id==='btnTB'){if(t)return;e.preventDefault();askT(a.getAttribute('href'));return}e.preventDefault();if(t){toast('老師已經登入了');return}askT(null)});
 function goto(o,d,st){put('localStorage','home-last',JSON.stringify({s:o.s,g:o.g,t:o.t}));mark(o,d,st);location.href=href(d,o.t,st)}
 /* 已經開通的冒險戰記直接進去，不用再打老師的密碼（跟從群島按進去做的記號一樣） */
@@ -410,10 +417,14 @@ window.cPost=async o=>{let r;try{r=await post(o.a==='dmlist'?{a:o.a,key:o.key}:o
 let mailOn=0;function dot(n){rpMark();for(const b of[$('btnDM')]){if(!b)continue;let d=b.querySelector('.dmdot');if(!n){if(d)d.remove();continue}if(!d){d=document.createElement('i');d.className='dmdot';b.appendChild(d)}d.textContent=tk()?(n>99?'99+':n):'!';d.title='有 '+n+' 則新私訊'}if(!tk()){const d=$('btnTB')&&$('btnTB').querySelector('.dmdot');if(d)d.remove()}}
 window.dmMark=dot;
 /* v126 🚩 回報錯誤：所有探索島、冒險戰記的回報都收到這裡，寫幾則未讀 */
-function rpMark(){const b=$('btnRP');if(!b)return;b.hidden=!tk();$("btnVS").hidden=!tk();document.documentElement.classList.toggle('tin',!!tk());{const d=$('btnDM'),g=$('tg'),k=document.querySelector('p.key');if(tk()){if(d.parentNode!==g)g.appendChild(d)}else if(d.parentNode===g)k.before(d)}const n=window.RP&&tk()?RP.unread():0;let i=b.querySelector('i');if(!n){if(i)i.remove();return}if(!i){i=document.createElement('i');b.appendChild(i)}i.textContent=n>99?'99+':n;i.title=n+' 則未讀'}
+function rpMark(){const b=$('btnRP');if(!b)return;b.hidden=!tk();$("btnVS").hidden=$("btnPW").hidden=$("btnOL").hidden=!tk();document.documentElement.classList.toggle('tin',!!tk());{const d=$('btnDM'),g=$('tg'),k=document.querySelector('p.key');if(tk()){if(d.parentNode!==g)g.appendChild(d)}else if(d.parentNode===g)k.before(d)}const n=window.RP&&tk()?RP.unread():0;let i=b.querySelector('i');if(!n){if(i)i.remove();return}if(!i){i=document.createElement('i');b.appendChild(i)}i.textContent=n>99?'99+':n;i.title=n+' 則未讀'}
 if(window.RP){RP.post=post;RP.who=cur;RP.key=()=>get('sessionStorage','nature-tkey')||'';RP.toast=toast;RP.onChange=rpMark;$('btnRP').onclick=()=>{act=Date.now();RP.open()};rpMark()}
 /* v127 📅 誰登島：看人／看島，跟群島裡的登島紀錄同一份；按了才載入 */
 $('btnVS').onclick=async()=>{act=Date.now();if(!tk())return;if(!window.showVisits){const b=$('btnVS');b.disabled=true;try{await new Promise((ok,no)=>{const s=document.createElement('script');s.src='hp/visits.js?7c1eb18a';s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.appendChild(s)})}catch(e){toast('登島紀錄打不開，請檢查網路再試一次')}b.disabled=false}if(window.showVisits)showVisits()};
+/* v129 🔑 各群密碼：今天每個群島、冒險戰記的密碼；島主按了才載入 */
+$('btnPW').onclick=async()=>{act=Date.now();if(!tk())return;if(!window.showPass){const b=$('btnPW');b.disabled=true;try{await new Promise((ok,no)=>{const s=document.createElement('script');s.src='hp/pass.js?989a7a16';s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.appendChild(s)})}catch(e){toast('密碼打不開，請檢查網路再試一次')}b.disabled=false}if(window.showPass)showPass()};
+/* v129 🟢 誰在線上 */
+$('btnOL').onclick=async()=>{act=Date.now();if(!tk())return;if(!window.showLive){const b=$('btnOL');b.disabled=true;try{await new Promise((ok,no)=>{const s=document.createElement('script');s.src='hp/online.js?66a96f7e';s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.appendChild(s)})}catch(e){toast('名單打不開，請檢查網路再試一次')}b.disabled=false}if(window.showLive)showLive()};
 async function peek(){if(mailOn||document.hidden)return;if(!cur()&&!tk()){dot(0);return}try{if(tk()){const r=await window.cPost({a:'dmlist',key:get('sessionStorage','nature-tkey')||'',peek:1});if(r&&r.ok&&window.RP){await RP.sift(r.list,6);await RP.old()}if(r&&r.ok&&!mailOn)dot((r.list||[]).reduce((a,x)=>a+(+x.un||0),0))}
  else{const S=cur(),r=await window.cPost({a:'dmget',peek:1,cls:S.cls,seat:S.seat,pin:S.pin});if(r&&r.ok&&!mailOn)dot(Math.max(+r.unread||0,window.RP?RP.keep():0))}}catch(e){}}
 setTimeout(peek,1800);setInterval(peek,90000);
@@ -437,5 +448,5 @@ window.homeMail=()=>{mailOn&&$('dmX')&&$('dmX').click();dot(0);peek()};
 if(location.hash==='#mail'){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}mail()}
 }
 </script>
-<script>window.BUILD='202701270100'</script></body>
+<script>window.BUILD='202701290100'</script></body>
 </html>
