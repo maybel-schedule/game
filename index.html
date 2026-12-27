@@ -257,10 +257,10 @@ footer a{display:inline-flex;align-items:center;min-height:44px;text-decoration:
 @media(max-width:620px){:root{--ch:calc(min(452px,117vw) + 12px)}.logo{top:44px}.meb{padding:8px 8px 8px 15px;gap:10px}.meb b{font-size:27px}.meb small{font-size:16px}.lout{min-width:98px;padding:4px 16px;font-size:23px}}
 @media(min-width:380px) and (max-width:620px){.next.go{font-size:18px}}
 </style>
-</head>
+<style>/* v126 */.tbk .dmdot{position:static!important;flex:none;margin-left:2px;width:24px!important;height:24px!important;font-size:16px!important;line-height:20px!important;animation:none}.tbk[hidden]{display:none!important}.tbk.rpb{top:64px;border:0;font-family:inherit;cursor:pointer}#btnRP i{font:800 14px/1.5 system-ui,sans-serif;background:#e5484d;color:#fff;border-radius:99px;padding:1px 9px;margin-left:2px}@media(max-width:1000px){.tbk.rpb{top:48px}.tin .logo{top:calc(7.5% + 46px)}}@media(max-width:620px){.tin .logo{top:calc(7.8% + 50px)}.tin .w1,.tin .w2{max-width:86%}}</style></head>
 <body>
 <header class="cover" id="cover">
- <div class="wrap bar0"><a class="tbk" id="btnTB" href="isles.html?s=nature#teacher"><span aria-hidden="true">👩‍🏫</span> 老師後台</a><span class="who" id="who" hidden></span></div>
+ <div class="wrap bar0"><a class="tbk" id="btnTB" href="isles.html?s=nature&dash=1#teacher"><span aria-hidden="true">👩‍🏫</span> 老師後台</a><button type="button" class="tbk rpb" id="btnRP" hidden><span aria-hidden="true">🚩</span> 回報錯誤</button><span class="who" id="who" hidden></span></div>
  <div class="tw" aria-hidden="true"><i style="left:8%;top:14%"></i><i style="left:30%;top:9%;animation-delay:-1s"></i><i style="left:41%;top:31%;animation-delay:-2s"></i><i style="left:58%;top:27%;animation-delay:-.6s"></i><i style="left:66%;top:8%;animation-delay:-1.6s"></i><i style="left:93%;top:12%;animation-delay:-2.4s"></i><b class="ss"></b></div>
  <img class="pl" src="hp/planet.webp" alt="" width="680" height="357"><img class="vd" src="hp/void.webp" alt="" width="560" height="564">
  <img class="le" src="hp/left.webp" alt="" width="1020" height="954"><img class="ri" src="hp/right.webp" alt="" width="1020" height="976">
@@ -289,6 +289,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;text-decoration:
 <symbol id="iO" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round" d="M4.500 12.500l5 5 10-11"/></symbol>
 <symbol id="iM" viewBox="0 0 24 24"><path fill="currentColor" d="M4 4.500h16c1.100 0 2 .9 2 2v.4l-10 6.300L2 6.900v-.4c0-1.100.9-2 2-2z"/><path fill="currentColor" d="M2 9.200l10 6.300 10-6.300v8.300c0 1.100-.9 2-2 2H4c-1.100 0-2-.9-2-2z"/></symbol>
 </defs></svg>
+<script src="hp/report.js?f5882f1e"></script>
 <script>
 {
 /* 每個遊戲一列：圖、科目、年級→[探索島 ?s= , 冒險戰記檔案, 冒險的鑰匙名, 版本說明]。冒險空白＝那個年級還沒有冒險戰記 */
@@ -341,7 +342,7 @@ function askT(to){const w=want;let o=$('lgB');if(!o){o=document.createElement('d
  const M=$('cMsg'),K=$('lgK'),G=$('lgG'),shut=()=>{o.hidden=true;o.innerHTML=''};$('lgX').onclick=shut;o.onclick=e=>{if(e.target===o&&!K.value)shut()};$('lgT').onclick=e=>{e.preventDefault();askIn(w)};setTimeout(()=>K.focus({preventScroll:true}),60);
  o.querySelector('form').onsubmit=async e=>{e.preventDefault();const key=K.value;if(!key){M.textContent='請輸入老師密碼';return}G.disabled=true;const t0=Date.now(),iv=setInterval(()=>{const n=Math.floor((Date.now()-t0)/1000);if(n>2)M.textContent='等雲端回應中…'+n+' 秒'},1000);M.textContent='登入中…';let r=null;try{r=await post({a:'ping',key})}catch(x){}clearInterval(iv);G.disabled=false;
   if(!r||!r.ok&&!r.teacher){M.textContent='這台連不到雲端，請確認網路後再試一次';return}if(!r.teacher){K.value='';M.textContent='老師密碼不對，再試一次';K.focus();return}
-  put('sessionStorage','nature-tkey',key);shut();if(to){location.href=to;return}draw(1);dot(0);if(w&&w.g!=null){const st=state(),x=w.s==='jj'?BOSS:GAMES.find(q=>q[0]===w.s),d=x&&(w.s==='jj'?x[2]:x[2][w.g]);if(d&&!d[5]){goto(w,d,st);return}}toast('老師好，登入好了。要看紀錄請按左上角「老師後台」');try{peek()}catch(e){}}}
+  put('sessionStorage','nature-tkey',key);shut();/* v126 島主登入後一律留在首頁 */draw(1);dot(0);toast('老師好，登入好了。左上角可以看「老師後台」和「回報錯誤」');try{peek()}catch(e){}}}
 document.addEventListener('click',e=>{const a=e.target.closest('#teach,#btnTB,#lgB a[id=lgT]');if(!a||window.HOMEGO||a.getAttribute('href')==='#')return;const t=!!state().teach;if(a.id==='btnTB'){if(t)return;e.preventDefault();askT(a.getAttribute('href'));return}e.preventDefault();if(t){toast('老師已經登入了');return}askT(null)});
 function goto(o,d,st){put('localStorage','home-last',JSON.stringify({s:o.s,g:o.g,t:o.t}));mark(o,d,st);location.href=href(d,o.t,st)}
 /* 已經開通的冒險戰記直接進去，不用再打老師的密碼（跟從群島按進去做的記號一樣） */
@@ -398,16 +399,19 @@ const post=window.HOMEPOST||(async o=>{let er;for(let i=0;i<3;i++){try{const r=a
 window.cPost=async o=>{let r;try{r=await post(o.a==='dmlist'?{a:o.a,key:o.key}:o)}catch(e){if(/send$/.test(o.a))throw e;if(!o.peek)tip('連不到雲端，請檢查網路，等一下再打開');return{ok:false}}
  if(r&&!r.ok&&!o.peek){if(o.a==='dmsend'&&r.err!=='max')throw r;tip(r.err==='pin'||r.err==='nopin'||r.err==='none'?'密碼好像改過了，請按上面「換人登入」再登入一次':'讀不到訊息，等一下再打開')}return r};
 /* 未讀數字：打開首頁後等畫面好了才問一次，之後每 90 秒；沒登入、頁面沒在看就不問 */
-let mailOn=0;function dot(n){for(const b of[$('btnDM'),tk()?$('btnTB'):null]){if(!b)continue;let d=b.querySelector('.dmdot');if(!n){if(d)d.remove();continue}if(!d){d=document.createElement('i');d.className='dmdot';d.textContent='!';b.appendChild(d)}d.title='有 '+n+' 則新私訊'}if(!tk()){const d=$('btnTB')&&$('btnTB').querySelector('.dmdot');if(d)d.remove()}}
+let mailOn=0;function dot(n){rpMark();for(const b of[$('btnDM'),tk()?$('btnTB'):null]){if(!b)continue;let d=b.querySelector('.dmdot');if(!n){if(d)d.remove();continue}if(!d){d=document.createElement('i');d.className='dmdot';d.textContent='!';b.appendChild(d)}d.title='有 '+n+' 則新私訊'}if(!tk()){const d=$('btnTB')&&$('btnTB').querySelector('.dmdot');if(d)d.remove()}}
 window.dmMark=dot;
-async function peek(){if(mailOn||document.hidden)return;if(!cur()&&!tk()){dot(0);return}try{if(tk()){const r=await window.cPost({a:'dmlist',key:get('sessionStorage','nature-tkey')||'',peek:1});if(r&&r.ok&&!mailOn)dot((r.list||[]).reduce((a,x)=>a+(+x.un||0),0))}
- else{const S=cur(),r=await window.cPost({a:'dmget',peek:1,cls:S.cls,seat:S.seat,pin:S.pin});if(r&&r.ok&&!mailOn)dot(+r.unread||0)}}catch(e){}}
+/* v126 🚩 回報錯誤：所有探索島、冒險戰記的回報都收到這裡，寫幾則未讀 */
+function rpMark(){const b=$('btnRP');if(!b)return;b.hidden=!tk();document.documentElement.classList.toggle('tin',!!tk());const n=window.RP&&tk()?RP.unread():0;let i=b.querySelector('i');if(!n){if(i)i.remove();return}if(!i){i=document.createElement('i');b.appendChild(i)}i.textContent=n+' 則未讀'}
+if(window.RP){RP.post=post;RP.who=cur;RP.key=()=>get('sessionStorage','nature-tkey')||'';RP.toast=toast;RP.onChange=rpMark;$('btnRP').onclick=()=>{act=Date.now();RP.open()};rpMark()}
+async function peek(){if(mailOn||document.hidden)return;if(!cur()&&!tk()){dot(0);return}try{if(tk()){const r=await window.cPost({a:'dmlist',key:get('sessionStorage','nature-tkey')||'',peek:1});if(r&&r.ok&&window.RP){await RP.sift(r.list,6);await RP.old()}if(r&&r.ok&&!mailOn)dot((r.list||[]).reduce((a,x)=>a+(+x.un||0),0))}
+ else{const S=cur(),r=await window.cPost({a:'dmget',peek:1,cls:S.cls,seat:S.seat,pin:S.pin});if(r&&r.ok&&!mailOn)dot(Math.max(+r.unread||0,window.RP?RP.keep():0))}}catch(e){}}
 setTimeout(peek,1800);setInterval(peek,90000);
 /* 學生的信箱上面寫清楚是誰；平板輪流用時可以換人 */
 function whose(){const S=cur(),w=document.querySelector('#dmBox .dmw');if(!w||tk()||!S||$('dmMe'))return;const d=document.createElement('div');d.id='dmMe';d.innerHTML='<b>'+E(S.name)+'（'+E(S.cls)+' 班 '+E(S.seat)+' 號）</b><button type="button">不是我，換人登入</button>';w.insertBefore(d,$('dmL'));
  d.querySelector('button').onclick=()=>{if(window.HOMEGO){HOMEGO({mail:1},null);return}$('dmX').click();logOut('').then(()=>{if(!cur())askIn(null)})}}
 async function mail(){if(!cur()&&!tk()){if(window.HOMEGO)HOMEGO({mail:1},null);else askIn(null);return}
- if(!mailOn){$('btnDM').disabled=true;try{await new Promise((ok,no)=>{const s=document.createElement('script');s.src='hp/mail.js?bd80385b';s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.appendChild(s)});mailOn=1}catch(e){toast('信箱打不開，請檢查網路再試一次')}$('btnDM').disabled=false;$('btnDM').onclick=mail;if(!mailOn)return}
+ if(!mailOn){$('btnDM').disabled=true;try{await new Promise((ok,no)=>{const s=document.createElement('script');s.src='hp/mail.js?d69a73ea';s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.appendChild(s)});mailOn=1}catch(e){toast('信箱打不開，請檢查網路再試一次')}$('btnDM').disabled=false;$('btnDM').onclick=mail;if(!mailOn)return}
  act=Date.now();window.dmOpen();whose()}
 $('btnDM').onclick=mail;
 /* 沒人在用 3 分鐘，或離開 2 分鐘再回來：學生的信箱自動關起來，下一個拿平板的人不會看到 */
@@ -423,5 +427,5 @@ window.homeMail=()=>{mailOn&&$('dmX')&&$('dmX').click();dot(0);peek()};
 if(location.hash==='#mail'){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}mail()}
 }
 </script>
-<script>window.BUILD='202701240100'</script></body>
+<script>window.BUILD='202701250100'</script></body>
 </html>
