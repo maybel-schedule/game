@@ -327,7 +327,7 @@ const get=(s,k)=>{try{return window[s].getItem(k)}catch(e){return null}},put=(s,
 /* 只讀遊戲原本就存在這台裝置的資料，不改 */
 const xfOld=p=>Object.keys(p||{}).some(k=>{if(!/^xg\d+/.test(k))return false;const v=p[k];return !!v&&typeof v==='object'&&(!!v.V||(+v.kpT||0)>0||!!v.kpOK||!!v.Pc||Object.keys(v).some(t=>v[t]&&typeof v[t]==='object'&&+v[t].best>=0))});
 const state=window.HOMESTATE||(()=>{const p=J(get('localStorage','nature-isles-v1'))||{},me=J(get('sessionStorage','nature-cloud')),last=J(get('localStorage','nature-cloud-last'));
- return{teach:!!get('sessionStorage','nature-tkey'),me,cls:(me||last||{}).cls,nw:!!me&&p.nw===1&&(!p.own||p.own===me.cls+'-'+me.seat),open:me&&p.wv===3&&(!p.own||p.own===me.cls+'-'+me.seat)?(p.wun||[]).concat(!(p.wun||[]).includes('xuefu')&&xfOld(p)?['xuefu']:[]):[],last:J(get('localStorage','home-last')),grade:+get('localStorage','home-grade')}});
+ var RLK131={'林湜邕':['math4','adv-math4'],'蘇品霓':['eng7','adv-en7']},rlk131=function(n,w){var a=RLK131[String(n||'').replace(/\s/g,'')];w=w||[];return a?w.filter(function(x){return a.indexOf(x)<0||w.indexOf(x+'~131')>=0}):w};return{teach:!!get('sessionStorage','nature-tkey'),me,cls:(me||last||{}).cls,nw:!!me&&p.nw===1&&(!p.own||p.own===me.cls+'-'+me.seat),open:me&&p.wv===3&&(!p.own||p.own===me.cls+'-'+me.seat)?rlk131(me.name,p.wun).concat(!(p.wun||[]).includes('xuefu')&&xfOld(p)?['xuefu']:[]):[],last:J(get('localStorage','home-last')),grade:+get('localStorage','home-grade')}});
 const gradeOf=c=>{const m=String(c||'').trim().charAt(0),i=CN.indexOf(m);return i>0?i:+m>0&&+m<8?+m:0};
 /* v103 動態：只有畫面上看得到的卡片在動；換年級時卡片飛進來（按鈕一出來就能按）；畫面跑不順的平板自動改成最輕的 */
 const RUN=window.IntersectionObserver?new IntersectionObserver(L=>L.forEach(e=>e.target.classList.toggle('run',e.isIntersecting)),{rootMargin:'40px'}):null;
@@ -422,7 +422,7 @@ if(window.RP){RP.post=post;RP.who=cur;RP.key=()=>get('sessionStorage','nature-tk
 /* v127 📅 誰登島：看人／看島，跟群島裡的登島紀錄同一份；按了才載入 */
 $('btnVS').onclick=async()=>{act=Date.now();if(!tk())return;if(!window.showVisits){const b=$('btnVS');b.disabled=true;try{await new Promise((ok,no)=>{const s=document.createElement('script');s.src='hp/visits.js?7c1eb18a';s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.appendChild(s)})}catch(e){toast('登島紀錄打不開，請檢查網路再試一次')}b.disabled=false}if(window.showVisits)showVisits()};
 /* v129 🔑 各群密碼：今天每個群島、冒險戰記的密碼；島主按了才載入 */
-$('btnPW').onclick=async()=>{act=Date.now();if(!tk())return;if(!window.showPass){const b=$('btnPW');b.disabled=true;try{await new Promise((ok,no)=>{const s=document.createElement('script');s.src='hp/pass.js?989a7a16';s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.appendChild(s)})}catch(e){toast('密碼打不開，請檢查網路再試一次')}b.disabled=false}if(window.showPass)showPass()};
+$('btnPW').onclick=async()=>{act=Date.now();if(!tk())return;if(!window.showPass){const b=$('btnPW');b.disabled=true;try{await new Promise((ok,no)=>{const s=document.createElement('script');s.src='hp/pass.js?1ca83e80';s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.appendChild(s)})}catch(e){toast('密碼打不開，請檢查網路再試一次')}b.disabled=false}if(window.showPass)showPass()};
 /* v129 🟢 誰在線上 */
 $('btnOL').onclick=async()=>{act=Date.now();if(!tk())return;if(!window.showLive){const b=$('btnOL');b.disabled=true;try{await new Promise((ok,no)=>{const s=document.createElement('script');s.src='hp/online.js?66a96f7e';s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.appendChild(s)})}catch(e){toast('名單打不開，請檢查網路再試一次')}b.disabled=false}if(window.showLive)showLive()};
 async function peek(){if(mailOn||document.hidden)return;if(!cur()&&!tk()){dot(0);return}try{if(tk()){const r=await window.cPost({a:'dmlist',key:get('sessionStorage','nature-tkey')||'',peek:1});if(r&&r.ok&&window.RP){await RP.sift(r.list,6);await RP.old()}if(r&&r.ok&&!mailOn)dot((r.list||[]).reduce((a,x)=>a+(+x.un||0),0))}
@@ -448,5 +448,5 @@ window.homeMail=()=>{mailOn&&$('dmX')&&$('dmX').click();dot(0);peek()};
 if(location.hash==='#mail'){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}mail()}
 }
 </script>
-<script>window.BUILD='202701290100'</script></body>
+<script>window.BUILD='202702011000'</script></body>
 </html>
