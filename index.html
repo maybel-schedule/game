@@ -310,7 +310,7 @@ html.tin #tg i{position:absolute!important;top:-6px!important;right:-5px!importa
 /* 每個遊戲一列：圖、科目、年級→[探索島 ?s= , 冒險戰記檔案, 冒險的鑰匙名, 版本說明]。冒險空白＝那個年級還沒有冒險戰記 */
 const V='康軒／南一／翰林',CN=['','一','二','三','四','五','六','七'];
 const GAMES=[
- ['sci','自然',{6:['nature','adventure.html','adv','六上，四大單元']}],
+ ['sci','自然',{6:['nature','adventure.html','adv','六上，康軒／南一／翰林']}],
  ['gy','國語',Object.fromEntries([3,4,5,6].map(g=>[g,['guoyu'+g,'gy'+g+'-adventure.html','adv-gy'+g,CN[g]+'上，'+V]]))],
  ['math','數學',Object.fromEntries([1,2,3,4,5,6].map(g=>[g,[g===5?'math':'math'+g,'math'+g+'-adventure.html','adv-math'+g,CN[g]+(g===5?'年級':'上')+'，'+V]]))],
  ['soc','社會',Object.fromEntries([3,4,5,6].map(g=>[g,['soc'+g,'soc'+g+'-adventure.html','adv-soc'+g,CN[g]+'上，'+V]]))],
@@ -448,5 +448,5 @@ window.homeMail=()=>{mailOn&&$('dmX')&&$('dmX').click();dot(0);peek()};
 if(location.hash==='#mail'){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}mail()}
 }
 </script>
-<script>window.BUILD='202702011000'</script></body>
+<script>window.BUILD='202702050100'</script></body>
 </html>
