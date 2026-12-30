@@ -9,11 +9,11 @@ const ID='__qfix',LK='nature-qfix',EV=300000;
 const get=()=>{try{const v=JSON.parse(localStorage.getItem(LK));return v&&Array.isArray(v.L)?v:{L:[],t:0}}catch(e){return{L:[],t:0}}};
 const N=t=>String(t==null?'':t).replace(/<\/?[a-zA-Z][^>]*>/g,'').replace(/[\s\u200b\u3000，。、？！「」『』（）：；?!]/g,'');
 const H=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)};
-const same=(a,b)=>N(a)===N(b);
+const same=(a,b)=>N(a)===N(b);const N2=t=>N(String(t==null?'':t).replace(/(\d) +(\d+\/)/g,'$1_$2'));
 /* 題目代號 */
 const S={mc:(q,a,g)=>'m'+H(N(q)+'|'+N(a)+(g?'|'+H(String(g)):'')),pr:p=>'p'+H(N(p[0])+'|'+N(p[1])),so:(t,b)=>'s'+H(N(t)+'|'+b.map(N).join('|')),
   or:(t,i)=>'o'+H(N(t)+'|'+i.map(N).sort().join('|')),cl:(t,h)=>'c'+H(N(t)+'|'+N(String(h||'').replace(/<b>[^<]*<\/b>/g,'').replace(/<span[^>]*><\/span>/g,''))),fi:(q,a)=>'f'+H(N(q)+'|'+[].concat(a).map(N).join('|')),g:t=>'g'+H(N(t))/* 每次數字都不同的拖拉題，用題目名稱整組先不要出 */};
-const QF=window.QF={n:0,sc:'',post:null,S,N,all:()=>get().L,on:null};
+const QF=window.QF={n:0,sc:'',post:null,S,N,N2,all:()=>get().L,on:null};
 let M=new Map(),PF=[],GF=0,WS=new WeakMap();
 const xk=x=>x&&typeof x==='object'&&(x.k||x.w)?'|'+(x.w||'')+(x.k||''):'';
 QF.sig=q=>{if(!q)return'';if(q._k)return q._k;let k=WS.get(q);if(k)return k;
@@ -29,9 +29,9 @@ const pHid=p=>{const f=M.get(p._k||S.pr(p));return !!(f&&f.h)};QF.pairHid=p=>!!Q
 function viaPair(q){for(const f of PF){const a=f.t0,b=f.d0,A=f.t!=null?f.t:a,B=f.d!=null?f.d:b,t=String(q.q),ans=q.o[q.a||0];let r=null;
     if(t===`「${b}」說的是哪一個？`&&ans===a)r=`「${B}」說的是哪一個？`;else if(t===`下面哪一個是「${a}」的正確說明？`&&ans===b)r=`下面哪一個是「${A}」的正確說明？`;else if(t===`「${a}」的意思是？`&&ans===b)r=`「${A}」的意思是？`;
     if(r){if(f.h)return null;return Object.assign({},q,{q:r,o:q.o.map(o=>o===a?A:o===b?B:o),e:q.e?String(q.e).split(a).join(A).split(b).join(B):q.e,_k:QF.sig(q)})}}return q}
-function mc(q,f){const c=Object.assign({},q,{_k:f.k});if(f.q!=null)c.q=f.q;const a0=q.a||0,mp=new Map((f.o||[]).map(z=>[N(z[0]),z[1]])),tr=v=>{const k=N(v);return mp.has(k)?mp.get(k):v};
-  let o=q.o.map(tr),a=a0;if(f.a!=null){const i=o.findIndex(v=>same(v,f.a));if(i>=0)a=i;else{a=o.length>2?(a0===o.length-1?o.length-2:o.length-1):a0;o[a]=f.a}if(c.inp!=null)c.inp=null}
-  const ok=o[a],seen=new Set([N(ok)]);o=o.filter((v,i)=>{if(i===a)return true;const k=N(v);if(seen.has(k))return false;seen.add(k);return true});c.o=o;c.a=o.indexOf(ok);if(f.e!=null)c.e=f.e;else if(f.a!=null)c.e='';return c}
+function mc(q,f){const c=Object.assign({},q,{_k:f.k});if(f.q!=null)c.q=f.q;const a0=q.a||0,mp=new Map((f.o||[]).map(z=>[N2(z[0]),z[1]])),tr=v=>{const k=N2(v);return mp.has(k)?mp.get(k):v};
+  let o=q.o.map(tr),a=a0;if(f.a!=null){const i=o.findIndex(v=>N2(v)===N2(f.a));if(i>=0)a=i;else{a=o.length>2?(a0===o.length-1?o.length-2:o.length-1):a0;o[a]=f.a}if(c.inp!=null)c.inp=null}
+  const ok=o[a],seen=new Set([N2(ok)]);o=o.filter((v,i)=>{if(i===a)return true;const k=N2(v);if(seen.has(k))return false;seen.add(k);return true});c.o=o;c.a=o.indexOf(ok);if(f.e!=null)c.e=f.e;else if(f.a!=null)c.e='';return c}
 /* 一題 → 改過的題目；null＝老師說先不要出。沒有改過就原封不動 */
 function one(q){if(!q||q._k)return q;if(GF&&M.has(S.g(q.q)))return null;
   if(Array.isArray(q.pairs)){if(!PF.length||!q.pairs.some(p=>M.has(S.pr(p))))return q;const P=q.pairs.filter(p=>!pHid(p)).map(QF.pair);if(P.length<3)return null;return Object.assign({},q,{pairs:P,ans:P.map(p=>p[0]+' → '+p[1]).join('；'),_k:'p'})}

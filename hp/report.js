@@ -8,18 +8,21 @@ const WHY=['','答案怪怪的','沒有答案，或有兩個答案','不能作�
 const get=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cl=(s,n)=>{s=String(s==null?'':s).replace(/<\/?[a-zA-Z][^>]*>/g,'').replace(/</g,'＜').replace(/>/g,'＞').replace(/｜/g,'|').replace(/¶/g,'').replace(/\s+/g,' ').trim();const a=[...s];return n&&a.length>n?a.slice(0,n-1).join('')+'…':s};
-/* 分數 {1 2/3} 換成看得懂的樣子 */
-const fp=t=>String(t==null?'':t).replace(/〔🔊[a-z]*:?([^〕]*)〕/g,'（🔊 $1）').replace(/〔圖[^〕]*〕/g,'（圖）').replace(/\{(?:([^{}\/ ]+) )?([^{}\/]+)\/([^{}\/]+)\}/g,(m,w,n,d)=>(w?w+'又':'')+n+'/'+d),fr=t=>E(fp(t));
+/* 分數 {1 2/3} 換成看得懂的樣子；圖片代號（[[…]]、〔🖼…〕）純文字時寫（圖），畫面上直接放圖（v139） */
+const fp=t=>String(t==null?'':t).replace(/(?:\[\[|〔🖼)[^\]〕]*…$/,'（圖）').replace(/(?:\[|〔)…$/,'…').replace(/\[\[[^\]]+\]\]|〔🖼[^〕]*〕/g,'（圖）').replace(/〔🔊[a-z0-9]*:?([^〕]*)〕/g,(m,x)=>/[\u3400-\u9fff]/.test(x)?'（🔊 '+x+'）':/^[A-Za-z][A-Za-z ',.?!-]*$/.test(x)?'（🔊 '+x+'）':'（🔊）').replace(/〔圖[^〕]*〕/g,'（圖）').replace(/\{(?:([^{}\/ ]+) )?([^{}\/]+)\/([^{}\/]+)\}/g,(m,w,n,d)=>(w?w+'又':'')+n+'/'+d);
+const IMG=p=>/\.\.|^\/|\/\//.test(p)?'（圖）':'<img class="rpim" src="'+p+'" alt="題目圖片" style="display:inline-block;vertical-align:middle;max-width:100%;max-height:240px;margin:4px 2px;border-radius:8px;background:#fff" onerror="this.replaceWith(\'（圖）\')">';
+const fr=t=>{const K=[],put=p=>{K.push(IMG(p));return'\u0001'+(K.length-1)+'\u0001'};return E(fp(String(t==null?'':t).replace(/\u0001/g,'').replace(/\[\[(L:)?([\w.\-]+)\]\]/g,(m,l,f)=>put((l?'xfx/q/':'xf/')+f)).replace(/〔🖼([\w\/.\-]+)〕/g,(m,p)=>put(p)))).replace(/\u0001(\d+)\u0001/g,(m,i)=>K[i]||'')};
 const hs=t=>{let h=2166136261;t=String(t);for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)};
 const day=()=>new Date().toDateString(),HD=/^【回報】([0-9a-z]{5}) (\d)\/(\d) ([\s\S]*)$/;
 const RP=window.RP={PX,WHY,post:null,who:()=>null,key:()=>'',toast:t=>{try{(window.toast||console.log)(t)}catch(e){}},onChange:null};
 const nm=()=>{try{return RP.who()}catch(e){return null}},tk=()=>{try{return RP.key()||''}catch(e){return ''}};
 RP.is=x=>String(x||'').indexOf(PX)===0;
+/* 題目太長：剪短文字，圖片代號留著 */const cq=(q,n)=>{const t=cl(q);if([...t].length<=n)return t;const C=(t.match(/\[\[(?:L:)?[\w.\-]{1,40}\]\]|〔🖼[\w\/.\-]{1,60}〕/g)||[]).slice(0,1).join('');return C&&n-C.length>30?cl(t.split(C).join(''),n-C.length)+C:cl(t,n)};
 /* ---------- 一則回報 → 1～2 則訊息（每則 200 字以內），老師那邊不用題庫就看得懂 ---------- */
 const enc=(r,id)=>{const d=i=>i==null||i<0||i>9?'-':String(i),o=(r.o||[]).slice(0,8),kk=/^[a-z0-9.]{0,48}$/.test(r.k||'')?r.k||'':'',ks=/^[ai][a-z]{0,2}$/.test(r.src||'')?r.src:'',code=(r.why||0)+(r.v>0?'o':r.v<0?'x':'-')+d(r.a)+d(r.p);
-  for(const[Q,O,X]of[[150,40,70],[130,28,60],[110,20,44],[90,14,30],[70,10,24]]){const b=[cl(r.sub,12),cl(r.unit,26),code,cl(r.q,Q),o.map(x=>cl(x,O)||'（圖）').join('¶'),cl(r.right,X),cl(r.mine,X),kk,ks].join('｜').replace(/｜+$/,'');if(b.length>LIM*2)continue;
+  for(const[Q,O,X]of[[150,40,70],[130,28,60],[110,20,44],[90,14,30],[70,10,24]]){const b=[cl(r.sub,12),cl(r.unit,26),code,cq(r.q,Q),o.map(x=>cl(x,O)||'（圖）').join('¶'),cl(r.right,X),cl(r.mine,X),kk,ks].join('｜').replace(/｜+$/,'');if(b.length>LIM*2)continue;
     const n=b.length>LIM?2:1;return n===1?[PX+id+' 1/1 '+b]:[PX+id+' 1/2 '+b.slice(0,LIM),PX+id+' 2/2 '+b.slice(LIM)]}
-  return[PX+id+' 1/1 '+[cl(r.sub,12),cl(r.unit,26),code,cl(r.q,90),'','','',kk,ks].join('｜')]};
+  return[PX+id+' 1/1 '+[cl(r.sub,12),cl(r.unit,26),code,cq(r.q,90),'','','',kk,ks].join('｜')]};
 const dec=b=>{const f=String(b).split('｜'),c=f[2]||'0---',n=x=>x==='-'||x==null||isNaN(+x)?-1:+x;return{sub:f[0]||'',unit:f[1]||'',why:+c[0]||0,v:c[1]==='o'?1:c[1]==='x'?-1:0,a:n(c[2]),p:n(c[3]),q:f[3]||'',o:f[4]?f[4].split('¶'):[],right:f[5]||'',mine:f[6]||'',k:f[7]||'',src:f[8]||''}};
 RP._enc=enc;RP._dec=dec;
 /* ---------- 學生：送出 ---------- */
