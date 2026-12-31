@@ -1,0 +1,715 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2-1 族群與群集 重點動畫</title>
+<!-- 琬婷老師設計 © 版權所有，請勿轉載 -->
+<style>
+:root{--ink:#43341f}*{box-sizing:border-box}html,body{margin:0;background:#1d2a4a;font-family:"Huninn","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;color:var(--ink)}
+.wrap{max-width:1180px;margin:0 auto;padding:8px;display:flex;flex-direction:column;gap:6px}
+h1{margin:0;color:#fff;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}h1 small{color:#ffd9b0;font-weight:600;font-size:.8em;margin-left:8px}
+.stage{position:relative;aspect-ratio:16/9;width:min(100%,calc((100vh - 120px) * 16 / 9));margin:0 auto;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35);user-select:none;-webkit-user-select:none;background:#dff1ff}
+.emb h1{display:none}.emb .stage{width:min(100%,calc((100vh - 76px) * 16 / 9))}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}.ctl button{font:inherit;border:0;border-radius:12px;padding:9px 14px;font-weight:900;font-size:15px;cursor:pointer;background:#fff;color:#2b4a8a;min-height:44px}.ctl .pr{flex:1;height:10px;background:rgba(255,255,255,.2);border-radius:99px;overflow:hidden;min-width:120px}.ctl .pr i{display:block;height:100%;background:#ffd23f;width:0;transition:width .4s}
+.world{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;overflow:hidden;font-weight:700}
+#sv{position:absolute;left:0;top:0;width:1600px;height:900px;display:block;overflow:hidden}
+#sv text{font-family:inherit;font-weight:800;fill:var(--ink)}#sv .hl{paint-order:stroke;stroke:#fff;stroke-width:9px;stroke-linejoin:round}
+#card{position:absolute;top:26px;left:50%;transform:translateX(-50%);z-index:3;pointer-events:none;background:#fff;border-radius:34px;border:7px solid #ffd66b;padding:14px 34px;font-size:44px;line-height:1.36;max-width:1180px;box-shadow:0 8px 0 rgba(60,40,10,.14);display:none;text-align:center;white-space:nowrap}
+#card.l{left:34px;transform:none}#card.r{left:auto;right:34px;transform:none}#card.ok{border-color:#58c07a}#card.no{border-color:#ff8a8a}#card.bl{border-color:#6db7f2}
+#card b{color:#e8590c}#card i{font-style:normal;color:#1c7ed6}#card u{text-decoration:none;color:#2b8a3e}#card small{display:block;font-size:30px;color:#8a7450;font-weight:700}#card .li{text-align:left}#card table{border-collapse:collapse;margin:4px auto;font-size:36px}#card td,#card th{border:3px solid #e6d9bd;padding:4px 18px}#card th{background:#fff5dc;font-size:30px}
+#cap{position:absolute;left:24px;right:24px;bottom:14px;height:136px;background:#fff;border-radius:34px;border:6px solid #cfe3ff;display:flex;align-items:center;gap:20px;padding:0 28px;font-size:38px;line-height:1.3;z-index:6;box-shadow:0 6px 0 rgba(40,60,110,.14)}
+#cap .fc{width:112px;height:112px;flex:none}#cap.talking .fc{animation:bob .2s ease-in-out infinite alternate}@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-7px)}}
+#cap .lg{font-size:33px;line-height:1.25;display:block}#cap .nm{display:block;font-size:26px;color:#1c7ed6}#cap .nm.g{color:#d6336c}#cap .nm.h{color:#c77700}
+#fade{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:5}
+.pop{animation:pop .4s cubic-bezier(.3,1.6,.5,1) both}@keyframes pop{0%{scale:.6;opacity:0}}
+.cp{position:absolute;inset:0;background:rgba(20,30,70,.6);display:flex;align-items:center;justify-content:center;z-index:8}
+.cp .box{width:1240px;background:#fff;border-radius:44px;border:9px solid #ffd66b;padding:26px 44px 22px}
+.cp h3{margin:0 0 4px;color:#7048c8;font-size:38px}.cp p{font-size:44px;margin:6px 0 18px;line-height:1.35}
+.cp .os{display:grid;grid-template-columns:1fr 1fr;gap:16px}.cp .os button{font:inherit;font-weight:700;border:5px solid #d6e2f5;background:#f6faff;border-radius:26px;padding:15px 12px;font-size:37px;line-height:1.25;cursor:pointer;color:var(--ink)}
+.cp .os button.bad{background:#ffe3e3;border-color:#ff8a8a}.cp .os button.good{background:#dff7e7;border-color:#58c07a}.cp .fb{min-height:2.7em;font-size:33px;line-height:1.35;margin-top:12px}
+.end{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(240,248,255,.96);flex-direction:column;gap:12px;text-align:center;z-index:9}.end b{font-size:clamp(26px,5vw,48px);color:#2b8a3e}
+.awm{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(15,25,50,.78);color:#fff;font-size:22px;font-weight:900;text-align:center;z-index:9;border-radius:18px}.awm.gate{cursor:pointer;background:rgba(20,40,80,.55)}.awm small{font-size:15px;font-weight:600;opacity:.9}
+.fstar{position:absolute;z-index:8;font:inherit;font-size:22px;font-weight:900;padding:10px 18px;border-radius:30px;border:3px solid #fff;background:#ffcf3a;color:#6a3a00;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer;animation:fst .8s ease-in-out infinite alternate}@keyframes fst{from{transform:scale(1) rotate(-4deg)}to{transform:scale(1.12) rotate(4deg)}}
+</style></head><body>
+<script>try{if(window.self!==window.top)document.documentElement.classList.add('emb')}catch(e){document.documentElement.classList.add('emb')}</script>
+<div class="wrap"><h1>🎬 2-1 族群與群集<small>六下自然</small></h1>
+<div class="stage" id="st"><div class="world" id="W"><svg id="sv" viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg"></svg><div id="card"></div><div id="fade"></div>
+<div id="cap"><svg class="fc" id="who" viewBox="-75 -75 150 150"></svg><div><span class="nm" id="nm"></span><span id="tx"></span></div></div></div></div>
+<div class="ctl"><button type="button" id="back">⏮ 上一句</button><button type="button" id="ap">⏸ 暫停</button><button type="button" id="nx">下一句 ⏭</button><div class="pr"><i id="pr"></i></div><button type="button" id="vo">🔊 配音：開</button></div></div>
+<script>
+const VN_KEY='nlife',VN_SEC=1;
+/* ================= 畫圖和動作的共用工具 ================= */
+const $=q=>document.querySelector(q),ST=$('#st'),W=$('#W'),SV=$('#sv');
+let GC={},TALK='';const G=id=>GC[id]||(GC[id]=document.getElementById(id));
+const F1=v=>Math.round(v*10)/10;
+/* 只有值變了才改畫面，平板比較順 */
+function at(id,k,v){const e=G(id);if(!e)return;const c=e.__c||(e.__c={});if(c[k]===v)return;c[k]=v;if(k==='text')e.textContent=v;else e.setAttribute(k,v)}
+const mv=(id,x,y,r,s,sy)=>at(id,'transform','translate('+F1(x)+' '+F1(y)+')'+(r?' rotate('+F1(r)+')':'')+(s!=null&&(s!==1||sy!=null)?' scale('+(Math.round(s*1000)/1000)+(sy!=null?' '+(Math.round(sy*1000)/1000):'')+')':''));
+const op=(id,v)=>at(id,'opacity',Math.round(Math.max(0,Math.min(1,v))*100)/100),d_=(id,v)=>at(id,'d',v),tx=(id,v)=>at(id,'text',v);
+const sin=Math.sin,cos=Math.cos,PI=Math.PI,rad=a=>a*PI/180,mix=(a,b,k)=>a+(b-a)*k;
+const R=(x,y,w,h,r,f,m)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+(r||0)+'" fill="'+f+'"'+(m?' '+m:'')+'/>';
+const C=(x,y,r,f,m)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+f+'"'+(m?' '+m:'')+'/>';
+const E=(x,y,a,b,f,m)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+a+'" ry="'+b+'" fill="'+f+'"'+(m?' '+m:'')+'/>';
+const D=(d,f,m)=>'<path d="'+d+'" fill="'+(f||'none')+'"'+(m?' '+m:'')+'/>';
+const L=(x1,y1,x2,y2,c,w,m)=>'<path d="M'+x1+' '+y1+'L'+x2+' '+y2+'" fill="none" stroke="'+c+'" stroke-width="'+(w||6)+'" stroke-linecap="round"'+(m?' '+m:'')+'/>';
+const Ln=(d,c,w,m)=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+(w||6)+'" stroke-linecap="round" stroke-linejoin="round"'+(m?' '+m:'')+'/>';
+const g=(id,s,m)=>'<g'+(id?' id="'+id+'"':'')+(m?' '+m:'')+'>'+s+'</g>';
+const T=(x,y,s,z,c,m)=>'<text x="'+x+'" y="'+y+'" font-size="'+(z||36)+'" text-anchor="middle"'+(c?' style="fill:'+c+'"':'')+(m?' '+m:' class="hl"')+'>'+s+'</text>';
+const lg=(id,a,b,h)=>'<linearGradient id="'+id+'" x1="0" y1="0" x2="'+(h?1:0)+'" y2="'+(h?0:1)+'"><stop offset="0" stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient>';
+const rg=(id,a,b)=>'<radialGradient id="'+id+'" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></radialGradient>';
+/* 標籤牌 */
+const tag=(id,x,y,s,c,z)=>{z=z||34;const w=[...s].reduce((a,ch)=>a+(/[\x00-\x7f]/.test(ch)?.58:1),0)*z+34;return g(id,R(-w/2,-z*.86,w,z*1.55,z*.7,'#fff','stroke="'+c+'" stroke-width="5"')+T(0,z*.26,s,z,c,'class="pl"'),'transform="translate('+x+' '+y+')"')};
+/* 箭頭：從 (x,y) 往 ang 度方向長 n */
+function arrow(id,x,y,ang,n,w){w=w||16;if(n<4){op(id,0);return}op(id,1);const h=Math.min(n*.55,w*2.1);const b=n-h;d_(id,'M0 '+(-w/2)+'L'+F1(b)+' '+(-w/2)+'L'+F1(b)+' '+F1(-w*1.15)+'L'+F1(n)+' 0L'+F1(b)+' '+F1(w*1.15)+'L'+F1(b)+' '+(w/2)+'L0 '+(w/2)+'Z');mv(id,x,y,ang)}
+const arr=(id,c)=>'<path id="'+id+'" fill="'+c+'" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>';
+/* 雙箭頭量尺（力臂） */
+const dim=(id,c)=>'<path id="'+id+'" fill="none" stroke="'+c+'" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>';
+function dimU(id,x1,y1,x2,y2){const a=Math.atan2(y2-y1,x2-x1),h=16,q=(x,y,s)=>'M'+F1(x+cos(a+.5)*h*s)+' '+F1(y+sin(a+.5)*h*s)+'L'+F1(x)+' '+F1(y)+'L'+F1(x+cos(a-.5)*h*s)+' '+F1(y+sin(a-.5)*h*s);d_(id,'M'+F1(x1)+' '+F1(y1)+'L'+F1(x2)+' '+F1(y2)+q(x1,y1,1)+q(x2,y2,-1))}
+/* ================= 角色 ================= */
+const HAIR={g:(c)=>C(-52,-262,26,c)+C(52,-262,26,c)+D('M-62 -222Q-68 -292 0 -294Q68 -292 62 -222Q60 -236 44 -250Q10 -262 -12 -250Q-40 -244 -62 -222Z',c)+C(-50,-240,7,'#ff8fab')+C(50,-240,7,'#ff8fab'),
+ b:(c)=>D('M-64 -222Q-74 -288 -10 -296Q8 -310 22 -296Q74 -286 62 -222Q58 -246 36 -256L20 -240L6 -258L-14 -240L-26 -256Q-54 -246 -64 -222Z',c),
+ m:(c)=>D('M-62 -210Q-74 -296 0 -296Q74 -296 62 -210L70 -170Q50 -168 52 -200Q56 -244 30 -254Q-6 -246 -44 -254Q-58 -232 -52 -200Q-50 -168 -70 -170Z',c),
+ o:(c)=>D('M-64 -226Q-76 -262 -50 -276Q-30 -290 -26 -268Q-52 -252 -58 -218ZM64 -226Q76 -262 50 -276Q30 -290 26 -268Q52 -252 58 -218Z',c)+D('M-58 -206Q-54 -192 -30 -204Q0 -216 30 -204Q54 -192 58 -206Q56 -140 0 -118Q-56 -140 -58 -206ZM-15 -196Q0 -178 15 -196Q0 -206 -15 -196Z',c,'fill-rule="evenodd"'),
+ d:(c)=>D('M-62 -226Q-66 -290 0 -292Q66 -290 62 -226Q54 -256 0 -260Q-54 -256 -62 -226Z',c)};
+const KID={g:{sk:'#ffd9b8',h:'#5b3a24',sh:'#ff8fab',sh2:'#ef6b8d',pt:'#4d6fb8',se:'#ffd23f'},b:{sk:'#fcd0a4',h:'#2f2a2a',sh:'#4dabf7',sh2:'#2b8ae0',pt:'#5a4a3a',se:'#69db7c'},m:{sk:'#ffd9b8',h:'#6b4226',sh:'#b197fc',sh2:'#9775fa',pt:'#495057',se:'#fff'},o:{sk:'#ffd9b8',h:'#e9ecef',sh:'#f8f9fa',sh2:'#ced4da',pt:'#f1f3f5',se:'#b08968'},d:{sk:'#f5c99b',h:'#343a40',sh:'#63c08a',sh2:'#46a56e',pt:'#495057',se:'#fff'}};
+function headArt(k,id,big){const K=KID[k];return C(-60,-222,12,K.sk)+C(60,-222,12,K.sk)+E(0,-224,62,58,K.sk)+g(id+'ey',E(-23,-222,7.5,10,'#33261c')+E(23,-222,7.5,10,'#33261c')+C(-20,-226,3,'#fff')+C(26,-226,3,'#fff'))+
+  Ln('M-32 -220Q-23 -232 -14 -220M14 -220Q23 -232 32 -220','#33261c',5,'id="'+id+'eh" opacity="0"')+E(-40,-202,11,7,'#ff9d9d','opacity=".6"')+E(40,-202,11,7,'#ff9d9d','opacity=".6"')+
+  Ln('M-12 -198Q0 -188 12 -198','#8a4a35',5,'id="'+id+'ms"')+g(id+'mo',E(0,0,13,11,'#8a3a35')+E(0,5,8,5,'#ff8f8f'),'opacity="0"')+D('M66 -262Q76 -246 66 -240Q56 -246 66 -262Z','#74c0fc','id="'+id+'sw" opacity="0"')+HAIR[k](K.h)}
+/* 站著的人：原點在兩腳中間，高約 300 */
+function kid(id,k){const K=KID[k];return g(id,E(0,2,58,12,'#000','opacity=".13" id="'+id+'sh"')+g(id+'l1',R(-13,0,26,66,12,K.pt)+E(5,66,21,12,K.se))+g(id+'l2',R(-13,0,26,66,12,K.pt)+E(5,66,21,12,K.se))+
+  g(id+'bd',Ln('','none',0,'id="'+id+'aL0"')+D('M-44 -156Q0 -182 44 -156L52 -66Q0 -50 -52 -66Z',K.sh)+D('M-52 -66L-50 -84Q0 -68 50 -84L52 -66Q0 -50 -52 -66Z',K.sh2)+g(id+'hd',headArt(k,id)))+
+  g(id+'aL','<path id="'+id+'Ls" fill="none" stroke="'+K.sk+'" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><path id="'+id+'Lc" fill="none" stroke="'+K.sh2+'" stroke-width="27" stroke-linecap="round"/><circle id="'+id+'Lh" r="14" fill="'+K.sk+'"/>')+
+  g(id+'aR','<path id="'+id+'Rs" fill="none" stroke="'+K.sk+'" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><path id="'+id+'Rc" fill="none" stroke="'+K.sh+'" stroke-width="27" stroke-linecap="round"/><circle id="'+id+'Rh" r="14" fill="'+K.sk+'"/>'))}
+const lastX={};
+/* p 裡用 前綴+x,y,s,f,m(心情),L,R(手的位置，相對身體),lean；o 可以給世界座標的手 {L:[x,y],R:[x,y]} */
+function kidU(id,p,t,o){const q=k=>p[id+k],x=q('x')||0,y=q('y')||0,s=q('s')||1,f=q('f')<0?-1:1,ln=q('ln')||0,w=TALK===id||TALK===id[0]&&id.length===1;o=o||{};
+ const lx=lastX[id];const v=lx==null?0:Math.abs(x-lx.x)/Math.max(.001,t-lx.t);if(!lx||t-lx.t>.02||t<lx.t)lastX[id]={x,t,v};const sp=(lastX[id].v||0);const wk=!o.nw&&(sp>40||q('wk'))?1:0;
+ const jp=q('jp')?Math.abs(sin(t*6))*q('jp'):0;mv(id,x,y-jp*s,ln*f,s*f,s);
+ const a=wk?sin(t*11)*30:0;mv(id+'l1',-20,-74,a);mv(id+'l2',20,-74,-a);const bb=wk?Math.abs(sin(t*11))*5:sin(t*2.2+x)*1.6;mv(id+'bd',0,-bb);mv(id+'aL',0,-bb);mv(id+'aR',0,-bb);
+ const hr=(q('hr')||0)+(w?sin(t*5)*2.2:0);at(id+'hd','transform','rotate('+F1(hr)+' 0 -170)');
+ const m=q('m')||'n';const cl=m==='hap'||(t*.27+x*.01)%1>.965;op(id+'eh',m==='hap'?1:0);at(id+'ey','transform',cl?(m==='hap'?'translate(0 -9999)':'translate(0 -200) scale(1 .1)'):'');
+ const o1=w?.35+Math.abs(sin(t*13)+sin(t*7.3))*.4:m==='wow'?1:0;op(id+'mo',o1?1:0);op(id+'ms',o1?0:1);if(o1)mv(id+'mo',0,-194,0,1,Math.max(.25,o1));op(id+'sw',m==='swt'?1:0);if(m==='sad')d_(id+'ms','M-12 -190Q0 -200 12 -190');else d_(id+'ms','M-12 -198Q0 -188 12 -198');
+ const lc=h=>[(h[0]-x)/(s*f),(h[1]-y+jp*s)/s+bb];const def={L:[-66,-84],R:[66,-84]};
+ ['L','R'].forEach(k=>{let h=o[k]?lc(o[k]):q(k)||def[k];let hx=h[0],hy=h[1];if(!o[k]&&!q(k)&&wk){hx+=(k==='L'?1:-1)*sin(t*11)*16;}
+  if(q('wv')&&k==='R'&&!o.R){hx=78+sin(t*9)*18;hy=-232}
+  const sx=k==='L'?-42:42,sy=-146,dx=hx-sx,dy=hy-sy,L0=Math.hypot(dx,dy)||1,len=88,b=L0<len?Math.sqrt(len*len-L0*L0)/2:0,sd=k==='L'?-1:1;const ex=sx+dx/2+sd*Math.abs(dy/L0)*b+(Math.abs(dy)<20?0:0),ey=sy+dy/2+Math.abs(dx/L0)*b;
+  const P='M'+sx+' '+sy+'Q'+F1(ex)+' '+F1(ey)+' '+F1(hx)+' '+F1(hy);d_(id+k+'s',P);const cx=mix(sx,ex,.62),cy=mix(sy,ey,.62);d_(id+k+'c','M'+sx+' '+sy+'L'+F1(cx)+' '+F1(cy));at(id+k+'h','cx',F1(hx));at(id+k+'h','cy',F1(hy))})}
+/* 主持人：每個單元一位 */
+const HOSTS={machine:()=>[0,45,90,135,180,225,270,315].map(a=>R(-15,-72,30,30,7,'#f0a83a','transform="rotate('+a+')"')).join('')+C(0,0,56,'#ffc65c')+C(0,0,56,'none','stroke="#d98a1f" stroke-width="6"')+C(0,0,40,'#ffe2a6'),
+ sound:()=>Ln('M44 10V-62','#7a4fd6',11)+D('M39 -68Q46 -48 66 -38Q80 -24 66 2Q68 -20 50 -28L39 -34Z','#7a4fd6')+C(0,14,50,'#c9a8ff')+C(0,14,50,'none','stroke="#7a4fd6" stroke-width="6"'),
+ eco:()=>C(0,4,58,'#5ab0ee')+D('M-40 -28Q-16 -50 10 -40Q6 -18 -18 -12Q-42 -8 -40 -28ZM16 18Q46 2 54 18Q46 46 20 52Q4 34 16 18Z','#6cc46a')+C(0,4,58,'none','stroke="#2b7fb8" stroke-width="6"')+D('M-2 -54Q-26 -70 -34 -58Q-20 -46 -2 -54ZM-2 -54Q18 -78 34 -64Q20 -48 -2 -54Z','#51cf66')};
+const HY={machine:0,sound:14,eco:4};
+function hostArt(id){const y=HY.eco;return HOSTS.eco()+g(id+'ey',E(-19,y-6,7,9,'#2b2118')+E(19,y-6,7,9,'#2b2118')+C(-16,y-9,2.6,'#fff')+C(22,y-9,2.6,'#fff'))+E(-32,y+10,8,5,'#ff8f8f','opacity=".6"')+E(32,y+10,8,5,'#ff8f8f','opacity=".6"')+Ln('M-11 '+(y+13)+'Q0 '+(y+23)+' 11 '+(y+13),'#5a3a1a',5,'id="'+id+'ms"')+g(id+'mo',E(0,0,12,10,'#7a2f2a')+E(0,4,7,4,'#ff9f9f'),'opacity="0"')}
+const host=id=>g(id,hostArt(id));
+function hostU(id,p,t){const x=p[id+'x'],y=p[id+'y'],s=p[id+'s']||1,w=TALK==='h';mv(id,x,y+sin(t*1.9)*9,sin(t*1.3)*5+(w?sin(t*8)*3:0),s);const hy=HY.eco;const cl=(t*.23)%1>.965;at(id+'ey','transform',cl?'translate(0 '+(hy-6)*.9+') scale(1 .1)':'');const o=w?.4+Math.abs(sin(t*13)+sin(t*7.3))*.4:0;op(id+'mo',o?1:0);op(id+'ms',o?0:1);if(o)mv(id+'mo',0,hy+16,0,1,Math.max(.25,o))}
+const CAST={h:{machine:'齒輪小轉',sound:'音符小音',eco:'地球寶寶'}.eco,g:'小岑',b:'阿樂'};
+const FACE=w=>w==='h'?hostArt('f'):'<g transform="translate(0 236) scale(1.02)">'+headArt(w,'f')+'</g>';
+/* ================= 音效（用聲音合成，不用下載檔案） ================= */
+let AC=null;function ac(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}return AC}
+function tone(f,d,type,vol,f2){const A=ac();if(!A)return;try{const o=A.createOscillator(),q=A.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,A.currentTime);if(f2)o.frequency.exponentialRampToValueAtTime(f2,A.currentTime+d);q.gain.setValueAtTime(vol||.07,A.currentTime);q.gain.exponentialRampToValueAtTime(.001,A.currentTime+d);o.connect(q);q.connect(A.destination);o.start();o.stop(A.currentTime+d)}catch(e){}}
+const SFX={ding:()=>tone(1046,.3,'sine',.07),pop:()=>tone(520,.14,'triangle',.08,900),bad:()=>tone(240,.3,'triangle',.08,160),clank:()=>tone(1500,.12,'square',.02,700),thud:()=>tone(120,.25,'sine',.14,50),click:()=>tone(900,.05,'square',.03),
+ whoosh:()=>{const A=ac();if(!A)return;try{const n=A.sampleRate*.8,b=A.createBuffer(1,n,A.sampleRate),d=b.getChannelData(0);for(let k=0;k<n;k++)d[k]=(Math.random()*2-1)*(1-k/n);const s=A.createBufferSource(),fl=A.createBiquadFilter(),q=A.createGain();s.buffer=b;fl.type='bandpass';fl.frequency.setValueAtTime(300,A.currentTime);fl.frequency.exponentialRampToValueAtTime(1800,A.currentTime+.8);q.gain.value=.12;s.connect(fl);fl.connect(q);q.connect(A.destination);s.start()}catch(e){}}};
+/* 樂器聲：基音加泛音，不同比例聽起來就是不同音色 */
+function note(f,d,hs,v,at0){const A=ac();if(!A)return;try{const t=A.currentTime+(at0||0);(hs||[1,.4,.2]).forEach((h,k)=>{if(!h)return;const o=A.createOscillator(),q=A.createGain();o.frequency.value=f*(k+1);q.gain.setValueAtTime(.0001,t);q.gain.exponentialRampToValueAtTime((v||.09)*h,t+.02);q.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(q);q.connect(A.destination);o.start(t);o.stop(t+d+.05)})}catch(e){}}
+/* ================= 場景：畫面＝目前的數值，換數值就慢慢動過去；倒退時直接還原 ================= */
+let P={},curSc='',curCard='',curCP='',timers=[],tws=[],T0=performance.now(),FZ=0;
+const setTimer=(fn,ms)=>{const t=setTimeout(fn,ms);timers.push(t);return t};
+function cancelAll(){timers.forEach(clearTimeout);timers=[];tws=[];TALK='';$('#cap').classList.remove('talking')}
+const clone=o=>JSON.parse(JSON.stringify(o));
+function merge(q,st){if(st.sc!=null){q.p=clone(Object.assign({},SC[st.sc].d));q.sc=st.sc;q.c='';q.cp=''}Object.assign(q.p,st.p||{});if(st.c!=null){q.c=st.c;q.cp=st.cp||''}(st.seq||[]).forEach(s=>{Object.assign(q.p,s[1]||{});if(s[3]!=null){q.c=s[3];q.cp=s[4]!=null?s[4]:q.cp}});return q}
+function stateAt(k){const q={p:{},sc:'',c:'',cp:''};for(let j=0;j<k;j++)if(!S[j].q)merge(q,S[j]);return q}
+function setCard(c,cp,pop){const e=$('#card');if(c===curCard&&cp===curCP)return;curCard=c;curCP=cp;e.className=(cp||'')+(pop&&c?' pop':'');if(pop&&c){void e.offsetWidth}e.style.display=c?'block':'none';e.innerHTML=c||''}
+function mount(n){if(curSc===n)return;curSc=n;GC={};for(const k in lastX)delete lastX[k];SV.innerHTML=n?DEFS+SC[n].v():''}
+function render(){if(!curSc)return;SC[curSc].u(P,(performance.now()-T0)/1000)}
+function restore(k){const q=stateAt(k);if(!q.sc){const s=S.find(x=>x.sc);q.sc=s.sc;q.p=clone(SC[s.sc].d)}mount(q.sc);P=q.p;setCard(q.c,q.cp);render()}
+const ease=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+/* 這些場景的 k 是「第幾個畫面」，馬上換，不慢慢變 */const KI=['riv','tun','des','gra','fst','twn','oce','est','pad','gre','pum','chi','net','tl1','tl2','wt1','wt2','sch'];
+function tweenTo(p,ms){const now=performance.now();for(const k in p){const b=p[k],a=P[k];tws=tws.filter(w=>w.k!==k);if(k==='k'&&KI.includes(curSc)){P[k]=b;continue}if(ms>0&&typeof b==='number'&&typeof a==='number'&&a!==b)tws.push({k,a,b,t:now,ms});else if(ms>0&&Array.isArray(b)&&Array.isArray(a)&&typeof b[0]==='number')tws.push({k,a:a.slice(),b,t:now,ms});else P[k]=b}}
+function stepTw(){if(!tws.length)return;const now=performance.now();tws=tws.filter(w=>{const k=Math.min(1,(now-w.t)/w.ms),e=w.lin?k:ease(k);P[w.k]=Array.isArray(w.b)?w.b.map((b,j)=>mix(w.a[j]==null?b:w.a[j],b,e)):mix(w.a,w.b,e);return k<1})}
+function runStep(st,tok){return new Promise(res=>{let end=0;const go=()=>{if(st.f)try{st.f()}catch(e){}if(st.fx)SFX[st.fx]();if(st.p)tweenTo(st.p,st.d==null?1000:st.d);if(st.c!=null)setCard(st.c,st.cp||'',true);end=st.d||1000;
+   (st.seq||[]).forEach(s=>{setTimer(()=>{if(s[5])typeof s[5]==='string'?SFX[s[5]]():s[5]();if(s[1])tweenTo(s[1],s[2]==null?1000:s[2]);if(s[3]!=null)setCard(s[3],s[4]!=null?s[4]:curCP,true)},s[0]);end=Math.max(end,s[0]+(s[2]==null?1000:s[2]))});
+   setTimer(res,Math.max(end,st.hold||0))};
+  if(st.sc!=null&&st.sc!==curSc){const f=$('#fade');f.style.transition='none';f.style.opacity=1;mount(st.sc);P=clone(SC[st.sc].d);setCard('','');render();void f.offsetWidth;f.style.transition='opacity .45s';f.style.opacity=0;setTimer(go,120)}
+  else{if(st.sc!=null){P=clone(SC[st.sc].d);setCard('','')}go()}})}
+function loop(){requestAnimationFrame(loop);if(document.hidden||paused)return;try{stepTw();render()}catch(e){if(!window.__e){window.__e=1;console.error(e)}}}
+/* ================= 共用的背景和小道具 ================= */
+const DEFS='<defs>'+lg('mt','#f4f7fa','#9aa7b5')+lg('mtH','#dfe6ee','#8b98a8',1)+lg('mt2','#cfd8e2','#6f7d8d')+lg('wd','#e6b878','#b97f43')+lg('wdH','#e9bd80','#b27a40',1)+lg('sky','#9fdcff','#eaf8ff')+lg('sky2','#5fb7f0','#cdeeff')+lg('grs','#a6dd7c','#6fbb55')+lg('flr','#f2d3a4','#dcb27c')+lg('wal','#fff4df','#ffe3b8')+lg('lab','#eaf6ff','#cfe6f7')+lg('labf','#c7d8e6','#a5bccf')+lg('spc','#0b1238','#2b2a6b')+lg('sea','#58c1ec','#1c78bd')+lg('deep','#2a86c8','#0c3f79')+lg('red','#ff8787','#e03131')+lg('org','#ffc078','#f08c00')+lg('grn','#8ce99a','#2f9e44')+lg('blu','#8fcbff','#1c7ed6')+lg('pur','#c9b3ff','#7048e8')+lg('gld','#ffe28a','#e0a21a')+lg('dusk','#ffd8a8','#ffeccf')+lg('nite','#1b2559','#40508f')+rg('ball','#ffffff','#b9c4d0')+rg('earth','#7cc8ff','#1f6fc0')+rg('sun','#fff3b0','#ffc21a')+'</defs>';
+const cloud=(x,y,s)=>g('',E(-60,10,62,30,'#fff')+E(0,-8,60,42,'#fff')+E(56,12,48,26,'#fff'),'transform="translate('+x+' '+y+') scale('+(s||1)+')" opacity=".92"');
+const tree=(x,y,s,c)=>g('',R(-14,-110,28,116,8,'#a8764a')+C(0,-190,78,c||'#6cbf5b')+C(-52,-140,54,c||'#6cbf5b')+C(52,-140,54,c||'#6cbf5b')+C(-22,-206,30,'#fff','opacity=".16"'),'transform="translate('+x+' '+y+') scale('+(s||1)+')"');
+const plant=(x,y,s)=>g('',D('M0 -60Q-60 -120 -50 -180Q-6 -140 0 -60ZM0 -60Q56 -130 60 -190Q8 -160 0 -60ZM0 -60Q-10 -160 6 -214Q34 -150 0 -60Z','#5fb96a')+D('M-44 -64H44L34 4H-34Z','#f08c62')+R(-50,-76,100,20,8,'#e07a50'),'transform="translate('+x+' '+y+') scale('+(s||1)+')"');
+const bgRoom=()=>R(0,0,1600,640,0,'url(#wal)')+Array.from({length:9},(_,k)=>R(60+k*180,0,60,640,0,'#fff','opacity=".28"')).join('')+R(0,618,1600,24,0,'#fff')+R(0,640,1600,260,0,'url(#flr)')+[690,752,826].map(y=>L(0,y,1600,y,'#cfa36c',3,'opacity=".5"')).join('')+
+  g('',R(-150,-120,300,240,14,'#fff')+R(-134,-104,268,208,6,'url(#sky)')+D('M-134 60Q-60 10 0 50T134 40V104H-134Z','#8fd06f')+L(0,-104,0,104,'#fff',10)+L(-134,0,134,0,'#fff',10),'transform="translate(270 260)"');
+const bgLab=()=>R(0,0,1600,660,0,'url(#lab)')+g('',R(-280,-120,560,240,12,'#8a6a4a')+R(-266,-106,532,212,6,'#2f6b57')+Ln('M-220 -60H-60M-220 -20H-100','#cfe8dc',7,'opacity=".6"'),'transform="translate(330 210)" opacity=".5"')+g('',R(0,0,300,16,6,'#b9cddd')+[30,90,150,220].map((x,k)=>R(x,-62,36,62,8,['#ffb3c1','#a5d8ff','#b2f2bb','#ffe08a'][k])+R(x+8,-76,20,16,4,'#94a9ba')).join(''),'transform="translate(1230 210)" opacity=".6"')+R(0,660,1600,240,0,'url(#labf)')+R(0,652,1600,26,0,'#f8fbfd');
+const bgPark=()=>R(0,0,1600,900,0,'url(#sky)')+cloud(250,130,1)+cloud(980,90,.8)+cloud(1390,190,1.05)+D('M0 560Q300 470 640 550T1240 530T1600 560V900H0Z','#bfe8a0')+tree(160,620,1.05)+tree(1460,610,1.15,'#5fb35a')+D('M0 640Q500 600 1000 636T1600 630V900H0Z','url(#grs)');
+const flower=(x,y,c)=>g('',[0,72,144,216,288].map(a=>E(0,-10,6,10,c,'transform="rotate('+a+')"')).join('')+C(0,0,6,'#ffd43b'),'transform="translate('+x+' '+y+')"');
+const box=(x,y,w,h,s)=>R(x,y,w,h,6,'#d9a668')+R(x,y,w,h*.24,6,'#e6b87f')+R(x+w/2-14,y,28,h,0,'#f0d3a4','opacity=".75"')+(s?T(x+w/2,y+h*.66,s,30,'#7a5326','class="pl"'):'');
+/* 砝碼 */
+const wt=(id,x,y,w,h,s,c)=>g(id,D('M'+(-w/2)+' '+h+'L'+(-w/2+w*.08)+' 0H'+(w/2-w*.08)+'L'+(w/2)+' '+h+'Z',c||'url(#gld)','stroke="#a5740f" stroke-width="4"')+R(-9,-16,18,18,5,'#c08a1a')+(s?T(0,h*.66,s,28,'#5c3d00','class="pl"'):''),'transform="translate('+x+' '+y+')"');
+const hand=(id)=>g(id,D('M-30 -6Q-34 -34 -10 -36H26Q44 -34 42 -12V14Q40 34 14 34H-8Q-30 32 -30 -6Z','#ffd9b8','stroke="#c98a5a" stroke-width="4"')+Ln('M-6 -34V-6M10 -36V-8M26 -35V-10','#c98a5a',4)+R(-24,30,50,46,10,'#4dabf7'));
+const spring=(id)=>g(id,R(-26,-10,52,150,14,'#f8fbff','stroke="#5a6b7c" stroke-width="5"')+R(-9,12,18,104,5,'#dbe6f0')+[0,1,2,3,4,5].map(k=>L(-22,18+k*18,-12,18+k*18,'#5a6b7c',3)).join('')+R(-20,0,40,8,4,'#e03131','id="'+id+'p"')+Ln('M0 -10V-28','#5a6b7c',6)+C(0,-38,12,'none','stroke="#5a6b7c" stroke-width="6"')+Ln('M0 140V158Q0 172 -12 170','#5a6b7c',6));
+const gearP=(n,r,h)=>{let d='';for(let k=0;k<n;k++){const a=k/n*2*PI,w=2*PI/n;[[r,-.30],[r+h,-.16],[r+h,.16],[r,.30]].forEach((q,j)=>{const z=a+q[1]*w;d+=(k||j?'L':'M')+F1(cos(z)*q[0])+' '+F1(sin(z)*q[0])})}return d+'Z'};
+const gear=(id,n,r,h,f,st,o)=>g(id,D(gearP(n,r,h),f,'stroke="'+st+'" stroke-width="5" stroke-linejoin="round"')+C(0,0,r*.72,'#fff','opacity=".22"')+(o||[0,60,120,180,240,300].map(a=>C(cos(rad(a))*r*.48,sin(rad(a))*r*.48,r*.13,'#fff','opacity=".5"')).join(''))+C(0,0,r*.16,'#fff','stroke="'+st+'" stroke-width="5"'));
+/* 聲波：一圈一圈往外傳 */
+const wv=(id,n,c,w)=>g(id,Array.from({length:n},(_,k)=>'<path id="'+id+k+'" fill="none" stroke="'+c+'" stroke-width="'+(w||9)+'" stroke-linecap="round"/>').join(''));
+/* x,y 起點；ang 方向；half 張開角；Rm 傳多遠；on 強度 0～1；sp 速度 */
+function wvU(id,n,x,y,t,Rm,on,o){o=o||{};const a0=rad(o.ang||0),h=rad(o.half||38),sp=o.sp||.55,r0=o.r0||24;op(id,on>0?1:0);if(on<=0)return;for(let k=0;k<n;k++){let f=((t*sp+k/n)%1+1)%1;if(o.inn)f=1-f;const r=r0+f*(Rm-r0);d_(id+k,'M'+F1(x+r*cos(a0-h))+' '+F1(y+r*sin(a0-h))+'A'+F1(r)+' '+F1(r)+' 0 0 1 '+F1(x+r*cos(a0+h))+' '+F1(y+r*sin(a0+h)));op(id+k,on*(o.inn?Math.min(1,f*3):(1-f)*1.25)*Math.min(1,f*8+.2))}}
+/* 兩端固定、中間振動的弦 */
+const strU=(id,x1,y1,x2,y2,A,t,fq)=>{const v=A*sin(t*(fq||40)),dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy)||1,mx=(x1+x2)/2-dy/l*v*2,my=(y1+y2)/2+dx/l*v*2;d_(id,'M'+F1(x1)+' '+F1(y1)+'Q'+F1(mx)+' '+F1(my)+' '+F1(x2)+' '+F1(y2))};
+const bgHall=()=>R(0,0,1600,660,0,'#fdf0ff')+Array.from({length:8},(_,k)=>R(k*200+20,0,100,660,0,'#f3dcfb','opacity=".55"')).join('')+D('M0 0H1600V70Q1500 130 1400 70Q1300 130 1200 70Q1100 130 1000 70Q900 130 800 70Q700 130 600 70Q500 130 400 70Q300 130 200 70Q100 130 0 70Z','#c94f7c')+R(0,640,1600,260,0,'#d9a066')+[690,752,826].map(y=>L(0,y,1600,y,'#b97f43',3,'opacity=".5"')).join('')+R(0,632,1600,18,0,'#fff');
+const drumA=(id)=>g(id,E(0,150,110,30,'#a61e1e')+D('M-110 0V150Q0 196 110 150V0Z','url(#red)')+Ln('M-108 30L-60 158L0 40L60 158L108 30','#ffe066',6)+E(0,0,112,32,'#fff5e0','stroke="#ffd43b" stroke-width="8" id="'+id+'k"'));
+const cardU=(id,x,y,w,h,ti)=>R(x-w/2,y,w,h,26,'#fff','stroke="#e6d9f5" stroke-width="6"')+(ti?T(x,y+52,ti,36):'');
+const caudal=(id,c,c2)=>'';
+/* ================= 動物和植物 ================= */
+/* 四腳動物：原點在腳底中間，頭朝右 */
+function quad(id,o){const b=o.b,k=o.k||b,b2=o.b2||'#fff';const ear={pt:D('M-22 -20L-30 -62L-2 -34ZM22 -20L30 -62L2 -34Z',k),rd:C(-24,-28,14,k)+C(24,-28,14,k)+C(-24,-28,7,o.e2||'#fff','opacity=".5"')+C(24,-28,7,o.e2||'#fff','opacity=".5"'),lg:D('M-14 -22L-56 -84L-34 -14ZM14 -22L56 -84L34 -14Z',k)+D('M-20 -28L-46 -68L-32 -20ZM20 -28L46 -68L32 -20Z','#ffd8cc')}[o.ear||'rd'];
+ const tl={sh:C(-92,-92,14,k),lo:Ln('M-84 -84Q-128 -92 -124 -40',k,10)+C(-124,-36,12,o.tt||k),bu:D('M-80 -86Q-150 -130 -168 -70Q-140 -40 -84 -62Z',k)+D('M-140 -104Q-166 -100 -168 -70Q-150 -64 -138 -70Z',o.tt||b2),no:''}[o.tail||'lo'];
+ return g(id,E(0,2,96,12,'#000','opacity=".13"')+[0,1,2,3].map(j=>g(id+'q'+j,R(-11,0,22,62,9,j%2?k:b,o.ls||'')+R(-12,50,24,14,7,o.f||k),'transform="translate('+[-58,-34,36,60][j]+' -62)"')).join('')+g(id+'tl',tl)+g(id+'bd',E(0,-82,92,46,b)+E(6,-60,66,22,b2,'opacity=".75"')+(o.x||''))+g(id+'hd',(o.mane?C(0,0,56,o.mane)+[0,40,80,120,160,200,240,280,320].map(a=>C(50*cos(rad(a)),50*sin(rad(a)),15,o.mane)).join(''):'')+ear+C(0,0,o.hr||38,b)+(o.hx||'')+E(6,14,o.sw||20,o.sh||15,o.sn||b2)+E(8,6,7,5,'#2b2118')+C(-12,-8,5,'#2b2118')+C(24,-8,5,'#2b2118')+C(-10,-10,1.8,'#fff')+C(26,-10,1.8,'#fff')+Ln('M8 11V17M0 20Q8 26 16 20','#2b2118',3),'transform="translate(92 -122)"'))}
+function quadU(id,x,y,t,o){o=o||{};const s=o.s||1,f=o.f||1,w=o.w||0;mv(id,x,y-(w?Math.abs(sin(t*w))*7:0),o.r||0,s*f,s);for(let j=0;j<4;j++)at(id+'q'+j,'transform','translate('+[-58,-34,36,60][j]+' -62) rotate('+(w?F1(sin(t*w+(j%2?PI:0)+(j>1?.6:0))*28):0)+')');at(id+'hd','transform','translate(92 '+F1(-122+(o.hd||0)+sin(t*2.1+x)*2.5)+') rotate('+F1(o.hr||0)+')');at(id+'tl','transform','rotate('+F1(sin(t*3+x)*6)+' -84 -84)')}
+const stripes=(n,c)=>Array.from({length:n},(_,k)=>Ln('M'+(-66+k*24)+' -120Q'+(-58+k*24)+' -90 '+(-70+k*24)+' -56',c,7)).join('');
+const spots=(c)=>[[-60,-92],[-34,-104],[-6,-94],[24,-108],[52,-92],[-46,-72],[8,-72],[40,-74]].map(q=>C(q[0],q[1],9,'none','stroke="'+c+'" stroke-width="5"')).join('');
+/* 松鼠：原點在腳底中間，頭朝右 */
+const sq=(id)=>g(id,E(0,2,60,9,'#000','opacity=".13"')+g(id+'t',D('M-26 -14Q-84 -20 -84 -84Q-84 -146 -36 -142Q-8 -136 -14 -110Q-34 -112 -36 -90Q-34 -58 -8 -36Z','#a85a26')+D('M-36 -26Q-70 -40 -70 -84Q-70 -122 -44 -128','none','stroke="#e08a4a" stroke-width="9" stroke-linecap="round"'))+E(0,-34,34,36,'#c9743a')+E(8,-28,20,26,'#ffe8d0')+E(-6,-4,24,9,'#a85a26')+E(20,-3,16,7,'#a85a26')+D('M8 -88L4 -116L22 -98ZM34 -90L44 -114L46 -88Z','#a85a26')+E(26,-76,30,26,'#c9743a')+E(38,-68,16,12,'#ffe8d0')+C(28,-82,5.5,'#2b2118')+C(30,-84,2,'#fff')+E(51,-72,4,3,'#2b2118')+g(id+'n',C(0,0,9,'#c98a3a')+D('M-9 -2Q0 -14 9 -2Z','#7a4a1f'),'transform="translate(40 -44)"')+Ln('M14 -48Q26 -38 36 -44','#a85a26',9));
+const sqU=(id,x,y,t,s,f)=>{const h=Math.abs(sin(t*5+x));mv(id,x,y-h*9,0,s*f,s);at(id+'t','transform','rotate('+F1(sin(t*4+x)*5)+' -26 -14)');mv(id+'n',40,-44+sin(t*11)*2)};
+/* 鳥：原點在身體中心，頭朝右 */
+function bird(id,o){const c=o.c,w=o.w||c;return g(id,(o.tail===2?D('M-40 6L-190 40L-176 58L-34 26Z',o.tc||c)+D('M-40 0L-170 14L-160 30L-34 20Z',o.t2||'#fff'):D('M-44 4L-104 -6L-96 24L-36 26Z',o.tc||c))+(o.leg?L(-6,34,-8,34+o.leg,o.lc||'#e8a21a',5)+L(12,34,12,34+o.leg,o.lc||'#e8a21a',5):'')+E(0,8,o.bw||54,o.bh||36,c)+E(8,22,(o.bw||54)*.62,(o.bh||36)*.55,o.bb||'#fff','opacity=".9"')+(o.neck?Ln('M34 0Q58 -30 44 -60',c,20)+C(48,-70,24,o.hc||c):C(44,-24,28,o.hc||c))+g('',C(8,-4,5,'#2b2118')+C(10,-6,1.8,'#fff')+(o.ey?C(8,-4,9,'none','stroke="'+o.ey+'" stroke-width="4"'):'')+(o.bk==='big'?D('M22 -14Q84 -22 92 14Q56 14 24 14Z','#ff922b')+D('M70 -12Q90 -8 92 14Q80 14 74 12Z','#212529'):o.bk==='hook'?D('M22 -8Q46 -10 46 14Q38 6 22 8Z','#ffd43b'):o.bk==='flat'?E(36,4,18,8,'#ffa94d'):D('M20 -6L'+(o.bl||50)+' 0L20 8Z',o.bc||'#ffb000'))+(o.cr||''),'transform="translate('+(o.neck?'48 -70':'44 -24')+')"')+g(id+'w',D('M14 -8Q-30 -34 -70 -4Q-40 30 6 24Z',w)+(o.wx||'')))}
+function birdU(id,x,y,t,o){o=o||{};const s=o.s||1,f=o.f||1;mv(id,x,y+sin(t*1.8+x)*(o.b==null?5:o.b),o.r||0,s*f,s);at(id+'w','transform',o.fly?'translate(0 0) scale(1 '+F1((sin(t*(o.fly))*1.5)*10)/10+')':'')}
+const crab=(id,c)=>g(id,[0,1,2].map(k=>Ln('M-34 '+(6+k*8)+'Q-62 '+(k*10)+' -70 '+(24+k*8)+'M34 '+(6+k*8)+'Q62 '+(k*10)+' 70 '+(24+k*8),'#e8590c',7)).join('')+g(id+'c1',Ln('M-34 -4Q-60 -20 -62 -40','#e8590c',9)+D('M-62 -40Q-92 -50 -84 -84Q-66 -70 -62 -76Q-44 -58 -62 -40Z',c||'#ff922b'))+g(id+'c2',Ln('M34 -4Q56 -14 56 -28','#e8590c',9)+D('M56 -28Q72 -36 66 -54Q56 -46 52 -50Q42 -38 56 -28Z','#ff922b'))+E(0,6,44,30,c||'#ff922b')+Ln('M-12 -20V-40M12 -20V-40','#e8590c',5)+C(-12,-42,9,'#fff')+C(12,-42,9,'#fff')+C(-11,-42,4,'#2b2118')+C(13,-42,4,'#2b2118')+Ln('M-10 10Q0 18 10 10','#8a3a0a',4));
+const fishA=(id,c,c2,x)=>g(id,g(id+'t',D('M0 0L-44 -30Q-34 0 -44 30Z',c),'transform="translate(-54 0)"')+D('M-62 0Q-20 -44 40 -32Q76 -18 84 0Q76 20 40 32Q-20 44 -62 0Z',c)+D('M-50 6Q-10 34 40 28Q72 18 82 4Q20 12 -50 6Z',c2||'#fff','opacity=".8"')+D('M0 -36Q16 -62 36 -56L34 -32Z',c)+(x||'')+C(56,-8,7,'#fff')+C(58,-8,4,'#2b2118'));
+const fishU=(id,x,y,t,s,f,r)=>{mv(id,x,y+sin(t*2+x)*5,r||0,s*(f||1),s);at(id+'t','transform','translate(-54 0) scale('+F1((.8+sin(t*9+x)*.3)*10)/10+' 1)')};
+const mush=(x,y,s,c)=>g('',R(-10,-34,20,36,8,'#fff3d6')+D('M-34 -30Q-30 -70 0 -72Q30 -70 34 -30Z',c||'#e03131')+C(-14,-48,6,'#fff')+C(10,-56,7,'#fff')+C(18,-40,5,'#fff'),'transform="translate('+x+' '+y+') scale('+(s||1)+')"');
+const conif=(x,y,s,c)=>g('',R(-9,-40,18,44,4,'#8f5c2c')+[0,1,2].map(k=>D('M'+(-62+k*14)+' '+(-36-k*46)+'L0 '+(-130-k*44)+'L'+(62-k*14)+' '+(-36-k*46)+'Z',c||'#2f8f5b')).join(''),'transform="translate('+x+' '+y+') scale('+(s||1)+')"');
+const cactus=(x,y,s)=>g('',R(-22,-170,44,174,22,'#51a96b')+Ln('M-22 -70H-52V-112M22 -90H50V-134','#51a96b',26)+[-10,2,12].map(q=>L(q,-150,q,-10,'#3d8a55',3)).join('')+C(0,-174,10,'#ff8fab'),'transform="translate('+x+' '+y+') scale('+(s||1)+')"');
+const grass=(x,y,h,c)=>Ln('M'+x+' '+y+'q-6 -'+(h*.6)+' -14 -'+h+'M'+(x+8)+' '+y+'q2 -'+(h*.7)+' 0 -'+(h*1.15)+'M'+(x+16)+' '+y+'q8 -'+(h*.5)+' 16 -'+(h*.9),c||'#5fae4f',6);
+const cardG=(id,x,y,w,h,ti,c)=>'<g id="'+id+'" transform="translate('+x+' '+y+')">'+R(-w/2,-h/2,w,h,28,'#fff','stroke="'+(c||'#cfe8d5')+'" stroke-width="7"')+(ti?T(0,-h/2+52,ti,36):'');
+const xx=(id)=>g(id,Ln('M-60 -60L60 60M60 -60L-60 60','#e03131',22,'opacity=".9"'));
+const smoke=(id,n,c)=>g(id,Array.from({length:n},(_,k)=>C(0,0,22,c||'#868e96','id="'+id+k+'"')).join(''));
+const smokeU=(id,n,x,y,t,o)=>{o=o||{};for(let k=0;k<n;k++){const f=(t*(o.sp||.25)+k/n)%1;mv(id+k,x+sin(f*5+k)*14+f*(o.dx||40),y-f*(o.h||150),0,.5+f*(o.g||1.4));op(id+k,(1-f)*(o.a||.75))}};
+
+/* ================= 第三單元：寰宇永續護地球 ================= */
+const SC={};
+/* ---------- 太空中的地球 ---------- */
+SC.glb={d:{hx:800,hy:330,hs:2.6,pi:0,lt:0,gx:260,gy:730,gs:.95,gf:1,bx:1350,by:730,bs:.95,bf:-1,gm:'n',bm:'n',sk:0,ha:0},
+ v:()=>R(0,0,1600,900,0,'url(#spc)')+Array.from({length:44},(_,k)=>C((k*347)%1600,(k*191)%740,k%5===0?4:2.2,'#fff','opacity="'+(.35+k%4*.15)+'"')).join('')+g('fl',Array.from({length:6},(_,k)=>flower(0,0,['#ff8fab','#ffd43b','#b197fc','#ff922b','#69db7c','#74c0fc'][k]).replace('<g ','<g id="fw'+k+'" ')).join(''))+host('h')+
+  g('pi',C(0,0,150,'#4dabf7')+'<path id="pl" fill="#8fd06f"/>'+C(0,0,150,'none','stroke="#fff" stroke-width="7"')+T(26,56,'水 70%',44,'#0b3d78','class="pl"')+T(-62,-46,'陸地',32,'#1f5e2b','class="pl"')+T(-62,-10,'30%',32,'#1f5e2b','class="pl"'))+g('lt',R(-130,-84,260,168,12,'#fff','stroke="#ffd66b" stroke-width="6"')+D('M-130 -78L0 20L130 -78','none','stroke="#ffd66b" stroke-width="6"')+C(0,24,22,'#e03131')+T(0,34,'♥',28,'#fff','class="pl"'))+kid('g','g')+kid('b','b')+Ln('M740 420q-8 26 0 30q10 -4 0 -30','#74c0fc',7,'id="sw"'),
+ u(p,t){hostU('h',p,t);op('pi',p.pi);mv('pi',1200,300,0,p.pi);const a0=rad(-180),a1=rad(-72);d_('pl','M0 0L'+F1(150*cos(a0))+' '+F1(150*sin(a0))+'A150 150 0 0 1 '+F1(150*cos(a1))+' '+F1(150*sin(a1))+'Z');op('lt',p.lt);mv('lt',800,560,sin(t*2)*4,.9);kidU('g',p,t);kidU('b',p,t);op('sw',p.sk);for(let k=0;k<6;k++){op('fw'+k,p.ha);mv('fw'+k,800+cos(t*.6+k)*240,330+sin(t*.6+k)*210,t*40,2.2)}}};
+/* ---------- 生態系是什麼 ---------- */
+SC.sys={d:{k:0,s:0,hx:180,hy:180,hs:1,cu:0},
+ v:()=>R(0,0,1600,900,0,'url(#sky)')+cloud(420,120,1)+C(1400,130,70,'url(#sun)','id="sn"')+D('M0 470Q400 400 800 460T1600 440V900H0Z','url(#grs)')+D('M380 560Q520 500 800 510Q1140 500 1240 580Q1300 720 1000 760Q620 780 460 730Q320 650 380 560Z','url(#sea)')+D('M380 560Q520 500 800 510Q1140 500 1240 580Q1160 540 800 546Q480 550 380 560Z','#a5dcf5')+tree(210,560,.9)+tree(1420,560,1)+[420,460,1180,1220].map(x=>grass(x,570,70,'#3f9142')).join('')+
+  fishA('f1','#ff922b')+fishA('f2','#ffd43b')+bird('du',{c:'#fff',bk:'flat',leg:0,tail:0})+quad('de',{b:'#c98a5a',k:'#a8703a',ear:'pt',tail:'sh'})+g('bg',C(0,0,9,'#f03e3e')+E(-12,-8,12,6,'#fff','opacity=".8"')+E(12,-8,12,6,'#fff','opacity=".8"'))+
+  [['陽光',1400,250,'#e67700'],['空氣',900,250,'#1c7ed6'],['水',820,640,'#0b7285'],['溫度',1200,330,'#c2255c']].map((q,k)=>tag('v'+k,q[1],q[2],q[0],q[3],38)).join('')+tag('n1',760,420,'生物群集','#2b8a3e',38)+tag('n2',540,300,'生存的環境','#1c7ed6',38)+[0,1].map(k=>Ln('','#f08c00',9,'id="cy'+k+'"')+D('M0 -16L26 0L0 16Z','#f08c00','id="ca'+k+'"')).join('')+host('h'),
+ u(p,t){fishU('f1',620+sin(t*.6)*110,640,t,.7,cos(t*.6)>0?1:-1);fishU('f2',1000+cos(t*.5)*110,690,t,.6,sin(t*.5)>0?-1:1);birdU('du',820+sin(t*.4)*60,516,t,{s:.8});quadU('de',1330+sin(t*.2)*20,640,t,{s:.9,f:-1});mv('bg',500+sin(t*2)*60,470+cos(t*3)*30);for(let k=0;k<4;k++)op('v'+k,p.k>k+.5?1:0);op('n1',p.s);op('n2',p.s);const c=p.cu;[0,1].forEach(k=>{op('cy'+k,c);op('ca'+k,c)});d_('cy0','M620 270Q760 280 780 370');mv('ca0',780,372,85);d_('cy1','M640 420Q520 410 500 350');mv('ca1',498,348,-105);hostU('h',p,t)}};
+/* ---------- 海洋 ---------- */
+const kelp=(x,y,h)=>[0,1,2].map(k=>Ln('M'+(x+k*22)+' '+y+'q-18 -'+(h*.25)+' 0 -'+(h*.5)+'t0 -'+(h*(.42+k*.08)),['#2f9e44','#37b24d','#2b8a3e'][k],12)).join('');
+const DOL=id=>g(id,D('M-150 10Q-90 -66 20 -58Q90 -52 128 -12Q170 -8 176 6Q160 20 124 18Q60 58 -40 40Q-110 34 -150 10Z','#5c9fd6')+D('M124 18Q60 58 -40 40Q-100 34 -140 14Q-40 26 60 18Q100 14 176 6Q160 20 124 18Z','#dff1ff')+D('M-10 -56Q-26 -106 -70 -112Q-58 -80 -60 -50Z','#5c9fd6')+D('M20 34Q0 80 -40 92Q-36 60 -20 34Z','#5c9fd6')+g(id+'t',D('M6 0Q-50 -46 -76 -42Q-60 -10 -64 0Q-60 14 -72 44Q-46 44 6 8Z','#5c9fd6'),'transform="translate(-140 10)"')+C(100,-14,7,'#212529')+C(102,-16,2.5,'#fff'));
+SC.oce={d:{k:0,dx:300,hx:180,hy:160,hs:1,s:0},
+ v:()=>R(0,0,1600,130,0,'url(#sky)')+R(0,120,1600,780,0,'url(#sea)')+R(0,440,1600,460,0,'url(#deep)','opacity=".75"')+D('M0 120Q100 100 200 120T400 120T600 120T800 120T1000 120T1200 120T1400 120T1600 120V146H0Z','#c5ecfb')+D('M0 740Q400 680 800 730T1600 700V900H0Z','#d8c48f')+kelp(120,740,190)+kelp(1420,720,220)+g('',C(0,0,52,'#ff8787')+[0,60,120,180,240,300].map(a=>Ln('M'+30*cos(rad(a))+' '+30*sin(rad(a))+'L'+76*cos(rad(a))+' '+76*sin(rad(a)),'#ff8787',18)).join(''),'transform="translate(620 730) scale(.7 .5)"')+
+  Array.from({length:16},(_,k)=>C(0,0,3+k%3*1.6,['#d3f9d8','#fff3bf','#ffdeeb'][k%3],'id="pk'+k+'"')).join('')+fishA('f0','#ff922b')+fishA('f1','#ffd43b')+fishA('f2','#4dabf7','#d0ebff')+fishA('f3','#ff922b')+DOL('dl')+g('jl',D('M-50 0Q-50 -64 0 -66Q50 -64 50 0Q30 -10 16 0Q0 -10 -16 0Q-30 -10 -50 0Z','#f783ac','opacity=".85"')+[-30,-10,10,30].map(x=>Ln('M'+x+' 0q-12 26 0 50t0 44','#fbb6ce',6)).join(''))+tag('t1',600,250,'鹹水，深度和水溫變化大','#1c7ed6',36)+tag('t2',0,0,'浮游生物','#2b8a3e',32)+tag('t3',0,0,'瓶鼻海豚','#1c7ed6',32)+tag('t4',250,540,'藻類','#2b8a3e',32)+host('h'),
+ u(p,t){for(let k=0;k<16;k++)mv('pk'+k,1010+(k*53)%420+sin(t*.8+k)*12,240+(k*37)%170+cos(t*.9+k)*10);const e=Math.min(1,p.dx/900);[0,1,2,3].forEach(k=>fishU('f'+k,(p.k>=2?1180:900)+k*70+sin(t*.7+k)*30,470+(k%2)*70,t,.72,p.k>=2?1:-1));mv('dl',p.dx+sin(t*.8)*20,390+sin(t*1.6)*20,sin(t*1.6+1)*5,1.15);mv('dlt',-140,10,sin(t*7)*12);mv('jl',1450,430+sin(t)*30,0,.9,.9+sin(t*3)*.08);op('t1',p.s);op('t2',p.k===1?1:0);op('t4',p.k===1?1:0);mv('t2',1210,210);op('t3',p.k>=2?1:0);mv('t3',p.dx,270);hostU('h',p,t)}};
+/* ---------- 河口 ---------- */
+SC.est={d:{td:1,k:0,hx:180,hy:170,hs:1,s:0},
+ v:()=>R(0,0,1600,900,0,'url(#sky)')+cloud(520,110,.9)+D('M0 300Q200 240 420 300T800 310Q960 350 1100 430V600H0Z','#8fc97a')+D('M620 306Q640 400 480 470Q380 520 300 640H1600V430H1100Q800 420 664 306Z','#74c0fc')+D('M1010 426H1600V900H1200Z','url(#sea)')+D('M0 560Q500 500 1000 580T1600 640V900H0Z','#b59a78')+Array.from({length:12},(_,k)=>E(100+k*120,690+(k%3)*28,26,8,'#9c8160')).join('')+
+  [0,1,2].map(k=>E(520+k*250,700+(k%2)*24,46,16,'#7a6248')).join('')+[0,1,2].map(k=>crab('c'+k)).join('')+[0,1,2].map(k=>E(520+k*250,712+(k%2)*24,50,13,'#b59a78')).join('')+
+  g('mg',[0,1].map(q=>g('',[-50,-24,0,24,50].map(x=>Ln('M0 -120Q'+x+' -80 '+(x*1.4)+' 0','#7a5a3a',9)).join('')+C(0,-180,60,'#4f9d5d')+C(-50,-146,42,'#5fae6a')+C(50,-146,42,'#5fae6a'),'transform="translate('+(1240+q*200)+' '+(690+q*20)+')"')).join(''))+R(0,0,1600,900,0,'#4dabf7','id="tw" opacity=".55"')+D('','#d0ebff','id="tl"')+bird('eg',{c:'#fff',bk:'pt',bl:64,neck:1,leg:80,lc:'#495057',bc:'#f59f00',tail:0})+arr('a1','#51cf66')+arr('a2','#1c7ed6')+tag('t1',420,430,'河流的淡水','#2b8a3e',34)+tag('t2',1250,470,'海洋的鹹水','#1c7ed6',34)+tag('t3',0,0,'招潮蟹','#d9480f',34)+host('h'),
+ u(p,t){const w=mix(760,560,p.td)+sin(t*1.5)*4;at('tw','y',F1(w));d_('tl','M0 '+F1(w)+'Q100 '+F1(w-10)+' 200 '+F1(w)+'T400 '+F1(w)+'T600 '+F1(w)+'T800 '+F1(w)+'T1000 '+F1(w)+'T1200 '+F1(w)+'T1400 '+F1(w)+'T1600 '+F1(w)+'V'+F1(w+10)+'H0Z');for(let k=0;k<3;k++){const up=1-Math.min(1,Math.max(0,p.td*1.3));mv('c'+k,520+k*250+(up>.9?sin(t*1.2+k*2)*46:0),(700+(k%2)*24)+(1-up)*60-up*22,0,.9*up+.1);op('c'+k,up>.05?1:0);at('c'+k+'c1','transform','rotate('+F1(up>.9?sin(t*4+k)*12:0)+' -34 -4)')}birdU('eg',300,540,t,{s:1,b:0});op('t1',p.s);op('t2',p.s);op('a1',p.s);op('a2',p.s);arrow('a1',560,470,14,100+sin(t*4)*10,20);arrow('a2',1100,520,184,100+sin(t*4)*10,20);op('a1',p.s);op('a2',p.s);op('t3',p.k);mv('t3',770,600);hostU('h',p,t)}};
+/* ---------- 溪流 ---------- */
+SC.riv={d:{x:1080,hot:0,k:0,s:0,hx:180,hy:170,hs:1},
+ v:()=>R(0,0,1600,900,0,'url(#sky)')+D('M0 330L260 130L480 330L700 170L960 340L1240 200L1600 360V500H0Z','#7fb3a0')+D('M260 130L200 178L240 170L268 196L300 172L322 186Z','#fff')+conif(120,420,1)+conif(330,410,.8)+conif(1300,420,1.05)+conif(1480,430,.9)+R(0,480,1600,130,0,'#7fb3a0')+D('M0 400Q300 380 560 440T1100 500T1600 560V900H0Z','url(#sea)')+'<linearGradient id="hotg" x1="0" y1="0" x2="1" y2="0"><stop offset=".3" stop-color="#ff6b6b" stop-opacity="0"/><stop offset="1" stop-color="#ff6b6b"/></linearGradient>'+D('M0 400Q300 380 560 440T1100 500T1600 560V900H0Z','url(#hotg)','id="ht" opacity="0"')+D('M0 760Q400 720 800 770T1600 760V900H0Z','#a8a29a')+[[200,740,90,46],[520,770,120,50],[930,760,100,52],[1330,770,130,60],[700,520,70,34],[1200,600,64,30]].map(q=>E(q[0],q[1],q[2],q[3],'#8d99a6')+E(q[0]-14,q[1]-12,q[2]*.6,q[3]*.4,'#b4bec9')).join('')+[0,1,2,3,4,5].map(k=>Ln('M0 0q30 -14 60 0t60 0','#e7f5ff',7,'id="rv'+k+'"')).join('')+
+  g('ins',[0,1,2].map(k=>g('n'+k,E(0,0,18,7,'#5c4a32')+[-8,0,8].map(x=>L(x,4,x-4,16,'#5c4a32',3)).join('')+Ln('M-18 0L-34 -8M-18 0L-36 4','#5c4a32',3))).join(''))+fishA('sm','#6d8a5a','#f8f3dc',[-40,-18,4,26].map(x=>E(x,2,8,13,'#3f5a35','opacity=".7"')).join(''))+tag('t1',0,0,'櫻花鉤吻鮭','#2b8a3e',34)+tag('t2',420,690,'水溫比較低','#1c7ed6',34)+tag('t3',1290,690,'水溫變高','#e03131',34)+tag('t4',800,250,'水流有快有慢，水溫各不同','#1c7ed6',36)+host('h'),
+ u(p,t){at('ht','opacity',F1(p.hot*8)/10);for(let k=0;k<6;k++)mv('rv'+k,(k*290+t*170)%1800-120,480+(k%3)*80+((k*290+t*170)%1800)*.06);fishU('sm',p.x+sin(t*1.3)*12,600,t,1.15,-1);for(let k=0;k<3;k++){mv('n'+k,p.x-190-k*60+sin(t*2+k)*10,560+k*34+cos(t*2+k)*8);op('n'+k,p.k===1?(1-(((t*.35)%1)>.86-k*.02&&k===0?1:0)):0)}op('t1',p.k>=1?1:0);mv('t1',p.x,520);op('t2',p.hot);op('t3',p.hot);op('t4',p.s);hostU('h',p,t)}};
+/* ---------- 凍原 ---------- */
+SC.tun={d:{k:0,sn:1,hx:180,hy:170,hs:1,fx:1080,s:0},
+ v:()=>R(0,0,1600,900,0,'#cfe8f7')+D('M0 300L300 170L560 310L860 190L1180 320L1600 210V520H0Z','#b5cfe0')+D('M0 430Q400 390 800 430T1600 420V900H0Z','#a3835c')+[[160,620],[340,660],[1300,640],[1480,600],[860,600]].map(q=>E(q[0],q[1],40,14,'#9bbf6b')+E(q[0]+30,q[1]+8,28,10,'#c9b458')).join('')+D('','#fff','id="sno"')+E(620,664,120,54,'#e7f5ff','id="hol"')+quad('lm',{b:'#c9945a',k:'#9c6b38',b2:'#fff3e0',ear:'rd',tail:'sh',hr:40})+D('','#fff','id="snf"','')+quad('fx',{b:'#f8fbfd',k:'#dbe6ee',b2:'#fff',ear:'pt',tail:'bu',f:'#adb5bd'})+quad('mx',{b:'#6b4a30',k:'#4d3420',b2:'#a88763',ear:'rd',tail:'sh',x:D('M-88 -80Q-90 -30 -80 -20Q-60 -34 -40 -18Q-16 -34 6 -18Q30 -34 54 -20Q74 -34 88 -30Q92 -60 86 -80Z','#6b4a30')})+Array.from({length:14},(_,k)=>C(0,0,5+k%3*2,'#fff','id="sf'+k+'"')).join('')+tag('t1',900,250,'常年低溫，夏季很短','#1c7ed6',36)+tag('t2',560,572,'旅鼠住在雪層裡','#a5601f',34)+tag('t3',820,548,'地衣、蘚苔','#5c940d',34)+tag('t4',1230,430,'厚厚的皮毛','#495057',34)+host('h'),
+ u(p,t){const y=mix(690,500,p.sn);d_('sno','M0 '+F1(y)+'Q400 '+F1(y-40)+' 800 '+F1(y)+'T1600 '+F1(y-20)+'V900H0Z');d_('snf','');op('hol',p.sn>.5?1:0);quadU('lm',610,700,t,{s:.62,w:p.sn<.5?14:0});quadU('fx',p.fx,p.sn>.5?590:700,t,{s:1.05,f:-1,w:p.k===3?10:0,hd:p.k===3?18:0});quadU('mx',1370,p.sn>.5?600:690,t,{s:1.15,f:-1,hd:p.k===1?52:0,hr:p.k===1?20:0});for(let k=0;k<14;k++){const f=(t*.1+k*.071)%1;mv('sf'+k,(k*127+f*160)%1600,f*620);op('sf'+k,p.sn)}op('t1',p.s);op('t2',p.k>=2?1:0);op('t3',p.k===1?1:0);op('t4',p.k===1?1:0);hostU('h',p,t)}};
+/* ---------- 沙漠 ---------- */
+SC.des={d:{n:0,k:0,hx:180,hy:170,hs:1},
+ v:()=>R(0,0,1600,900,0,'#ffe8b8')+R(0,0,1600,900,0,'url(#nite)','id="ngt"')+Array.from({length:22},(_,k)=>C((k*347)%1600,(k*113)%360,3,'#fff','id="s'+k+'"')).join('')+C(0,0,70,'url(#sun)','id="sun1"')+g('mo',C(0,0,52,'#ffe8a3')+C(20,-12,44,'#27336b'))+D('M0 500Q300 400 640 490T1200 470T1600 500V900H0Z','#f0b865')+D('M0 620Q500 540 900 630T1600 610V900H0Z','#e3a24f')+R(0,440,1600,460,0,'#1b2559','id="ngd" opacity="0"')+cactus(420,690,1.35)+cactus(1280,650,1.1)+cactus(1450,700,.8)+E(850,704,120,44,'#a86f2c')+quad('fn',{b:'#f2c98a',k:'#d9a45c',b2:'#fff',ear:'lg',tail:'bu',hr:34})+D('M610 900Q660 706 850 702Q1040 706 1090 900Z','#e9ad5c')+g('dr',[0,1,2,3].map(k=>D('M0 -14Q12 4 0 12Q-12 4 0 -14Z','#4dabf7','id="wd'+k+'"')).join(''))+tag('t1',420,400,'植物能保存水分','#2b8a3e',34)+tag('t2',860,520,'躲在洞裡','#a5601f',34)+tag('t3',1040,520,'晚上才出來活動','#5f3dc4',34)+tag('t4',900,240,'雨量少、日照強、晝夜溫差大','#e8590c',36)+host('h'),
+ u(p,t){op('ngt',p.n);op('ngd',p.n*.42);for(let k=0;k<22;k++)op('s'+k,p.n);mv('sun1',1300,mix(160,620,p.n));op('sun1',1-p.n);mv('mo',1300,mix(520,150,p.n));op('mo',p.n);const out=Math.max(0,(p.n-.5)*2);quadU('fn',850+out*330+(out>=1?sin(t*.8)*90:0),mix(772,722,out),t,{s:.86,w:out>=1?9:0,f:out>=1&&cos(t*.8)<0?-1:1});for(let k=0;k<4;k++){const f=(t*.4+k/4)%1;op('wd'+k,p.k===1?1-Math.abs(f-.5)*2:0);mv('wd'+k,420+sin(k*2)*14,680-f*200)}op('t1',p.k===1?1:0);op('t2',p.k===2?1:0);op('t3',p.k===3?1:0);op('t4',p.k===0?1:0);hostU('h',p,t)}};
+/* ---------- 草原 ---------- */
+SC.gra={d:{w:0,k:0,zx:900,lx:-200,hx:180,hy:170,hs:1},
+ v:()=>R(0,0,1600,900,0,'url(#dusk)')+C(1330,170,70,'url(#sun)')+D('M0 480H1600V900H0Z','#d9b65a')+R(0,480,1600,420,0,'#7ec25f','id="gn" opacity="0"')+g('',R(-10,-150,20,154,6,'#8a5a33')+E(0,-160,150,34,'#7da24a')+E(-60,-180,80,26,'#8fb45a'),'transform="translate(1340 560)"')+[0,1,2,3,4,5].map(k=>L(0,0,-10,34,'#4dabf7',6,'id="rn'+k+'"')).join('')+quad('z0',{b:'#fff',k:'#343a40',b2:'#fff',ear:'pt',tail:'lo',x:stripes(6,'#343a40'),sn:'#495057',f:'#343a40'})+quad('z1',{b:'#fff',k:'#343a40',b2:'#fff',ear:'pt',tail:'lo',x:stripes(6,'#343a40'),sn:'#495057',f:'#343a40'})+quad('li',{b:'#f0b65a',k:'#d9963a',b2:'#ffe8bf',ear:'rd',tail:'lo',mane:'#a8611f',tt:'#a8611f'})+Array.from({length:18},(_,k)=>g('gs'+k,grass(0,0,80+k%3*20,k%2?'#b8963a':'#c9a646'))).join('')+tag('t1',800,250,'有明顯的乾季和雨季，草最多','#5c940d',36)+tag('t2',700,250,'看得遠、聽得清楚，又跑得快','#d9480f',36)+host('h'),
+ u(p,t){at('gn','opacity',F1(p.w*8)/10);for(let k=0;k<6;k++){const f=(t*1.4+k*.17)%1;op('rn'+k,p.w>.5?1:0);mv('rn'+k,200+k*230,60+f*420)}const r=p.k===2;quadU('z0',p.zx,690,t,{s:1.05,w:r?20:0,hd:p.k===1?40:0});quadU('z1',p.zx+230,650,t,{s:.95,w:r?21:0});quadU('li',p.lx,700,t,{s:1.1,w:r?19:0});for(let k=0;k<18;k++)mv('gs'+k,30+k*92,770,sin(t*1.6+k)*5);op('t1',p.k===1?1:0);op('t2',r?1:0);hostU('h',p,t)}};
+/* ---------- 森林 ---------- */
+SC.fst={d:{k:0,hx:180,hy:170,hs:1},
+ v:()=>g('typ',[['針葉林','#d0ebff',(x)=>conif(x-110,560,1.3,'#2f7a5b')+conif(x,580,1.6,'#2b8a5a')+conif(x+120,560,1.3,'#2f7a5b')],['落葉闊葉林','#fff3bf',(x)=>tree(x-90,570,1.05,'#f08c3a')+tree(x+90,590,1.2,'#e8a33a')],['常綠闊葉林','#d3f9d8',(x)=>tree(x-90,570,1.05,'#3f9d52')+tree(x+90,590,1.2,'#2f8f45')]].map((q,k)=>R(40+k*515,190,490,520,30,q[1])+R(40+k*515,560,490,150,30,'#a6c66a')+g('ty'+k,q[2](285+k*515)+T(285+k*515,670,q[0],42))).join(''))+
+  g('rf',R(0,0,1600,900,0,'#2f7d52')+Array.from({length:9},(_,k)=>C(k*200,60+(k%2)*40,150,k%2?'#2b8a4e':'#38a35c')).join('')+[150,520,1050,1430].map((x,k)=>R(x-26,120,52,640,10,'#6b4a30')).join('')+D('M0 700Q400 660 800 700T1600 690V900H0Z','#5c4a2a')+Array.from({length:8},(_,k)=>D('M0 0Q-90 -30 -140 -130Q-20 -120 0 0Z',k%2?'#51cf66':'#40c057','id="lf'+k+'"')).join('')+R(480,330,520,24,10,'#6b4a30')+Ln('M520 300Q780 260 1050 300','#6b4a30',18)+
+   g('sl',Ln('M-60 -80V0M60 -80V0','#a88763',22)+E(0,20,84,50,'#a88763')+C(-70,34,36,'#c9ac84')+E(-76,40,26,18,'#f1dfc3')+C(-86,30,5,'#2b2118')+C(-60,30,5,'#2b2118')+Ln('M-84 46Q-74 54 -62 46','#2b2118',4)+E(-90,34,13,7,'#8a6a4a','transform="rotate(-35 -90 34)"')+E(-58,34,13,7,'#8a6a4a','transform="rotate(35 -58 34)"')+C(-86,30,5,'#2b2118')+C(-61,30,5,'#2b2118'))+bird('tc',{c:'#212529',bb:'#fff',bk:'big',hc:'#212529',tail:0,ey:'#4dabf7'})+quad('jg',{b:'#f2b24a',k:'#d98f2a',b2:'#fff3d6',ear:'rd',tail:'lo',x:spots('#5c3310')})+quad('tp',{b:'#343a40',k:'#212529',b2:'#343a40',ear:'rd',tail:'no',x:E(-20,-86,58,46,'#f1f3f5'),sn:'#495057',sw:18,sh:26}))+[0,1,2,3,4,5,6].map(k=>L(0,0,-6,30,'#a5d8ff',5,'id="rr'+k+'"')).join('')+tag('t0',800,130,'森林：樹木占的空間最大','#2b8a3e',38)+tag('t1',800,120,'熱帶雨林：溫暖潮溼、雨量多','#2b8a3e',38)+tag('n1',780,470,'樹獺','#7a5a3a',32)+tag('n2',1060,190,'巨嘴鳥','#e8590c',32)+tag('n3',0,0,'美洲豹','#a5601f',32)+tag('n4',0,0,'馬來貘','#343a40',32)+host('h'),
+ u(p,t){const r=p.k>=2;op('typ',r?0:1);op('rf',r?1:0);[0,1,2].forEach(k=>mv('ty'+k,0,0));op('t0',p.k<2?1:0);op('t1',r?1:0);for(let k=0;k<8;k++)mv('lf'+k,60+k*215,770-(k%2)*10,k*20-40+sin(t+k)*4,.9);mv('sl',780+sin(t*.4)*30,372,sin(t*.8)*2);birdU('tc',1050,262,t,{s:.8,b:2,f:-1});quadU('jg',360+sin(t*.35)*40,730,t,{s:1.05,w:4});quadU('tp',1230,726,t,{s:1.1,f:-1});for(let k=0;k<7;k++){const f=(t*1.5+k*.15)%1;op('rr'+k,r?.8:0);mv('rr'+k,100+k*230,f*700)}['n1','n2','n3','n4'].forEach(z=>op(z,p.k===3?1:0));mv('n3',300,548);mv('n4',1300,540);hostU('h',p,t)}};
+/* ---------- 食物關係 ---------- */
+SC.web={d:{hw:1,sq:2,tr:5,k:0,hx:800,hy:170,hs:1,s:0},
+ v:()=>R(0,0,1600,900,0,'url(#sky)')+cloud(300,110,1)+cloud(1300,120,.9)+D('M0 560Q400 510 800 560T1600 550V900H0Z','url(#grs)')+[0,1,2,3,4].map(k=>g('tr'+k,R(-20,-170,40,176,8,'#8a5a33')+g('lv'+k,C(0,-250,96,'#57ad5a')+C(-66,-196,66,'#66bd68')+C(66,-196,66,'#66bd68')+[[-40,-250],[30,-280],[60,-210],[-70,-200]].map(q=>C(q[0],q[1],9,'#c98a3a')).join(''))+Ln('M0 -170L-60 -250M0 -150L56 -230M-10 -190L10 -290','#8a5a33',9,'id="br'+k+'"')+[0,1,2].map(j=>D('M-20 '+(-60-j*36)+'l24 -8l-6 20Z','#f1dfc3','id="bt'+k+j+'"')).join(''))).join('')+[0,1,2,3,4,5].map(k=>sq('s'+k)).join('')+bird('hw',{c:'#8a5a33',bb:'#f1dfc3',bk:'hook',tail:0,w:'#6b4423',hc:'#8a5a33'})+mush(860,740,1,'#e03131')+mush(920,746,.75,'#f08c00')+E(780,744,60,10,'#8a5a33','opacity=".5"')+
+  tag('t1',240,690,'植物：生產者','#2b8a3e',36)+tag('t2',640,556,'吃植物或動物：消費者','#d9480f',36)+tag('t3',960,628,'蕈類：分解者','#7048e8',36)+host('h'),
+ u(p,t){const X=[220,520,1100,1360,1560];for(let k=0;k<5;k++){const on=k<Math.round(p.tr+.01)?1:0,h=Math.max(0,Math.min(1,p.tr-k));mv('tr'+k,X[k],680+(k%2)*24,0,1);op('lv'+k,h);op('br'+k,1-h);for(let j=0;j<3;j++)op('bt'+k+j,p.tr<4?1:0)}const n=Math.round(p.sq);for(let k=0;k<6;k++){op('s'+k,k<n?1:0);sqU('s'+k,[640,1240,390,1010,1470,120][k]+sin(t*.5+k*2)*46,[724,736,742,728,738,736][k],t,.95,cos(t*.5+k*2)>0?1:-1)}op('hw',p.hw);birdU('hw',760+sin(t*.6)*280,330+cos(t*1.2)*30,t,{s:1.25,f:cos(t*.6)>0?1:-1,fly:5});op('t1',p.s);op('t2',p.s>1?1:0);op('t3',p.s>2?1:0);op('t1',p.s>0?1:0);hostU('h',p,t)}};
+/* ---------- 臺灣 ---------- */
+SC.twn={d:{k:0,hx:170,hy:170,hs:1},
+ v:()=>R(0,0,1600,900,0,'url(#sea)')+[0,1,2,3,4,5,6,7].map(k=>Ln('M0 0q24 -14 48 0t48 0','#a5dcf5',6,'id="wv'+k+'"')).join('')+D('M860 60Q960 90 930 220Q900 420 830 560Q800 690 770 730Q740 700 720 600Q650 460 700 300Q740 110 860 60Z','#8fd06f','stroke="#f4e3b0" stroke-width="16"')+[[850,190],[836,290],[820,390],[800,490]].map((q,k)=>D('M'+(q[0]-46)+' '+(q[1]+44)+'L'+q[0]+' '+(q[1]-34)+'L'+(q[0]+46)+' '+(q[1]+44)+'Z','#5a8f5a')+D('M'+(q[0]-15)+' '+(q[1]-8)+'L'+q[0]+' '+(q[1]-34)+'L'+(q[0]+15)+' '+(q[1]-8)+'L'+q[0]+' '+(q[1]-16)+'Z','#fff')).join('')+
+  g('c1',DOL('dl')+tag('',0,120,'東部外海：海豚、鯨魚','#1c7ed6',34))+g('c2',R(-190,-120,380,240,28,'#fff','stroke="#8d6e4a" stroke-width="7"')+R(-178,30,356,76,10,'#b59a78')+[-24,-8,8,24].map(x=>Ln('M-70 -20Q'+(-70+x)+' 10 '+(-70+x*1.8)+' 50','#7a5a3a',7)).join('')+C(-70,-50,44,'#4f9d5d')+C(-104,-30,28,'#5fae6a')+C(-36,-30,28,'#5fae6a')+crab('ck')+T(0,96,'西部河口：海茄苳',32,'#fff','class="pl"'))+g('c3',R(-190,-120,380,240,28,'#fff','stroke="#1c7ed6" stroke-width="7"')+R(-178,-108,356,150,20,'#a5d8ff')+[[-120,20],[130,24]].map(q=>E(q[0],q[1],40,20,'#8d99a6')).join('')+fishA('kf','#7d8a94','#f1f3f5')+T(0,92,'溪流：苦花',34))+g('c4',R(-190,-120,380,240,28,'#fff','stroke="#7048e8" stroke-width="7"')+D('M-178 40L-60 -70L40 10L110 -40L178 40Z','#8d99a6')+[[-70,30],[0,36],[70,30]].map(q=>g('',[0,72,144,216,288].map(a=>E(0,-15,10,15,'#fff','stroke="#f8a5c2" stroke-width="3" transform="rotate('+a+')"')).join('')+C(0,0,9,'#ffd43b'),'transform="translate('+q[0]+' '+q[1]+')"')).join('')+T(0,96,'高山：玉山薔薇',34))+
+  g('c5',R(-190,-120,380,240,28,'#fff','stroke="#343a40" stroke-width="7"')+R(-178,40,356,26,8,'#a6dd7c')+quad('br',{b:'#343a40',k:'#212529',b2:'#343a40',ear:'rd',tail:'sh',sn:'#b08968',x:Ln('M50 -96L70 -70L92 -96','#fff',9)})+T(0,102,'森林：臺灣黑熊',34))+[0,1,2,3,4].map(k=>L(0,0,1,1,'#fff',5,'id="ln'+k+'" stroke-dasharray="4 14"')).join('')+host('h'),
+ u(p,t){for(let k=0;k<8;k++){mv('wv'+k,[80,320,120,460,1130,1380,1180,1460][k]+sin(t+k)*16,[420,540,660,720,200,470,680,640][k])}const c=(id,k,x,y)=>{const on=p.k===k||p.k===9;op(id,on?1:0);mv(id,x,y,0,p.k===9?.82:1.1)};c('c1',1,1250,330);mv('dlt',-140,10,sin(t*7)*12);c('c2',2,p.k===9?380:430,p.k===9?400:430);mv('ck',90+sin(t*1.4)*30,40,0,.66);c('c3',3,p.k===9?380:420,p.k===9?640:420);fishU('kf',10+sin(t)*40,-20,t,.8,1);c('c4',4,p.k===9?1230:1220,p.k===9?600:300);c('c5',5,p.k===9?520:1220,p.k===9?170:440);quadU('br',sin(t*.7)*30-10,54,t,{s:.95,w:5});for(let k=0;k<5;k++)op('ln'+k,0);hostU('h',p,t)}};
+const SCRIPTS={};
+SCRIPTS.eco1=[
+{sc:'glb',w:'h',m:'ex',t:'嗨！我是地球寶寶。我寫了一封信，想帶你看看我身上住了誰。',p:{lt:1},fx:'pop'},
+{w:'h',t:'我的表面大約有 70% 是水、30% 是陸地，所以分成水域和陸域兩大生態系。',p:{hx:640,pi:1,lt:0},d:900,fx:'pop'},
+{sc:'sys',w:'g',m:'q',t:'生態系是什麼呢？'},
+{w:'h',t:'一群生物，加上牠們生存的環境，就組成一個生態系。',p:{s:1},fx:'pop'},
+{w:'h',t:'生物和環境互相影響，達到自給自足的平衡。',p:{cu:1}},
+{w:'h',t:'陽光、空氣、水和溫度，都會影響生態系。',p:{cu:0,s:0,k:1},d:0,seq:[[700,{k:2},0,null,null,'pop'],[1300,{k:3},0,null,null,'pop'],[1900,{k:4},0,null,null,'pop']]},
+{q:[['下面哪一個可以算是一個生態系？',['池塘裡的生物和它的環境','一隻魚','一顆石頭','一杯開水'],'要有生物，也要有牠們生存的環境。'],
+ ['地球表面占比較多的是什麼？',['水','陸地','一樣多','冰淇淋'],'水大約占 70%，陸地大約占 30%。'],
+ ['同樣的兩盆花，一盆放窗邊，一盆放在暗暗的櫃子裡，後來長得不一樣。是哪一個環境因素造成的？',['陽光','花盆的顏色','種花的人','花的名字'],'植物需要陽光，陽光是重要的環境因素。']]},
+{sc:'oce',w:'h',t:'先到水域！海洋是鹹水，不同的地方，深度、水溫和鹽分差很多。',p:{s:1}},
+{w:'g',t:'有好小的浮游生物，還有藻類和魚。',p:{k:1,s:0},d:0},
+{w:'h',t:'瓶鼻海豚會追捕小魚、魷魚和章魚。有些地區的海豚，還會隨季節遷徙。',p:{k:2,dx:760},d:3200},
+{sc:'est',w:'h',t:'河流的淡水和海洋的鹹水交會，就是河口。鹽分一直在變，養分也很多。',p:{s:1}},
+{w:'g',t:'漲潮時，招潮蟹躲進洞裡；退潮了，牠們才出來吃藻類。',p:{s:0,k:1},d:0,seq:[[1800,{td:0},2400]]},
+{sc:'riv',w:'h',t:'溪流和湖泊是淡水生態系。水流有快有慢，水溫也不一樣。',p:{s:1}},
+{w:'h',t:'櫻花鉤吻鮭吃水生昆蟲。水溫太高，牠就游到比較冷的河段。',p:{k:1,s:0},d:0,seq:[[2200,{hot:1,k:2},900],[2900,{x:420},2600]]},
+{q:[['想看招潮蟹在外面覓食，應該什麼時候去河口？',['退潮時','漲潮時','下大雨時','什麼時候都看不到'],'漲潮時牠們躲在洞穴裡。'],
+ ['河口的水，鹹度為什麼常常改變？',['淡水和鹹水在這裡混合','因為魚在喝水','因為有人加鹽','因為沒有陽光'],'河水和海水交會，漲退潮時比例會變。'],
+ ['夏天溪水變熱，櫻花鉤吻鮭會怎麼辦？',['游到水溫較低的河段','跳到陸地上','游進海裡','躲進沙子裡'],'牠喜歡低溫的水。']]},
+{sc:'tun',w:'h',t:'換陸域了，好冷！凍原整年低溫，被雪覆蓋，夏天很短。',p:{s:1}},
+{w:'g',t:'地衣和蘚苔是許多動物的食物。動物靠厚厚的皮毛保暖。',p:{s:0,k:1,sn:.35},d:1500},
+{w:'h',t:'旅鼠住在雪層中。雪太少的時候，牠很容易就被捕食。',p:{k:2,sn:1},d:700,seq:[[1900,{sn:0},1300],[3200,{k:3,fx:830},1200]]},
+{sc:'des',w:'h',t:'沙漠雨量少、日照強，白天和晚上的溫度差很多。'},
+{w:'h',t:'仙人掌這類植物能保存水分。動物白天躲起來，晚上才活動。',p:{k:1},d:0,seq:[[2300,{k:2},0],[3400,{n:1},1800],[5200,{k:3},0]]},
+{sc:'gra',w:'h',t:'草原有明顯的乾季和雨季，大多是草本植物。',p:{k:1},d:0,seq:[[1200,{w:1},900],[3000,{w:.3},900]]},
+{w:'g',m:'ex',t:'地方空曠，沒地方躲！所以動物的視覺、嗅覺、聽覺都很好，又很會跑。',p:{k:2,lx:240,zx:1150},d:4200},
+{sc:'fst',w:'h',t:'森林裡，樹木占的空間最大。有針葉林、落葉闊葉林和常綠闊葉林。',p:{k:1}},
+{w:'h',t:'熱帶雨林溫暖潮溼、雨量多，樹葉又寬又大。',p:{k:2},d:0},
+{w:'g',t:'看！有樹獺、巨嘴鳥、美洲豹，還有馬來貘。',p:{k:3},d:0,fx:'pop'},
+{q:[['到沙漠想拍到小狐狸走來走去，什麼時候最有機會？',['太陽下山以後','中午十二點','下午兩點','什麼時候都一樣'],'白天太熱，牠們會躲在洞裡。'],
+ ['草原上沒有什麼地方可以躲，動物要怎麼保護自己？',['靠敏銳的感覺和奔跑','靠爬到樹頂','靠躲在雪裡','靠潛到水底'],'遠遠發現危險，就趕快跑。'],
+ ['凍原的動物，身上通常有什麼特徵？',['厚實的皮毛','很薄的皮膚','綠色的葉子','長長的魚鰭'],'厚厚的皮毛可以保暖。']]},
+{sc:'web',w:'h',t:'生物之間還有食物關係。植物自己製造養分，是生產者。',p:{s:1},fx:'pop'},
+{w:'h',t:'吃植物或其他動物的，是消費者。會分解遺體和排泄物的蕈類，是分解者。',p:{s:2},d:0,seq:[[2600,{s:3},0,null,null,'pop']]},
+{w:'b',m:'think',t:'如果森林裡的鷹變少了，會怎麼樣？',p:{s:0,hw:0},d:1500},
+{w:'h',m:'slow',t:'松鼠沒有了天敵，會愈來愈多，吃掉太多植物，還會啃咬樹皮。',p:{sq:6},d:1800,seq:[[2200,{tr:1},2200]]},
+{w:'h',t:'少了一種，整個生態系都會受影響。生物種類愈多，食物關係愈複雜，也就愈穩定。',p:{hw:1},d:900,seq:[[900,{sq:2,tr:4},2200]]},
+{sc:'twn',w:'h',t:'最後看臺灣！四面環海、高山又多，所以生物種類很多。東部外海看得到海豚和鯨魚。',p:{k:0},d:0,seq:[[3400,{k:1},0,null,null,'pop']]},
+{w:'g',t:'西部河口有泥灘地和紅樹林，海茄苳是這裡的生產者。溪流又陡又急，常見苦花。',p:{k:2},d:0,seq:[[3900,{k:3},0,null,null,'pop']]},
+{w:'h',t:'高山又冷風又大，植物耐寒又耐旱。玉山薔薇會落葉，度過冰雪的日子。',p:{k:4},d:0,fx:'pop'},
+{w:'b',t:'臺灣黑熊住在森林，什麼都吃，吃的東西會跟著季節改變。農田也是重要的棲地喔。',p:{k:5},d:0,fx:'pop'},
+{q:[['池塘裡的水草是什麼角色？',['生產者','消費者','分解者','都不是'],'植物是生產者。'],
+ ['如果草原上的獅子突然不見了，斑馬最可能會怎樣？',['數量先大量增加','馬上變成吃肉','全部變成獅子','數量完全不變'],'沒有天敵，數量會先增加，草也會被吃掉太多。'],
+ ['枯樹上長的香菇，在生態系裡是什麼角色？',['分解者','生產者','消費者','環境因素'],'蕈類會分解生物的遺體。']]},
+{sc:'glb',w:'h',m:'ex',t:'謝謝你認識我的朋友們！每一種生物都很重要，下次再告訴你我的煩惱。',p:{ha:1,gm:'hap',bm:'hap',gwv:1,bwv:1}}
+];
+
+/* ================= 3-2 人類活動對生態的影響 ================= */
+const bee=(id)=>g(id,E(-10,-16,14,9,'#e7f5ff','id="'+id+'w" opacity=".9"')+E(6,-16,14,9,'#e7f5ff','opacity=".9"')+E(0,0,22,15,'#ffd43b')+R(-9,-14,6,28,3,'#343a40')+R(3,-14,6,28,3,'#343a40')+C(15,-3,3,'#2b2118'));
+const mango=(x,y,s)=>g('',D('M0 -20Q26 -18 24 8Q18 34 -8 30Q-28 20 -20 -4Q-14 -18 0 -20Z','#ffb340')+D('M0 -20Q16 -18 20 -4Q10 -10 -4 -8Z','#ff8a5c')+Ln('M0 -20V-30','#6b4a30',4),'transform="translate('+x+' '+y+') scale('+(s||1)+')"');
+const snail=(id)=>g(id,D('M-46 24Q-30 6 0 14Q40 10 58 -6Q66 6 54 20Q30 30 -46 24Z','#e8c79a')+Ln('M50 -4L58 -26M58 0L72 -16','#e8c79a',5)+C(58,-28,4,'#2b2118')+C(73,-18,4,'#2b2118')+C(-4,-8,32,'#b08a3a')+Ln('M-4 -8Q8 -14 10 -2Q6 14 -10 10Q-28 2 -20 -18Q-6 -34 14 -22','#6b4e1a',5));
+const duck=(id)=>bird(id,{c:'#fff',bk:'flat',tail:0,leg:0});
+const pan=(id,x,y,w,h,s,c,b,inn)=>g(id,g('',R(-w/2,-h/2,w,h,26,b||'#fff')+'<svg x="'+(-w/2)+'" y="'+(-h/2)+'" width="'+w+'" height="'+h+'" viewBox="'+(-w/2)+' '+(-h/2)+' '+w+' '+h+'">'+inn+'</svg>'+R(-w/2,-h/2,w,h,26,'none','stroke="'+c+'" stroke-width="8"')+R(-w/2+4,h/2-62,w-8,58,18,'#fff')+T(0,h/2-20,s,z_(s,w),c,'class="pl"')),'transform="translate('+x+' '+y+')"');
+const z_=(s,w)=>Math.min(38,Math.floor((w-40)/[...s].length));
+/* 面板進場：第 n 張在 k>n 時跳出來 */
+const panU=(id,k,n,x,y,s)=>{const v=Math.max(0,Math.min(1,k-n));op(id,v);mv(id,x,y+(1-v)*60,0,(s||1)*(.7+.3*v))};
+SC.bio={d:{be:6,fr:1,k:0,hx:180,hy:160,hs:1,s:0,v:0},
+ v:()=>R(0,0,1600,900,0,'url(#sky)')+cloud(560,110,.9)+D('M0 520Q400 450 800 520T1600 500V900H0Z','url(#grs)')+D('M1080 640Q1240 590 1420 620Q1560 650 1480 730Q1300 780 1120 730Q1030 690 1080 640Z','url(#sea)')+[[360,560,1.15],[700,540,1]].map((q,k)=>tree(q[0],q[1],q[2])+g('fr'+k,[[-40,-190],[10,-230],[46,-170],[-10,-150],[60,-210],[-64,-140]].map(z=>mango(z[0],z[1],.7)).join(''),'transform="translate('+q[0]+' '+q[1]+') scale('+q[2]+')"')).join('')+[[150,700],[260,660],[480,690],[600,650],[820,690],[930,640]].map((q,k)=>g('',Ln('M0 0V-50','#4f9d43',6)+flower(0,-54,['#ff8fab','#ffd43b','#b197fc','#ff922b','#fff','#74c0fc'][k]).replace('<g ','<g ')+'','transform="translate('+q[0]+' '+(q[1]+30)+') scale(1.7)"')).join('')+
+  [0,1,2,3,4,5].map(k=>bee('be'+k)).join('')+g('oth',sq('sq')+bird('bb',{c:'#4d8fd6',bb:'#ffe3c2',w:'#2f6fb5'})+fishA('ff','#ff922b')+mush(560,750,.9)+quad('dd',{b:'#c98a5a',k:'#a8703a',ear:'pt',tail:'sh'}))+tag('t1',800,250,'生物多樣性＝各種生命的豐富程度','#2b8a3e',40)+tag('t2',530,260,'果實變少了','#e03131',36)+
+  [['多樣的食物',mango(-50,-46,1.7)+E(40,-30,44,16,'#f1f3f5')+D('M-4 -34Q40 -84 84 -34Z','#fff')+D('M-4 -30H84Q76 12 40 12Q4 12 -4 -30Z','#e8590c'),'#e8590c'],['環境穩定',tree(-30,40,.62)+C(60,-60,26,'url(#sun)')+conif(56,40,.62),'#2b8a3e'],['醫藥來源',R(-46,-80,92,110,16,'#fff','stroke="#1c7ed6" stroke-width="6"')+R(-34,-104,68,28,8,'#1c7ed6')+R(-8,-56,16,56,4,'#e03131')+R(-28,-36,56,16,4,'#e03131'),'#1c7ed6'],['減少害蟲',D('M-56 10Q-56 -70 0 -70Q56 -70 56 10Z','#e03131')+C(0,-76,22,'#212529')+L(0,-66,0,10,'#212529',5)+[[-28,-30],[28,-30],[-26,-4],[26,-4]].map(q=>C(q[0],q[1],8,'#212529')).join(''),'#9c36b5']].map((q,k)=>pan('rz'+k,0,0,320,270,q[0],q[2],'#f8fff8',g('',q[1],'transform="translate(0 0)"'))).join('')+host('h'),
+ u(p,t){for(let k=0;k<6;k++){op('be'+k,p.be-k);const a=t*(.7+k*.07)+k*1.7;mv('be'+k,[360,700,260,600,480,860][k]+cos(a)*120,[430,410,640,610,560,560][k]+sin(a*1.6)*50,0,cos(a+1.57)>0?1.2:-1.2,1.2)}at('be0w','transform','');for(let k=0;k<2;k++)op('fr'+k,1);['fr0','fr1'].forEach(k=>{const e=G(k);if(e)for(let j=0;j<6;j++){const c=e.children[j],v=j<Math.round(p.fr*6)?'1':'0';if(c.__v!==v){c.__v=v;c.setAttribute('opacity',v)}}});op('oth',p.v?1:1);sqU('sq',1000,720,t,.9,1);birdU('bb',1180+sin(t*.5)*160,360,t,{s:.7,fly:9,f:cos(t*.5)>0?1:-1});fishU('ff',1290+sin(t*.6)*80,690,t,.6,cos(t*.6)>0?1:-1);quadU('dd',1480,600,t,{s:.8,f:-1});op('t1',p.s);op('t2',p.fr<.5&&!p.k?1:0);for(let k=0;k<4;k++)panU('rz'+k,p.k,k,270+k*353,420,1);hostU('h',p,t)}};
+SC.ali={d:{k:0,j:0,hx:180,hy:150,hs:1,sh:-300},
+ v:()=>R(0,0,1600,900,0,'url(#sky)')+cloud(1300,110,1)+R(0,600,1600,300,0,'url(#sea)')+D('M900 640Q1100 560 1600 580V900H820Z','#e9d8a6')+D('M1060 610Q1300 540 1600 556V720Q1300 700 1060 610Z','url(#grs)')+g('shp',D('M-220 0H220L170 90H-170Z','#e8590c')+R(-150,-70,90,70,6,'#4dabf7')+R(-50,-70,90,70,6,'#ffd43b')+R(50,-110,90,110,6,'#fff')+R(66,-92,24,24,4,'#74c0fc')+R(100,-92,24,24,4,'#74c0fc')+R(-150,-140,90,64,6,'#69db7c')+T(-104,-98,'芒果',28,'#1f5e2b','class="pl"')+T(-104,-24,'種子',28,'#fff','class="pl"')+T(-5,-24,'小樹',28,'#7a5326','class="pl"'))+tag('t1',800,130,'外來種：原本沒有，由人引進來的','#1c7ed6',40)+tag('t2',800,130,'外來入侵種：大量繁殖，危害本地生物','#e03131',40)+
+  pan('a0',0,0,360,330,'芒果：農業','#e8590c','#fff8ec',tree(0,96,.92)+mango(-50,-60,.9)+mango(20,-84,.9)+mango(54,-40,.9)+mango(-10,-30,.9))+pan('a1',0,0,360,330,'鳳凰木：景觀','#d6336c','#fff5f7',R(-10,-40,20,120,6,'#8a5a33')+Ln('M0 0L-70 -50M0 -10L70 -54','#8a5a33',10)+E(0,-90,130,42,'#5fae6a')+[[-90,-90],[-50,-114],[0,-122],[50,-112],[92,-88],[-20,-86],[36,-84]].map(q=>C(q[0],q[1],18,'#f03e3e')).join(''))+pan('a2',0,0,360,330,'木麻黃：水土保持','#2b8a3e','#eefbff',R(-180,50,360,60,0,'#e9d8a6')+[-90,0,90].map(x=>R(x-7,-60,14,124,4,'#7a5a3a')+[0,1,2,3].map(k=>Ln('M'+x+' '+(-40-k*24)+'q-30 -2 -44 22M'+x+' '+(-40-k*24)+'q30 -2 44 22','#4f8f5f',7)).join('')).join(''))+
+  pan('b0',0,0,330,320,'福壽螺','#e03131','#fff5f5',g('',snail('sx1'),'transform="translate(-6 -20) scale(1.7)"')+[0,1,2,3,4,5].map(k=>C(-120+k%3*13,-110+Math.floor(k/3)*14,8,'#ff8fab')).join(''))+pan('b1',0,0,330,320,'綠鬣蜥','#e03131','#f6fff2',Ln('M-60 0Q-110 10 -140 60','#51a95c',16)+E(-4,-6,72,28,'#5fbf6a')+C(74,-26,26,'#5fbf6a')+D('M58 -4Q72 26 92 -6Z','#8fd98a')+Array.from({length:8},(_,k)=>D('M'+(-60+k*17)+' -28l8 -18l8 18Z','#3f8f4a')).join('')+C(82,-34,5,'#2b2118')+[-46,36].map(x=>Ln('M'+x+' 14q-16 20 -4 38M'+(x+16)+' 14q16 20 6 38','#51a95c',10)).join(''))+pan('b2',0,0,330,320,'布袋蓮','#e03131','#eaf7ff',R(-162,20,324,80,0,'#74c0fc')+[-90,0,90].map(x=>E(x,16,24,20,'#8fd98a')+E(x-24,-24,24,30,'#51a95c')+E(x+24,-24,24,30,'#51a95c')+g('',[0,72,144,216,288].map(a=>E(0,-12,8,12,'#b197fc','transform="rotate('+a+')"')).join('')+C(0,0,5,'#ffd43b'),'transform="translate('+x+' -72)"')).join(''))+pan('b3',0,0,330,320,'白尾八哥','#e03131','#f8f9fa',L(-160,54,160,54,'#8a5a33',12)+g('',bird('mb',{c:'#343a40',bb:'#343a40',w:'#212529',tc:'#f8f9fa',leg:22,bc:'#ffb000',cr:D('M-10 -26Q0 -44 16 -30L10 -22Z','#212529')}),''))+host('h'),
+ u(p,t){mv('shp',p.sh,650+sin(t*1.5)*8,sin(t*1.2)*1.5);op('t1',p.j?0:p.k>0||p.sh>0?1:0);op('t2',p.j>0?1:0);for(let k=0;k<3;k++)panU('a'+k,p.j?0:p.k,k,330+k*470,440);for(let k=0;k<4;k++)panU('b'+k,p.j,k,230+k*380,430);mv('sx1',sin(t*.8)*8,0);birdU('mb',0,0,t,{s:1.1,b:0});hostU('h',p,t)}};
+SC.pad={d:{n:6,dk:0,gf:0,k:0,hx:180,hy:150,hs:1,ea:0},
+ v:()=>R(0,0,1600,900,0,'url(#sky)')+cloud(500,110,1)+D('M0 330L300 210L620 330L980 190L1600 330V420H0Z','#8fbf9a')+R(0,400,1600,500,0,'#b59a68')+R(0,430,1600,470,0,'#8ccbe8')+R(790,420,30,480,0,'#a88652')+Array.from({length:18},(_,k)=>g('rc'+k,Ln('M0 0q-4 -40 -18 -64M4 0q0 -46 4 -80M8 0q6 -40 22 -60','#6bbf59',8)+[0,1,2].map(j=>C(8+j*5,-78+j*9,5,'#ffd43b')).join(''),'transform="translate('+(80+(k%6)*118)+' '+(560+Math.floor(k/6)*92)+')"')).join('')+Array.from({length:10},(_,k)=>g('',Ln('M0 0q-10 -80 -34 -124M0 0q0 -90 6 -150M4 0q14 -70 40 -110','#4f9d5d',10)+E(2,-10,12,22,'#e9f7d8'),'transform="translate('+(880+(k%5)*150)+' '+(550+Math.floor(k/5)*130)+')"')).join('')+
+  [0,1,2,3,4,5].map(k=>snail('sn'+k)).join('')+[0,1,2].map(k=>duck('dk'+k)).join('')+fishA('gf','#5c7285','#dfe7ee')+tag('t1',420,290,'福壽螺：原產南美洲','#e03131',38)+tag('t2',420,290,'水田養鴨','#2b8a3e',38)+tag('t3',1190,290,'茭白筍田養青魚','#1c7ed6',38)+tag('t4',800,150,'生物防治：請天敵來幫忙','#2b8a3e',42)+[0,1].map(k=>C(0,0,7,'#ff8fab','id="eg'+k+'"')).join('')+host('h'),
+ u(p,t){for(let k=0;k<18;k++){const b=p.ea&&k<p.ea;mv('rc'+k,80+(k%6)*118,535+Math.floor(k/6)*88,sin(t*1.4+k)*3,1,b?.42:1)}for(let k=0;k<6;k++){op('sn'+k,p.n-k);mv('sn'+k,[150,390,620,280,520,1080][k]+sin(t*.5+k)*22,[560,610,570,690,700,640][k],0,cos(t*.5+k)>0?.8:-.8,.8)}for(let k=0;k<3;k++){op('dk'+k,p.dk);birdU('dk'+k,mix(-150,[220,460,660][k],p.dk)+sin(t*.7+k*2)*60,[570,660,590][k],t,{s:.95,f:cos(t*.7+k*2)>0?1:-1})}op('gf',p.gf);fishU('gf',1190+sin(t*.6)*220,680,t,1.1,cos(t*.6)>0?1:-1);op('t1',p.k===0?1:0);op('t2',p.dk>.5?1:0);op('t3',p.gf>.5?1:0);op('t4',p.k===2?1:0);op('eg0',0);op('eg1',0);hostU('h',p,t)}};
+SC.doo={d:{k:0,hx:180,hy:140,hs:1,gx:0},
+ v:()=>R(0,0,1600,900,0,'#e8f8ee')+T(800,130,'我們可以這樣做',58,'#2b8a3e')+pan('q0',0,0,430,460,'不放生，也不棄養','#2b8a3e','#fff8ec',R(-211,60,422,110,0,'#8ccbe8')+g('',R(-60,-130,120,110,14,'#a5d8ff','stroke="#fff" stroke-width="6"')+fishA('zz','#ff922b')+R(-66,-140,132,18,8,'#868e96'),'transform="translate(-50 60)"')+g('',xx('x0'),'transform="translate(110 -70) scale(.8)"'))+pan('q1',0,0,430,460,'參與清除的工作','#1c7ed6','#eefaff',R(-211,70,422,100,0,'#a6dd7c')+kid('k1','b')+g('',D('M-34 -40H34L26 30H-26Z','#4dabf7')+Ln('M-34 -40Q0 -84 34 -40','#495057',5),'transform="translate(110 90)"')+g('',snail('s9'),'transform="translate(110 36) scale(.7)"'))+pan('q2',0,0,430,460,'不從國外帶動植物回國','#d9480f','#fff5f0',g('',R(-90,-70,180,150,18,'#ff922b')+R(-34,-96,68,30,12,'none','stroke="#7a5326" stroke-width="10"')+R(-90,-10,180,14,0,'#d9480f')+C(-56,90,12,'#343a40')+C(56,90,12,'#343a40')+plant(0,-60,.6),'transform="translate(-30 40)"')+g('',xx('x1'),'transform="translate(120 -80) scale(.8)"'))+host('h'),
+ u(p,t){for(let k=0;k<3;k++)panU('q'+k,p.k,k,290+k*510,450);mv('zz',0,-72+sin(t*2)*4,0,.55);op('x0',1);mv('x0',0,0,0,1+sin(t*3)*.05);mv('x1',0,0,0,1+sin(t*3)*.05);mv('s9',0,sin(t*3)*4);kidU('k1',{k1x:-60,k1y:130,k1s:.72,k1f:1,k1m:'hap'},t,{R:[80,10+sin(t*3)*8],nw:1});hostU('h',p,t)}};
+SC.hum={d:{k:0,hx:800,hy:372,hs:1},
+ v:()=>R(0,0,1600,900,0,'#eef3f7')+pan('m0',0,0,700,300,'排放廢氣','#495057','#dbe7ef',R(-346,60,692,40,0,'#9aa7a0')+R(-150,-20,190,90,4,'#8d99a6')+D('M-150 -20l48 -34v34l48 -34v34l48 -34v34Z','#75818d')+R(60,-90,36,160,4,'#c0564a')+R(110,-60,30,130,4,'#c0564a')+smoke('sa',5)+smoke('sb',5)+bird('b1',{c:'#ffd43b',w:'#f5b800'}))+pan('m1',0,0,700,300,'任意排放廢水','#5c3d99','#dff1ff',D('M-346 -10H346V100H-346Z','#74b7dc')+R(-346,-60,150,50,20,'#868e96')+D('','#6b5b2e','id="ww" opacity=".75"')+fishA('fa','#ff922b')+fishA('fb','#4dabf7'))+pan('m2',0,0,700,300,'大量捕撈','#1c7ed6','#cdeeff',R(-346,-40,692,140,0,'#3f8fcf')+g('bo',D('M-90 0H90L64 40H-70Z','#e8590c')+R(-30,-44,60,44,6,'#fff')+L(0,-44,0,-84,'#495057',6))+Ln('','#fff',4,'id="nt"')+[0,1,2,3,4,5].map(k=>fishA('nf'+k,['#ff922b','#ffd43b','#c0ddf5'][k%3])).join(''))+pan('m3',0,0,700,300,'砍伐森林','#2b8a3e','#e6f7e2',R(-346,50,692,50,0,'#b99a6a')+[0,1,2,3,4].map(k=>g('ct'+k,conif(0,0,.9),'')+g('cs'+k,R(-13,-22,26,26,5,'#8f5c2c')+E(0,-22,13,5,'#e6b878'))).join('')+sq('ms'))+host('h'),
+ u(p,t){const P=[[410,170],[1190,170],[410,496],[1190,496]];for(let k=0;k<4;k++)panU('m'+k,p.k,k,P[k][0],P[k][1]+40,.98);smokeU('sa',5,78,-96,t,{h:60,dx:120,g:1.1});smokeU('sb',5,125,-66,t+.4,{h:60,dx:120,g:1.1});birdU('b1',-250+sin(t)*20,-60,t,{s:.5,fly:10});const f=(t*.25)%1;d_('ww','M-200 -40Q-150 -30 -150 10Q'+F1(-60+sin(t)*20)+' 0 '+F1(60+sin(t*.8)*40)+' 30Q-40 70 -200 90Z');fishU('fa',150,20,t,.6,1);fishU('fb',250,60,t,.55,1);mv('bo',-40+sin(t*.6)*20,-60+sin(t*2)*4,sin(t*1.5)*2);const bx=-40+sin(t*.6)*20;d_('nt','M'+F1(bx+60)+' -30Q'+F1(bx+230)+' -20 '+F1(bx+250)+' 60Q'+F1(bx+120)+' 100 '+F1(bx+20)+' 60Q'+F1(bx+20)+' 0 '+F1(bx+60)+' -30M'+F1(bx+90)+' -20L'+F1(bx+90)+' 84M'+F1(bx+150)+' -20L'+F1(bx+150)+' 88M'+F1(bx+205)+' -8L'+F1(bx+205)+' 80M'+F1(bx+30)+' 10H'+F1(bx+245)+'M'+F1(bx+20)+' 46H'+F1(bx+250));for(let k=0;k<6;k++)fishU('nf'+k,bx+70+(k%3)*62,14+Math.floor(k/3)*42,t,.36,1);const c=Math.floor((t*.8)%6);for(let k=0;k<5;k++){const cut=k<4&&k<c;op('ct'+k,cut?0:1);op('cs'+k,cut?1:0);mv('ct'+k,-270+k*110,70);mv('cs'+k,-270+k*110,74)}sqU('ms',270,78,t,.6,-1);hostU('h',p,t)}};
+SC.con={d:{k:0,bx:300,cb:0,hx:180,hy:150,hs:1,s:0},
+ v:()=>R(0,0,1600,900,0,'url(#sky)')+cloud(420,100,.9)+R(0,320,1600,580,0,'url(#sea)')+D('M900 330Q1050 250 1250 270Q1450 280 1600 330Z','#8fbf6a')+R(700,360,900,400,40,'#69db7c','opacity=".28"')+Ln('M740 360V760','#ffe066',8,'stroke-dasharray="22 18"')+[0,1,2,3].map(k=>C(740,370+k*110,14,'#ff6b6b','stroke="#fff" stroke-width="4"')).join('')+D('M0 780Q500 730 900 770T1600 760V900H0Z','#d8c48f')+kelp(1500,770,140)+kelp(820,772,120)+g('sg',R(-8,0,16,120,4,'#8a5a33')+R(-150,-90,300,100,16,'#2b8a3e','stroke="#fff" stroke-width="6"')+T(0,-24,'漁業資源保育區',36,'#fff','class="pl"'),'transform="translate(1250 230)"')+
+  Array.from({length:9},(_,k)=>fishA('cf'+k,['#ff922b','#ffd43b','#4dabf7','#f783ac'][k%4])).join('')+g('bo',D('M-130 0H130L96 60H-100Z','#e8590c')+R(-40,-66,86,66,8,'#fff')+R(-24,-50,24,24,4,'#74c0fc')+L(0,-66,0,-130,'#495057',7))+g('cb',R(-230,-190,460,380,34,'#fff','stroke="#e8590c" stroke-width="8"')+crab('ck')+Array.from({length:16},(_,k)=>C(-34+(k%6)*13,22+Math.floor(k/6)*12,7,'#ffa94d','stroke="#e8590c" stroke-width="2"','')).join('')+T(0,120,'抱著卵的母蟹',42)+T(0,164,'不可以捕捉',36,'#e03131'))+host('h'),
+ u(p,t){for(let k=0;k<9;k++){op('cf'+k,k<3+p.k*3?1:0);fishU('cf'+k,1140+cos(t*.4+k*.9)*(150+k*22),560+sin(t*.5+k*1.3)*130,t,.62,-sin(t*.4+k*.9)>0?1:-1)}mv('bo',p.bx,320+sin(t*1.6)*7,sin(t*1.3)*2);op('cb',p.cb);mv('cb',440,560,0,.6+.4*p.cb);mv('ck',0,-30+sin(t*2)*4,0,1.9);op('sg',p.s);hostU('h',p,t)}};
+SC.exp={d:{k:0,dr:0,g:0,hx:1440,hy:130,hs:1,r:0},
+ v:()=>bgLab()+g('bk1',D('M-90 -170V40Q-90 60 -70 60H70Q90 60 90 40V-170','#eaf6ff','stroke="#7aa7c7" stroke-width="7" opacity=".95"')+R(-83,-110,166,164,14,'#bfe0ff')+Array.from({length:7},(_,k)=>C(-54+k*18,-112-(k%2)*10,14,'#fff','stroke="#cfe6f7" stroke-width="3"')).join('')+T(0,-20,'500 毫升',36,'#1c5d99','class="pl"')+T(0,24,'＋16 毫升',36,'#d9480f','class="pl"'))+g('bk2',D('M-90 -170V40Q-90 60 -70 60H70Q90 60 90 40V-170','#eaf6ff','stroke="#7aa7c7" stroke-width="7" opacity=".95"')+R(-83,-110,166,164,14,'#d9f0ff')+T(0,0,'清水',42,'#1c5d99','class="pl"'))+
+  [0,1].map(z=>g('di'+z,E(0,14,230,62,'#c5d3de')+E(0,0,230,62,'#f8fbff','stroke="#a9bccb" stroke-width="6"')+E(0,2,204,50,'#fdf6e3')+Array.from({length:9},(_,k)=>{const x=-140+(k%5)*70+(k>4?35:0),y=k>4?18:-14;return g('sd'+z+k,Ln('M0 -6Q-4 -34 6 -54','#8fd06f',7)+D('M6 -52Q-18 -66 -20 -84Q2 -82 8 -58Q16 -84 36 -82Q32 -62 6 -52Z','#5fbf5a'),'transform="translate('+x+' '+y+') scale(0)"')+E(x,y,13,9,'#5f8f3f')}).join(''))).join('')+[0,1,2,3].map(k=>D('M0 -16Q14 6 0 14Q-14 6 0 -16Z','#4dabf7','id="dp'+k+'"')).join('')+tag('g1',430,392,'實驗組','#d9480f',42)+tag('g2',1130,392,'對照組','#1c7ed6',42)+tag('v1',890,120,'操作變因：有沒有清潔劑','#e03131',42)+tag('v2',890,212,'種子、水量、環境都一樣','#2b8a3e',38)+tag('r1',430,712,'發芽少','#d9480f',36)+tag('r2',1130,712,'發芽多','#1c7ed6',36)+host('h'),
+ u(p,t){mv('bk1',150,520);mv('bk2',1400,520,0,1);op('bk1',p.k>=0?1:0);mv('di0',430,592);mv('di1',1130,592);op('g1',p.k>=1?1:0);op('g2',p.k>=1?1:0);op('v1',p.k>=2?1:0);op('v2',p.k>=2?1:0);for(let k=0;k<4;k++){const f=(t*.9+(k%2)*.5)%1;op('dp'+k,p.dr?1-f*.4:0);mv('dp'+k,(k<2?400:1100)+(k%2)*60,420+f*160)}for(let k=0;k<9;k++){const a=k<2?p.g:0,b=k<8?Math.max(0,Math.min(1,p.g*1.6-k*.07)):0;const q=(z,v)=>{const x=-140+(k%5)*70+(k>4?35:0),y=k>4?18:-14;mv('sd'+z+k,x,y,sin(t*1.5+k)*3*v,Math.max(.01,v*(z?1:.7)))};q(0,a);q(1,b)}op('r1',p.r);op('r2',p.r);hostU('h',p,t)}};
+SC.gre={d:{gh:3,ht:0,k:0,hx:180,hy:160,hs:1,car:0},
+ v:()=>R(0,0,1600,900,0,'url(#spc)')+C(1400,130,86,'url(#sun)')+E(800,1040,1500,620,'#7cc4ea','opacity=".35"')+E(800,1040,1400,520,'#a5d8f5','opacity=".4"','')+E(800,1060,1360,470,'#ff6b6b','id="hz" opacity="0"')+E(800,1080,1300,440,'#6cc46a')+E(330,718,190,30,'#4dabf7')+[0,1,2,3,4,5,6,7,8].map(k=>g('ga'+k,C(0,0,34,['#ffd8a8','#d0bfff','#a5d8ff'][k%3],'stroke="#fff" stroke-width="5"')+T(0,8,['CO₂','甲烷','水氣'][k%3],23,'#343a40','class="pl"'))).join('')+[0,1].map(k=>arr('su'+k,'#ffd43b')).join('')+[0,1,2,3].map(k=>arr('up'+k,'#ff8787')+arr('dn'+k,'#ff6b6b')).join('')+g('fac',R(-70,-50,140,60,4,'#8d99a6')+R(30,-120,26,90,3,'#c0564a')+R(-40,-100,26,70,3,'#c0564a')+smoke('fs',4),'transform="translate(1120 690)"')+g('cr',R(-60,-34,120,34,12,'#e03131')+D('M-34 -34L-18 -62H24L40 -34Z','#e03131')+R(-14,-56,32,20,4,'#d0ebff')+C(-34,2,13,'#343a40')+C(34,2,13,'#343a40'))+smoke('cs',3)+g('tm',R(-22,-150,44,190,22,'#fff','stroke="#495057" stroke-width="6"')+C(0,60,36,'#e03131','stroke="#495057" stroke-width="6"')+'<rect id="tmb" x="-10" width="20" rx="8" fill="#e03131"/>')+tag('t1',800,190,'適量：保持地表溫暖','#2b8a3e',40)+tag('t2',800,190,'太多：全球暖化','#e03131',42)+host('h'),
+ u(p,t){at('hz','opacity',F1(p.ht*5)/10);for(let k=0;k<9;k++){op('ga'+k,p.gh-k);mv('ga'+k,190+k*150+sin(t*.8+k)*14,340+((k*2)%3)*46+cos(t+k)*10)}const s=(t*.6)%1;arrow('su0',1260,220,128,60+s*330,24);arrow('su1',1180,190,132,60+s*360,24);for(let k=0;k<4;k++){const f=(t*.5+k*.25)%1,bk=k<Math.round(p.ht*3)+1;const x=430+k*210;arrow('up'+k,x,640,-80,Math.min(1,f*2)*190,18);op('up'+k,f<.6?1:0);if(bk){arrow('dn'+k,x+70,470,85,Math.max(0,f-.45)*2*150,18);op('dn'+k,f>.5?1:0)}else op('dn'+k,0)}op('fac',p.car);op('cr',p.car);smokeU('fs',4,43,-126,t,{h:120,dx:40});mv('cr',560+((t*60)%380),702,0,1.1);smokeU('cs',3,490+((t*60)%380),692,t,{h:40,dx:-60,g:.4});if(!p.car)for(let k=0;k<3;k++)op('cs'+k,0);mv('tm',1500,430);const h=mix(50,150,p.ht);at('tmb','y',F1(50-h));at('tmb','height',F1(h));op('t1',p.k===1?1:0);op('t2',p.k===2?1:0);hostU('h',p,t)}};
+SC.imp={d:{k:0,ice:1,hx:800,hy:372,hs:1},
+ v:()=>R(0,0,1600,900,0,'#fff4e6')+pan('i0',0,0,700,300,'海冰縮小，北極熊沒地方站','#1c7ed6','#d6ecfb',R(-346,20,692,80,0,'#3f8fcf')+D('','#fff','id="ic"')+quad('pb',{b:'#fdfdfb',k:'#e3e7ea',b2:'#fff',ear:'rd',tail:'sh',sn:'#eef1f3'}))+pan('i1',0,0,700,300,'澳洲森林大火機率增加','#d9480f','#ffd8a8',R(-346,50,692,50,0,'#a0703a')+[-250,-130,-10,110].map(x=>tree(x,70,.6,'#a88a4a')).join('')+[0,1,2,3,4,5].map(k=>g('fi'+k,D('M0 0Q-34 -10 -26 -44Q-14 -34 -10 -46Q-8 -80 10 -96Q8 -66 24 -52Q40 -20 0 0Z','#ff6b00')+D('M0 0Q-16 -8 -8 -30Q4 -40 4 -54Q20 -30 14 -14Q10 -2 0 0Z','#ffd43b'))).join('')+g('',E(0,-46,26,40,'#a8703a')+C(12,-104,20,'#a8703a')+E(4,-130,7,18,'#a8703a')+E(20,-130,7,18,'#a8703a')+C(20,-106,4,'#2b2118')+Ln('M-20 -14Q-60 0 -80 6','#a8703a',12)+E(8,-2,26,8,'#8a5a2a')+E(10,-40,14,24,'#e6c9a0'),'id="kg"'))+pan('i2',0,0,700,300,'臺灣的極端暴雨增加','#1864ab','#a9b8c6',E(-120,-130,150,46,'#5c6b7a')+E(120,-134,170,50,'#4a5968')+[-150,20].map(x=>R(x,-40,110,110,4,'#f1f3f5')+D('M'+(x-16)+' -40L'+(x+55)+' -92L'+(x+126)+' -40Z','#c0564a')+R(x+38,10,34,60,3,'#8a5a33')).join('')+[0,1,2,3,4,5,6,7,8,9].map(k=>L(0,0,-10,34,'#d0ebff',5,'id="ra'+k+'"')).join('')+D('','#8a7a5a','id="fl" opacity=".9"'))+pan('i3',0,0,700,300,'日本櫻花的花期亂了','#d6336c','#fff0f6',R(-346,50,692,50,0,'#cfe8b0')+[-180,120].map(x=>tree(x,70,.85,'#ffb3cc')).join('')+[0,1,2,3,4,5,6].map(k=>E(0,0,8,5,'#ff8fb3','id="pt'+k+'"')).join('')+g('',R(-44,-40,88,80,8,'#fff','stroke="#d6336c" stroke-width="5"')+R(-44,-40,88,24,6,'#d6336c')+T(0,28,'？',52,'#d6336c','class="pl"'),'transform="translate(-30 -40)"'))+host('h'),
+ u(p,t){const P=[[410,205],[1190,205],[410,530],[1190,530]];for(let k=0;k<4;k++)panU('i'+k,p.k,k,P[k][0],P[k][1],.98);const w=mix(110,300,p.ice);d_('ic','M'+F1(-w)+' 24L'+F1(-w*.8)+' -6H'+F1(w*.84)+'L'+F1(w)+' 24L'+F1(w*.6)+' 52H'+F1(-w*.7)+'Z');quadU('pb',0,8+sin(t*1.4)*3,t,{s:.88,hd:sin(t*.8)*8});for(let k=0;k<6;k++)mv('fi'+k,-300+k*98,84,sin(t*4+k)*5,1,.8+sin(t*9+k*2)*.18);mv('kg',210+((t*40)%90),86-Math.abs(sin(t*5))*26);for(let k=0;k<10;k++){const f=(t*1.7+k*.13)%1;mv('ra'+k,-300+k*64,-110+f*170)}const y=56+sin(t*2)*4;d_('fl','M-340 '+F1(y)+'Q-200 '+F1(y-12)+' -60 '+F1(y)+'T340 '+F1(y)+'V98H-340Z');for(let k=0;k<7;k++){const f=(t*.2+k/7)%1;mv('pt'+k,-280+k*84+sin(t*2+k)*22,-80+f*150,t*70+k*50)}hostU('h',p,t)}};
+SCRIPTS.eco2=[
+{sc:'glb',w:'h',t:'我又來了！這一封是求救信。最近我身上發生了一些事，請你幫幫忙。',p:{lt:1,gm:'q',bm:'q'},fx:'pop'},
+{sc:'bio',w:'h',t:'生物多樣性，就是地球上各種生命的豐富程度，包含物種多樣性和生態系多樣性。',p:{s:1},fx:'pop'},
+{w:'h',t:'生物種類愈多，就愈不會因為少數物種改變，讓整個環境大變樣。'},
+{w:'b',t:'咦，蜜蜂愈來愈少了！',p:{be:1,s:0},d:1800},
+{w:'h',t:'沒有蜜蜂幫忙授粉，結出來的果實變少，農作物的收成也會減量。',p:{fr:.2},d:2200},
+{w:'h',t:'生物多樣性帶來多樣的食物、穩定的環境和醫藥，還能減少害蟲。',p:{k:0},d:0,seq:[[300,{k:1},500,null,null,'pop'],[1500,{k:2},500,null,null,'pop'],[2800,{k:3},500,null,null,'pop'],[4000,{k:4},500,null,null,'pop']]},
+{q:[['瓢蟲會吃掉菜園裡的蚜蟲，這是生物多樣性的哪一種好處？',['減少害蟲','讓菜變色','讓雨變多','讓土變硬'],'菜園裡有瓢蟲，蚜蟲就不會太多。'],
+ ['蘋果園今年蜜蜂很少，秋天最可能發生什麼事？',['結出的蘋果變少','蘋果變成梨子','果樹長得更高','葉子全部變藍'],'花沒有授粉，就不容易結果。'],
+ ['甲池塘有 3 種生物，乙池塘有 30 種。哪一個比較不容易失去平衡？',['乙池塘','甲池塘','兩個都不會變','看池塘的名字'],'種類愈多，愈穩定。']]},
+{sc:'ali',w:'h',t:'有些生物本來不在這裡，是人們引進來的，叫做外來種。',p:{sh:560},d:2600},
+{w:'g',t:'芒果很好吃，鳳凰木很漂亮，木麻黃耐旱又耐鹽，可以保護海邊的土。',p:{sh:-420},d:900,seq:[[300,{k:1},500,null,null,'pop'],[2100,{k:2},500,null,null,'pop'],[3800,{k:3},500,null,null,'pop']]},
+{w:'h',m:'slow',t:'可是有些外來種大量繁殖，危害本地的生物，就變成外來入侵種。',p:{k:0,j:.001},d:300,seq:[[2600,{j:1},450,null,null,'pop']]},
+{w:'h',t:'像福壽螺、綠鬣蜥、布袋蓮和白尾八哥。',p:{},d:0,seq:[[1300,{j:2},450,null,null,'pop'],[2200,{j:3},450,null,null,'pop'],[3100,{j:4},450,null,null,'pop']]},
+{sc:'pad',w:'h',t:'福壽螺來自南美洲，長得快又很會生。當初引進來當食物，因為不好吃就被丟棄了。'},
+{w:'b',t:'牠們跑進水田，把水稻的苗都啃掉了！',p:{ea:9},d:200,fx:'bad'},
+{w:'h',t:'可以用生物防治：水田放養鴨子，茭白筍田養青魚，讓牠們把螺吃掉。',p:{k:1,dk:1},d:1800,seq:[[2200,{n:1},1600],[3000,{gf:1,k:2},900,null,null,'pop'],[4600,{n:0},900]]},
+{sc:'doo',w:'g',t:'我們能做的有：不放生、不棄養，參加清除的工作，也不要從國外帶動植物回來。',p:{},d:0,seq:[[300,{k:1},500,null,null,'pop'],[2600,{k:2},500,null,null,'pop'],[4300,{k:3},500,null,null,'pop']]},
+{q:[['阿樂家的巴西龜長太大了，養不下，他應該怎麼做？',['幫牠找願意飼養的人','丟進學校水池','放到大排水溝','偷偷放在公園'],'放到野外，可能會傷害本地的生物。'],
+ ['下面哪一個是「外來入侵種」和「一般外來種」最大的差別？',['會不會危害本地的生物和環境','會不會開花','住在哪一個城市','身體大不大'],'兩種都是人引進的，差別在有沒有造成危害。'],
+ ['布袋蓮塞滿河面，志工一起把它撈起來。這是哪一種行動？',['參與清除','放生','棄養','授粉'],'把入侵的植物移走，本地生物才有空間。']]},
+{sc:'hum',w:'h',t:'人類的活動也會傷到生態。廢氣影響生物的健康，廢水會毒害水裡的生物。',p:{},d:0,seq:[[1500,{k:1},500,null,null,'pop'],[4200,{k:2},500,null,null,'pop']]},
+{w:'h',t:'捕撈太多，會打破海洋的食物鏈；砍伐森林，生物就失去棲息地。',p:{},d:0,seq:[[200,{k:3},500,null,null,'pop'],[2800,{k:4},500,null,null,'pop']]},
+{sc:'con',w:'g',t:'所以有人設立保育區。像澎湖七美，在公告的期間不能採捕保育的種類。',p:{s:1,k:1},d:900},
+{w:'h',t:'還訂了捕撈的規定，例如不能捕抱著卵的母蟹，讓生物有時間休息和繁殖。',p:{cb:1,bx:-260},d:900,seq:[[2600,{k:2},900]],fx:'pop'},
+{sc:'exp',w:'b',t:'我們洗碗的清潔劑，會影響植物嗎？來做實驗！',p:{}},
+{w:'g',t:'說明書寫 500 毫升的水加 8 毫升。我們加 16 毫升，就是過量了。',p:{}},
+{w:'h',t:'滴過量清潔劑的是實驗組，滴清水的是對照組。',p:{k:1,dr:1},d:300,fx:'pop'},
+{w:'h',t:'只有「有沒有清潔劑」不一樣，種子、水量和環境都要相同。',p:{k:2},d:300,fx:'pop'},
+{w:'g',m:'think',t:'幾天後，滴清水的發芽比較多！',p:{g:1},d:2800,seq:[[2900,{r:1,dr:0},0,null,null,'ding']]},
+{w:'h',t:'過量的清潔劑會汙染水質，讓植物長不好，甚至死掉。所以要少用一點喔。'},
+{q:[['小岑想知道「洗衣粉」會不會影響紅豆發芽，對照組應該滴什麼？',['清水','更多洗衣粉','醬油','沙拉油'],'對照組不加要研究的東西。'],
+ ['做發芽實驗時，一組放在窗邊，一組放在櫃子裡，這樣好嗎？',['不好，放的環境要一樣','很好，這樣才有變化','很好，比較快做完','不好，兩組都要放冰箱'],'環境不同，就不知道是誰影響了發芽。'],
+ ['為什麼漁民捕到太小的魚，要放回海裡？',['讓牠長大，以後能繁殖','小魚不會游泳','小魚會咬船','海水太多了'],'這樣魚才不會愈捕愈少。']]},
+{sc:'gre',w:'h',t:'空氣裡的二氧化碳、水蒸氣和甲烷，能吸收熱能，叫做溫室氣體。',p:{}},
+{w:'h',t:'適量的時候，能保持地表溫暖，這就是溫室效應。',p:{k:1},fx:'pop'},
+{w:'h',m:'slow',t:'可是人類排放太多了！溫室效應太強，就造成全球暖化。',p:{k:2,car:1,gh:9,ht:1},d:3200,fx:'bad'},
+{w:'h',t:'火山和太陽也會影響氣候。不過現在氣候變遷的主要原因，是人類大量排放溫室氣體。'},
+{sc:'imp',w:'h',t:'海冰縮小，北極熊有危險；澳洲發生森林大火的機率增加了。',p:{},d:0,seq:[[200,{k:1},500,null,null,'pop'],[900,{ice:0},3000],[3300,{k:2},500,null,null,'pop']]},
+{w:'g',t:'臺灣的極端暴雨變多，日本的櫻花也不照時間開了。',p:{},d:0,seq:[[200,{k:3},500,null,null,'pop'],[2400,{k:4},500,null,null,'pop']]},
+{q:[['溫室氣體像地球的棉被。棉被「太厚」代表什麼？',['熱散不出去，愈來愈熱','地球會愈來愈冷','太陽變小了','晚上變短了'],'溫室氣體太多，熱就留在地球上。'],
+ ['下面哪一個做法，可以少排放一點溫室氣體？',['短距離走路或騎車','車子停著不熄火','整天開著冷氣','每餐都用免洗餐具'],'少燒汽油，就少排放二氧化碳。'],
+ ['「適量」的溫室效應對地球來說是好還是壞？',['好，讓地球不會太冷','壞，要全部消除','沒有任何作用','只對海洋有用'],'沒有它，地球會非常冷。']]},
+{sc:'glb',w:'h',m:'ex',t:'謝謝你讀完我的求救信！少用一點、多想一下，我就會慢慢好起來。',p:{ha:1,gm:'hap',bm:'hap',gwv:1,bwv:1}}
+];
+/* ================= 3-3 資源開發與永續經營 ================= */
+const turb=(id,x,y,s)=>g('',D('M-6 0L-3 -190H3L6 0Z','#f1f3f5','stroke="#ced4da" stroke-width="2"')+g(id,[0,120,240].map(a=>D('M-5 0Q-14 -50 0 -108Q8 -50 5 0Z','#fff','stroke="#ced4da" stroke-width="2" transform="rotate('+a+')"')).join('')+C(0,0,8,'#adb5bd'),'transform="translate(0 -190)"'),'transform="translate('+x+' '+y+') scale('+s+')"');
+const sol=(x,y,s)=>g('',D('M-70 0L-46 -60H70L50 0Z','#1c5d99','stroke="#dee2e6" stroke-width="5"')+Ln('M-58 -30H60M-20 0L0 -60M20 0L36 -60','#a5d8ff',3)+L(0,0,0,30,'#868e96',7),'transform="translate('+x+' '+y+') scale('+s+')"');
+const cool=(x,y,s)=>g('',D('M-50 0Q-26 -60 -36 -120H36Q26 -60 50 0Z','#dee2e6','stroke="#adb5bd" stroke-width="4"'),'transform="translate('+x+' '+y+') scale('+s+')"');
+const hous=(x,y,s,w)=>g('',R(-50,-70,100,70,4,'#fff5e0')+D('M-64 -70L0 -122L64 -70Z','#e8590c')+R(-34,-52,26,24,3,w||'#ffe066')+R(8,-52,26,24,3,w||'#ffe066')+R(-10,-24,20,24,2,'#8a5a33'),'transform="translate('+x+' '+y+') scale('+s+')"');
+const bolt='M8 -40L-22 6H-2L-10 40L24 -10H4Z';
+SC.pow={d:{k:0,hx:800,hy:130,hs:1.1,n:0},
+ v:()=>R(0,0,1600,900,0,'url(#sky)')+cloud(440,90,.8)+cloud(1130,110,.8)+D('M0 560Q400 500 800 560T1600 550V900H0Z','url(#grs)')+[700,800,900].map((x,k)=>hous(x,690+(k===1?16:0),1)).join('')+
+  pan('w0',0,0,540,400,'非再生能源','#d9480f','#fff4e6',R(-266,80,532,60,0,'#b7a78f')+g('',R(-90,-50,180,130,6,'#8d99a6')+R(40,-150,36,160,4,'#c0564a')+R(-70,-120,36,130,4,'#c0564a')+T(0,40,'火力',40,'#fff','class="pl"')+smoke('s1',4)+smoke('s2',4),'transform="translate(-130 0)"')+cool(110,80,1.15)+cool(196,80,.95)+T(140,50,'核能',40,'#495057','class="pl"'))+
+  pan('w1',0,0,540,400,'再生能源','#2b8a3e','#eefbf0',R(-266,60,532,80,0,'#b2e08f')+C(-190,-130,38,'url(#sun)')+sol(-180,34,.95)+T(-180,96,'太陽能',30,'#2b4a1a','class="pl"')+turb('tb1',-50,66,1)+T(-50,104,'風力',30,'#2b4a1a','class="pl"')+D('M20 66L46 -70H70V66Z','#ced4da')+D('M70 -50H140V66H70Z','#74c0fc')+D('','#a5d8ff','id="wf"')+T(80,104,'水力',30,'#2b4a1a','class="pl"')+D('M150 66L186 -10H220L256 66Z','#a0703a')+E(203,-10,18,6,'#5c3a1a')+smoke('stm',3,'#fff')+T(206,104,'地熱',30,'#2b4a1a','class="pl"'))+
+  tag('l1',330,560,'可能用完、容易汙染','#d9480f',34)+tag('l2',330,630,'但是效率高、供電穩定','#495057',34)+tag('l3',1270,560,'循環利用、不易汙染','#2b8a3e',34)+tag('l4',1270,630,'但是不穩定、成本較高','#495057',34)+Ln('','#ffd43b',8,'id="ec" stroke-dasharray="16 16"')+host('h'),
+ u(p,t){panU('w0',p.k,0,330,300,1);panU('w1',p.k,1,1270,300,1);op('l1',p.n>=1?1:0);op('l2',p.n>=2?1:0);op('l3',p.n>=3?1:0);op('l4',p.n>=4?1:0);mv('tb1',0,-190,t*90);smokeU('s1',4,58,-152,t,{h:50,dx:30,g:.8});smokeU('s2',4,-52,-122,t+.5,{h:60,dx:30,g:.8});smokeU('stm',3,203,-14,t,{h:80,dx:14,g:.8,a:.9});const f=sin(t*9)*3;d_('wf','M46 -70Q24 -30 '+F1(14+f)+' 66H'+F1(28+f)+'Q34 -20 58 -70Z');hostU('h',p,t)}};
+SC.dat={d:{k:0,hx:170,hy:150,hs:1},
+ v:()=>R(0,0,1600,900,0,'#f1f8ff')+T(820,96,'臺灣 115 年 1～6 月的發電比例',50)+[['燃氣',50.4,'#ff922b'],['燃煤',33.3,'#6c757d'],['燃油',1.4,'#e8590c'],['再生能源',13.8,'#40c057'],['抽蓄水力',1,'#339af0'],['核能',0,'#b197fc']].map((q,k)=>T(330,206+k*92,q[0],38,'#33261c','class="hl" style="text-anchor:end"').replace('text-anchor="middle"','text-anchor="end"')+R(360,168+k*92,1,58,10,q[2],'id="ba'+k+'"')+g('bt'+k,T(0,14,q[1]+'%',40),'')).join('')+g('fr',Ln('M0 0H26V250H0','#d9480f',9)+tag('frt',222,125,'都是火力發電','#d9480f',38))+host('h'),
+ u(p,t){const V=[50.4,33.3,1.4,13.8,1,0];for(let k=0;k<6;k++){const v=Math.max(0,Math.min(1,p.k*1.8-k*.16));const w=Math.max(3,V[k]*13.5*v);at('ba'+k,'width',F1(w));mv('bt'+k,360+w+76,196+k*92);op('bt'+k,v)}op('fr',p.k>=2?1:0);mv('fr',1200,164);hostU('h',p,t)}};
+SC.pum={d:{n:0,up:.35,k:0,hx:170,hy:150,hs:1},
+ v:()=>R(0,0,1600,900,0,'url(#sky)')+R(0,0,1600,900,0,'url(#nite)','id="ngt"')+C(0,0,62,'url(#sun)','id="sun1"')+g('mo',C(0,0,50,'#ffe8a3')+C(20,-12,42,'#27336b'))+D('M0 330H560L700 420L980 660L1010 900H0Z','#8fae72')+D('M0 330H560L580 350H0Z','#6d9a50')+D('M980 640H1600V900H1000Z','#8fae72')+D('M120 340H500L460 450H160Z','#b59a78')+D('','#4dabf7','id="u1"')+D('M1040 640H1560L1520 740H1080Z','#b59a78')+D('','#4dabf7','id="u2"')+Ln('M470 430L700 560L1060 700','#868e96',40)+Ln('M470 430L700 560L1060 700','#a5d8ff',24)+Ln('M470 430L700 560L1060 700','#1c7ed6',12,'id="pf" stroke-dasharray="26 34"')+g('',R(-70,-60,140,90,8,'#f1f3f5','stroke="#868e96" stroke-width="5"')+g('tw2',C(0,0,30,'#ffd43b')+[0,60,120].map(a=>L(-24*cos(rad(a)),-24*sin(rad(a)),24*cos(rad(a)),24*sin(rad(a)),'#e67700',8)).join('')),'transform="translate(780 560)"')+g('hs',[1180,1310,1440].map((x,k)=>hous(x,634,.95)).join(''))+R(1100,500,410,140,0,'#1b2559','id="hn" opacity="0"')+tag('t1',310,290,'高處的水池','#1c7ed6',34)+tag('t2',860,150,'夜晚：用電少，把水抽上去','#5f3dc4',42)+tag('t3',860,150,'白天：用電多，放水來發電','#e67700',42)+host('h'),
+ u(p,t){op('ngt',p.n);mv('sun1',1330,mix(130,560,p.n));op('sun1',1-p.n);mv('mo',1330,mix(500,130,p.n));op('mo',p.n);at('hn','opacity',0);const a=mix(440,356,p.up),wx=(450-a)/110*40;d_('u1','M'+F1(160-wx)+' '+F1(a)+'H'+F1(460+wx)+'L460 450H160Z');const b=mix(658,722,p.up),wy=(740-b)/100*40;d_('u2','M'+F1(1080-wy)+' '+F1(b)+'H'+F1(1520+wy)+'L1520 740H1080Z');at('pf','stroke-dashoffset',F1((p.k===1?t*90:p.k===2?-t*120:0)%60));mv('tw2',0,-16,p.k===1?-t*200:p.k===2?t*260:0);op('t1',p.k===0?1:0);op('t2',p.k===1?1:0);op('t3',p.k===2?1:0);hostU('h',p,t)}};
+SC.sav={d:{k:0,op:1,hx:800,hy:120,hs:1},
+ v:()=>bgRoom()+pan('e0',0,0,440,480,'少開冰箱門','#1c7ed6','#f1f9ff',g('',R(-90,-170,180,320,18,'#dbe4ec','stroke="#90a4b4" stroke-width="6"')+R(-76,-156,152,292,8,'#eef8ff')+[-90,-10,70].map(y=>R(-76,y,152,7,2,'#b8cad6')).join('')+mango(-30,-120,.8)+R(20,-60,30,50,6,'#ff8787')+R(-50,20,60,48,6,'#ffe066')+g('dr',R(0,-170,180,320,18,'#c3d3df','stroke="#90a4b4" stroke-width="6"')+R(152,-40,10,80,5,'#6c7f8d')),'transform="translate(-20 -20)"')+[0,1,2].map(k=>D('M0 0q18 -12 36 0t36 0','none','stroke="#74c0fc" stroke-width="7" id="cw'+k+'"')).join(''))+pan('e1',0,0,440,480,'不用時拔掉插頭','#d9480f','#fff7ef',R(-40,-150,130,120,16,'#fff','stroke="#adb5bd" stroke-width="6"')+[0,1].map(k=>R(-4+k*46,-116,12,46,4,'#495057')).join('')+g('plg',R(-46,-26,92,66,16,'#495057')+R(-26,-60,12,38,3,'#adb5bd')+R(20,-60,12,38,3,'#adb5bd')+Ln('M0 40Q0 110 -90 110T-210 130','#495057',12))+R(-190,-150,110,80,8,'#343a40')+C(-94,-84,6,'#ff6b6b','id="led"')+R(-150,-70,30,16,2,'#495057'))+pan('e2',0,0,440,480,'定期清洗濾網','#2b8a3e','#f1fff4',R(-170,-160,340,110,22,'#fff','stroke="#adb5bd" stroke-width="6"')+R(-150,-80,300,16,6,'#ced4da')+[0,1,2].map(k=>D('M0 0q-14 20 0 40t0 40','none','stroke="#74c0fc" stroke-width="8" id="aw'+k+'"')).join('')+g('flt',R(-100,-60,200,130,10,'#e7f5ff','stroke="#4dabf7" stroke-width="6"')+Array.from({length:7},(_,k)=>L(-80+k*27,-54,-80+k*27,64,'#a5d8ff',3)).join('')+[0,1,2].map(k=>L(-94,-30+k*34,94,-30+k*34,'#a5d8ff',3)).join('')+g('dst',Array.from({length:16},(_,k)=>C(-80+(k*47)%165,-44+(k*31)%105,11,'#a39686','opacity=".8"')).join('')),''))+host('h'),
+ u(p,t){for(let k=0;k<3;k++)panU('e'+k,p.k,k,290+k*510,440);const o=p.k>=1?p.op:1;mv('dr',-90+0,0,0,1-o*1.35,1);for(let k=0;k<3;k++){op('cw'+k,o>.4?1:0);const f=(t*.6+k/3)%1;mv('cw'+k,80+f*50,-100+k*80)}mv('plg',38,mix(-18,60,p.un||0));op('led',(p.un||0)>.5?0:.4+Math.abs(sin(t*4))*.6);const c=p.cl||0;op('dst',1-c);mv('flt',0,60+sin(t*2)*3*(c>0&&c<1?3:1));for(let k=0;k<3;k++){op('aw'+k,c>.8?1:.25);mv('aw'+k,-90+k*90,-56,0,1,c>.8?.9+sin(t*5+k)*.1:.5)}hostU('h',p,t)}};
+const co2=(id)=>g(id,E(0,0,58,36,'#868e96')+C(-34,-14,26,'#868e96')+C(26,-18,30,'#868e96')+T(0,10,'CO₂',32,'#fff','class="pl"'));
+SC.fpr={d:{k:0,x:0,hx:170,hy:130,hs:1,sm:0},
+ v:()=>R(0,0,1600,900,0,'#fff8ec')+T(860,112,'一個便當的碳足跡',54,'#7a5326')+R(60,640,1480,50,20,'#adb5bd')+Array.from({length:19},(_,k)=>C(100+k*78,665,15,'#6c757d')).join('')+
+  [['取得原料','#2b8a3e','#eefbe7',R(-134,40,268,80,0,'#a6dd7c')+[-90,-60,-30].map(x=>Ln('M'+x+' 60q-4 -40 -16 -70M'+x+' 60q0 -50 8 -84','#d9a520',7)).join('')+g('',quad('pg',{b:'#ffb3c1',k:'#ff8fa3',b2:'#ffd6de',ear:'rd',tail:'sh',sn:'#ff8fa3',e2:'#ffb3c1',sw:16,sh:13}),'')],['加工製造','#d9480f','#fff0e6',R(-60,-20,120,60,10,'#495057')+E(0,-20,60,16,'#868e96')+R(56,-14,50,12,6,'#495057')+[-24,0,24].map((x,k)=>D('M'+x+' 80Q'+(x-16)+' 66 '+x+' 46Q'+(x+16)+' 66 '+x+' 80Z','#ff922b')).join('')+smoke('sf',3,'#ced4da')],['配送販售','#1c7ed6','#eaf6ff',R(-134,56,268,60,0,'#868e96')+g('tk',R(-90,-60,120,96,8,'#fff','stroke="#1c7ed6" stroke-width="5"')+D('M30 -30H70L92 6V36H30Z','#1c7ed6')+R(42,-20,26,24,3,'#d0ebff')+C(-54,40,19,'#343a40')+C(54,40,19,'#343a40')+T(-30,0,'便當',34,'#1c7ed6','class="pl"'))],['加熱食用','#e67700','#fff9db',g('',R(-90,-60,180,110,12,'#495057')+R(-78,-48,118,86,8,'#ffe066','id="mw"')+C(64,-24,8,'#51cf66')+C(64,4,8,'#ff6b6b')+R(-52,-10,66,30,5,'#f8f9fa')+R(-46,-20,54,12,4,'#e8590c'),'')],['丟棄回收','#6741d9','#f5f0ff',D('M-60 -40H60L48 80H-48Z','#8ce99a','stroke="#2b8a3e" stroke-width="5"')+R(-70,-60,140,22,8,'#51cf66')+g('gb',R(-34,-16,68,32,5,'#f8f9fa','stroke="#ced4da" stroke-width="4"'))+T(0,42,'回收',36,'#1f5e2b','class="pl"')]].map((q,k)=>pan('f'+k,0,0,274,330,q[0],q[1],q[2],q[3])).join('')+[0,1,2,3,4].map(k=>co2('co'+k)).join('')+g('bx',R(-62,-46,124,60,10,'#f8f9fa','stroke="#adb5bd" stroke-width="5"')+R(-52,-36,58,40,5,'#fff')+Array.from({length:8},(_,k)=>C(-44+(k%4)*14,-26+Math.floor(k/4)*16,5,'#fffdf5','stroke="#e0d8c0" stroke-width="1.5"')).join('')+E(30,-24,22,12,'#c0733a')+C(22,-4,8,'#51cf66')+C(42,-4,8,'#ffa94d'))+tag('sm',780,712,'加起來就是碳足跡','#e03131',42)+host('h'),
+ u(p,t){for(let k=0;k<5;k++){panU('f'+k,p.k,k,190+k*306,350);const s=p.sm;op('co'+k,Math.max(0,Math.min(1,p.k-k)));mv('co'+k,mix(190+k*306+70,480+k*150,s),mix(180+sin(t*2+k)*8,585,s),0,.86)}quadU('pg',50,96,t,{s:.62});smokeU('sf',3,0,-34,t,{h:70,dx:0,g:.8});mv('tk',sin(t*2)*12,0);op('mw',.6+sin(t*4)*.4);const f=(t*.5)%1;mv('gb',0,-150+f*90,f*30);op('gb',f<.9?1:0);mv('bx',mix(190,190+4*306,p.x),630);op('sm',p.sm);hostU('h',p,t)}};
+SC.wat={d:{k:0,hx:170,hy:130,hs:1,w:0},
+ v:()=>R(0,0,1600,900,0,'#eaf7ff')+T(860,112,'水足跡：用掉多少淡水、汙染多少水',46,'#0b5394')+g('drp',D('M0 -170Q130 -10 100 80Q70 160 0 160Q-70 160 -100 80Q-130 -10 0 -170Z','#d0ebff','stroke="#339af0" stroke-width="8"')+'<clipPath id="dcp"><path d="M0 -166Q126 -10 96 78Q68 156 0 156Q-68 156 -96 78Q-126 -10 0 -166Z"/></clipPath><g clip-path="url(#dcp)">'+D('','#4dabf7','id="dw"')+'</g>'+T(0,70,'淡水',50,'#fff','class="pl"'))+
+  [['種稻要用水','#2b8a3e','#eefbe7',R(-150,30,300,100,0,'#8ccbe8')+[-100,-50,0,50,100].map(x=>Ln('M'+x+' 60q-4 -40 -18 -70M'+x+' 60q0 -50 6 -84M'+x+' 60q6 -40 20 -66','#51a95c',8)).join('')],['洗菜煮菜要用水','#1c7ed6','#eaf6ff',R(-90,20,180,60,10,'#ced4da')+Ln('M-10 -90H40V-40','#868e96',20)+R(33,-40,14,64,6,'#74c0fc','id="tp1"')+E(20,24,52,14,'#74c0fc')+C(0,14,18,'#51cf66')+C(24,10,16,'#69db7c')],['挑當季、選在地','#e67700','#fff9e8',D('M-90 -10H90L70 80H-70Z','#d9a066','stroke="#a8703a" stroke-width="5"')+E(-40,-20,20,34,'#ff922b')+C(0,-24,26,'#e03131')+E(44,-20,22,34,'#51cf66')+Ln('M-90 -10Q0 -130 90 -10','#a8703a',10)],['不用免洗餐具','#c2255c','#fff0f6',g('',R(-70,-60,60,120,10,'#dee2e6','stroke="#adb5bd" stroke-width="4"')+L(24,-70,24,60,'#e8c48a',9)+L(44,-70,44,60,'#e8c48a',9),'')+g('',xx('x2'),'transform="translate(0 -4)"')]].map((q,k)=>pan('v'+k,0,0,300,340,q[0],q[1],q[2],q[3])).join('')+g('lbl',R(-240,-130,480,260,30,'#fff','stroke="#2b8a3e" stroke-width="9"')+D('M-150 40Q-200 0 -166 -46Q-140 -76 -104 -56Q-80 -20 -104 40Q-124 56 -150 40Z','#40c057')+[[-168,-74,11],[-148,-90,12],[-124,-94,12],[-100,-86,10]].map(q=>C(q[0],q[1],q[2],'#40c057')).join('')+T(-130,14,'CO₂',34,'#fff','class="pl"')+T(76,-30,'碳足跡標籤',44,'#2b8a3e')+T(76,46,'數字愈小，',34)+T(76,92,'排放愈少',34))+host('h'),
+ u(p,t){const L2=p.k>=5;op('drp',p.k<1?1:0);mv('drp',860,430,sin(t*1.4)*3,1.25);const y=mix(140,-40,p.w)+sin(t*2)*6;d_('dw','M-140 '+F1(y)+'Q-70 '+F1(y-16)+' 0 '+F1(y)+'T140 '+F1(y)+'V180H-140Z');for(let k=0;k<4;k++)panU('v'+k,L2?0:p.k,k,280+k*350,430);at('tp1','height',F1(58+sin(t*12)*4));mv('x2',0,0,0,1+sin(t*3)*.05);op('lbl',L2?1:0);mv('lbl',860,430,sin(t*1.5)*1.5,1.5);hostU('h',p,t)}};
+SC.prt={d:{k:0,hx:170,hy:120,hs:1},
+ v:()=>R(0,0,1600,900,0,'#eefaf0')+T(860,110,'守護地球動起來',56,'#2b8a3e')+pan('c0',0,0,440,480,'愛護水資源','#1c7ed6','#e7f5ff',R(-216,30,432,140,0,'#69b8ea')+R(-190,-70,170,110,8,'#ced4da')+T(-105,-6,'汙水處理廠',30,'#33475b','class="pl"')+R(-20,-10,60,26,6,'#868e96')+D('M40 -8Q74 -4 76 34H60Q58 14 40 14Z','#a5d8ff','id="cl1"')+fishA('fc','#ff922b'))+pan('c1',0,0,440,480,'防制空氣汙染','#e67700','#fff9e8',R(-216,80,432,90,0,'#adb5bd')+tree(-150,80,.7)+g('bi',C(-62,0,40,'none','stroke="#343a40" stroke-width="8"')+C(62,0,40,'none','stroke="#343a40" stroke-width="8"')+Ln('M-62 0L-26 -56H36L0 0H-62M36 -56L62 0M0 0L-32 -70M-46 -70H-18M36 -56L32 -80H52','#e03131',8))+kid('kb','b'))+pan('c2',0,0,440,480,'保育生態','#2b8a3e','#e6fcf5',R(-216,-10,432,60,0,'#4dabf7')+D('M-216 40Q0 10 216 40V170H-216Z','#f0dca8')+kid('kg','g')+g('bg1',D('M-34 -40Q0 -56 34 -40L40 40Q0 54 -40 40Z','#a5d8ff','stroke="#339af0" stroke-width="4"'))+g('',R(-12,-26,24,56,8,'#74c0fc')+R(-7,-38,14,14,3,'#1c7ed6'),'id="btl"')+C(150,-120,30,'url(#sun)'))+host('h'),
+ u(p,t){for(let k=0;k<3;k++)panU('c'+k,p.k,k,290+k*510,430);fishU('fc',60+sin(t*.8)*80,90,t,.7,cos(t*.8)>0?1:-1);const bx=30+sin(t*.7)*60;mv('bi',bx,80);kidU('kb',{kbx:bx-34,kby:54,kbs:.6,kbf:1,kbm:'hap',kbL:[20,-70],kbR:[96,-110]},t,{nw:1});kidU('kg',{kgx:-60,kgy:120,kgs:.72,kgf:1,kgm:'hap'},t,{R:[40,20+sin(t*2)*30],nw:1});mv('bg1',130,96);mv('btl',46+Math.max(0,sin(t*2))*70,30+sin(t*2)*30,30);hostU('h',p,t)}};
+SC.net={d:{e:1,a:.25,k:0,hx:170,hy:130,hs:1},
+ v:()=>R(0,0,1600,900,0,'url(#sky)')+D('M0 640Q800 590 1600 640V900H0Z','url(#grs)')+R(786,330,28,340,8,'#8a5a33')+D('M700 690H900L860 650H740Z','#8a5a33')+g('bm',R(-520,-12,1040,24,12,'#c98a3a')+C(0,0,24,'#8a5a33'))+g('pa',Ln('M0 -170L-160 0M0 -170L160 0','#6b4a30',6)+D('M-180 0H180Q160 50 0 50Q-160 50 -180 0Z','#adb5bd')+[0,1,2,3,4,5].map(k=>g('ce'+k,co2('cq'+k))).join('')+T(0,38,'排放量',38,'#33261c','class="pl"'))+g('pb',Ln('M0 -170L-160 0M0 -170L160 0','#6b4a30',6)+D('M-180 0H180Q160 50 0 50Q-160 50 -180 0Z','#adb5bd')+[0,1,2].map(k=>g('tr'+k,tree(0,0,.62))).join('')+T(0,38,'移除量',38,'#33261c','class="pl"'))+tag('t1',820,150,'2023 年《氣候變遷因應法》','#1c7ed6',42)+tag('t2',820,240,'目標：2050 年淨零排放','#e03131',42)+tag('t3',820,150,'排放量＝移除量，就是淨零','#2b8a3e',46)+host('h'),
+ u(p,t){const w=(p.a*.5-p.e)*13+sin(t*1.4)*.7;mv('bm',800,330,w);const a=rad(w);const q=(id,s)=>{const x=800+cos(a)*s*480,y=330+sin(a)*s*480;mv(id,x,y+170)};q('pa',-1);q('pb',1);const n=Math.floor(1.01+p.e*5);for(let k=0;k<6;k++){op('ce'+k,k<n?1:0);mv('cq'+k,-104+(k%3)*104,-30-Math.floor(k/3)*62+sin(t*2+k)*3,0,.82)}const m=p.a*3.01;for(let k=0;k<3;k++){const v=Math.max(0,Math.min(1,m-k+.3));op('tr'+k,v);mv('tr'+k,-104+k*104,0,0,.3+.7*v)}op('t1',p.k===1?1:0);op('t2',p.k===1?1:0);op('t3',p.k===3?1:0);hostU('h',p,t)}};
+SC.chi={d:{k:0,hx:170,hy:150,hs:1,st:0},
+ v:()=>R(0,0,1600,900,0,'#d9f2d0')+Array.from({length:8},(_,k)=>C(k*230,80+(k%2)*40,170,k%2?'#7bbf6a':'#6ab35c')).join('')+[260,1420].map(x=>R(x-34,120,68,560,14,'#8a5a33')).join('')+D('M0 640Q800 590 1600 640V900H0Z','#9fce74')+D('M880 690Q900 460 980 410Q1040 380 1080 450Q1130 560 1160 690Z','#b5743a')+C(990,520,10,'#5c3410')+C(1040,580,10,'#5c3410')+[0,1,2,3].map(k=>g('an'+k,E(0,0,8,5,'#5c3410')+C(8,0,4,'#5c3410'))).join('')+
+  g('ch',E(0,4,110,14,'#000','opacity=".13"')+E(-10,-90,78,96,'#4a3428')+E(10,-80,46,64,'#7d5a45')+E(-50,-14,50,20,'#4a3428')+E(56,-12,46,18,'#4a3428')+E(92,-10,20,12,'#d9a988')+g('chh',C(-54,0,22,'#d9a988')+C(54,0,22,'#d9a988')+C(0,-8,60,'#4a3428')+E(-18,-10,24,24,'#e3b999')+E(18,-10,24,24,'#e3b999')+E(0,20,40,28,'#e3b999')+C(-16,-10,6,'#2b2118')+C(20,-10,6,'#2b2118')+C(-14,-12,2,'#fff')+C(22,-12,2,'#fff')+E(2,8,8,4,'#a87a5e')+Ln('M-16 26Q2 38 20 26','#7a4a35',5),'transform="translate(10 -200)"')+Ln('','#4a3428',30,'id="cha"')+C(0,0,17,'#d9a988','id="chf"'))+L(0,0,210,0,'#7a5326',9,'id="stk"')+Ln('M0 0','none',0)+tag('t1',800,130,'黑猩猩會製造和使用工具','#7a5326',42)+g('rt',R(-300,-150,600,300,34,'#fff','stroke="#2b8a3e" stroke-width="9"')+Ln('M-170 60Q-172 0 -170 -50M-170 60Q-200 86 -220 92M-170 60Q-170 90 -168 106M-170 60Q-140 86 -122 92','#8a5a33',10)+D('M-170 -40Q-230 -60 -230 -104Q-180 -100 -170 -40ZM-170 -40Q-160 -110 -108 -114Q-110 -60 -170 -40Z','#51cf66')+T(80,-40,'根與芽計畫',50,'#2b8a3e')+T(80,30,'保護生物，也要照顧',34)+T(80,80,'當地的社區和環境',34))+host('h'),
+ u(p,t){const dip=(sin(t*1.5)+1)/2;mv('ch',700,690,0,1.15);at('chh','transform','translate(10 -200) rotate('+F1(sin(t*1.3)*4)+')');const hx=96+dip*22,hy=-150+dip*14;d_('cha','M44 -140Q80 -90 '+F1(hx)+' '+F1(hy));at('chf','cx',F1(hx));at('chf','cy',F1(hy));mv('stk',700+hx*1.15,690+hy*1.15,4);for(let k=0;k<4;k++){const f=(t*.12+k*.25)%1;mv('an'+k,1020+sin(f*6.28)*90,560+cos(f*6.28)*70,-f*360)}op('t1',p.k===1?1:0);op('rt',p.k>=2?1:0);mv('rt',1160,300,0,.95);hostU('h',p,t)}};
+SC.spc={d:{k:0,hx:120,hy:120,hs:.9},
+ v:()=>R(0,0,1600,900,0,'#f4faf0')+'<g id="spA">'+E(600,400,450,320,'#8ce99a','opacity=".45" stroke="#2b8a3e" stroke-width="7"')+E(1050,400,450,320,'#ffd8a8','opacity=".5" stroke="#e8590c" stroke-width="7"')+T(420,140,'特有種',48,'#2b8a3e')+T(1240,140,'保育類',48,'#d9480f')+g('n0',T(350,206,'只分布在某個區域',30,'#33261c'))+g('n1',T(1290,206,'瀕臨絕種、珍貴稀有',30,'#33261c'))+
+  g('mk',E(0,-46,46,50,'#a08a70')+E(8,-38,28,36,'#d8c8b0')+E(-30,-6,30,14,'#8a755c')+E(34,-6,28,12,'#8a755c')+Ln('M-42 -30Q-90 -20 -84 -70','#8a755c',13)+C(-34,-116,13,'#e8b9a0')+C(46,-116,13,'#e8b9a0')+C(6,-118,40,'#a08a70')+E(6,-108,29,26,'#f0c4a8')+C(-4,-114,5,'#2b2118')+C(18,-114,5,'#2b2118')+Ln('M-2 -96Q7 -88 16 -96','#7a4a35',4)+T(0,46,'臺灣獼猴',34))+
+  g('p0',g('',bird('hj',{c:'#22306b',bb:'#22306b',w:'#2f4595',tc:'#22306b',t2:'#fff',tail:2,leg:26,cr:C(10,0,14,'#e03131')+C(14,-4,5,'#2b2118')}),'transform="scale(.62)"')+T(-20,66,'帝雉',34))+g('p1',g('',bird('bm',{c:'#2f6fd0',bb:'#2f6fd0',w:'#1d55b0',tc:'#2f6fd0',t2:'#fff',tail:2,hc:'#212529',bc:'#e03131',lc:'#e03131',leg:20,ey:'#ffd43b'}),'transform="scale(.62)"')+T(-10,60,'臺灣藍鵲',34))+g('p2',quad('br',{b:'#343a40',k:'#212529',b2:'#343a40',ear:'rd',tail:'sh',sn:'#b08968',x:Ln('M50 -96L70 -70L92 -96','#fff',9)})+T(0,42,'臺灣黑熊',34))+g('p3',E(-40,-10,24,14,'#3fa552')+E(44,-10,24,14,'#3fa552')+E(0,-24,42,28,'#51c066')+C(-20,-50,14,'#51c066')+C(22,-50,14,'#51c066')+C(-20,-52,7,'#ffd43b')+C(22,-52,7,'#ffd43b')+C(-20,-52,3.5,'#212529')+C(22,-52,3.5,'#212529')+Ln('M-18 -26Q1 -14 20 -26','#2b7a3b',4)+T(0,38,'翡翠樹蛙',34))+
+  '</g>'+g('lp',g('',quad('lp1',{b:'#ced4da',k:'#adb5bd',b2:'#e9ecef',ear:'rd',tail:'lo',tt:'#868e96',x:spots('#868e96')}),'opacity=".75"')+T(0,50,'臺灣雲豹：已滅絕',32,'#868e96'))+host('h'),
+ u(p,t){op('n0',p.k>=1?1:0);op('n1',p.k>=2?1:0);const q=(id,n,x,y,s)=>{const v=Math.max(0,Math.min(1,p.k-n));op(id,v);mv(id,x,y,0,(s||1)*(.6+.4*v))};q('mk',2,350,430,1.1);q('p0',3,770,230,1);q('p1',4,940,340,1);q('p2',5,725,500,.78);q('p3',6,930,560,1);{const z=Math.max(0,Math.min(1,p.k-7));op('spA',1-z*.88);op('lp',z);mv('lp',800,500,0,1+.7*z)};birdU('hj',0,0,t,{s:1,b:0});birdU('bm',0,0,t,{s:1,b:0});quadU('br',0,0,t,{s:1});quadU('lp1',0,0,t,{s:1});hostU('h',p,t)}};
+SCRIPTS.eco3=[
+{sc:'glb',w:'h',t:'最後一封信來了！想讓我健康，要從每天用的電和水開始。',p:{lt:1},fx:'pop'},
+{sc:'pow',w:'b',t:'我們每天用的電，是從哪裡來的呢？'},
+{w:'h',t:'火力和核能是非再生能源，資源有限可能用完，也容易造成汙染；但是效率高、供電穩定。',p:{},d:0,seq:[[200,{k:1},600,null,null,'pop'],[2800,{n:1},0],[5200,{n:2},0]]},
+{w:'h',t:'太陽能、風力、水力、地熱是再生能源，可以循環利用；但發電不穩定、成本較高。',p:{},d:0,seq:[[200,{k:2},600,null,null,'pop'],[3200,{n:3},0],[5000,{n:4},0]]},
+{sc:'dat',w:'g',t:'看數字！臺灣還是以火力發電為主，燃氣就占了一半。',p:{k:1},d:3000},
+{w:'h',t:'燃氣、燃煤和燃油，都要燒東西來發電。再生能源占 13.8%，還可以再努力。',p:{k:2},d:300},
+{sc:'pum',w:'h',t:'有一種發電很特別，叫抽蓄水力。它有高、低兩個水池。'},
+{w:'h',t:'夜晚用電少，就用多出來的電，把水抽到高處存起來。',p:{n:1},d:1000,seq:[[1000,{k:1,up:.95},3200]]},
+{w:'h',t:'白天用電多，再把水放下來發電。',p:{n:0,k:0},d:1000,seq:[[1000,{k:2,up:.1},3200]]},
+{q:[['下面哪一種發電，會因為「今天沒有風」而受影響？',['風車發電','燒煤發電','燒天然氣發電','核能發電'],'再生能源的缺點，就是要看天氣。'],
+ ['小島上陽光很強，又不想要有廢氣，最適合裝什麼？',['太陽能板','燃油發電機','燃煤電廠','加油站'],'陽光可以一直利用，也沒有廢氣。'],
+ ['抽蓄水力的水池，什麼時候會「放水」？',['大家用電多的白天','大家都睡著的半夜','下雨的時候','停電以後'],'白天用電多，就放水來發電。']]},
+{sc:'sav',w:'g',t:'在家也能省電。減少開冰箱門的次數，冷氣不流失，機器就不用一直啟動。',p:{k:1},d:500,fx:'pop',seq:[[2600,{op:0},900,null,null,'thud']]},
+{w:'b',t:'電器不用時，還在待機也會耗電，所以要關電源或拔插頭。',p:{k:2},d:500,fx:'pop',seq:[[2600,{un:1},700,null,null,'click']]},
+{w:'h',t:'冷氣的濾網要定期清洗，才不會擋住風。買電器時，也可以選節能的。',p:{k:3,cl:0},d:500,fx:'pop',seq:[[1600,{cl:1},1800]]},
+{sc:'fpr',w:'h',t:'你聽過碳足跡嗎？它是產品從頭到尾，排放的溫室氣體總量。'},
+{w:'g',t:'拿便當來說：種稻養豬、清洗烹調，都會排放溫室氣體。',p:{},d:0,seq:[[200,{k:1},500,null,null,'pop'],[2200,{k:2,x:.25},900,null,null,'pop']]},
+{w:'b',t:'貨車配送、店裡加熱，還有處理餐盒和廚餘，也都會。',p:{},d:0,seq:[[200,{k:3,x:.5},900,null,null,'pop'],[1700,{k:4,x:.75},900,null,null,'pop'],[3300,{k:5,x:1},900,null,null,'pop']]},
+{w:'h',t:'每一步加起來，就是這個便當的碳足跡。',p:{sm:1},d:1200,fx:'ding'},
+{sc:'wat',w:'h',t:'水足跡，是生產或消費一樣東西，需要用掉的淡水，還有汙染水的程度。',p:{w:1},d:2600},
+{w:'g',t:'種稻、煮菜都要用水。挑當季、選在地，不用免洗餐具，就能減少足跡。',p:{},d:0,seq:[[200,{k:1},450,null,null,'pop'],[1000,{k:2},450,null,null,'pop'],[2700,{k:3},450,null,null,'pop'],[4200,{k:4},450,null,null,'pop']]},
+{w:'h',t:'買東西時，看看碳足跡標籤，選排放比較少的商品。',p:{k:5},d:0,fx:'pop'},
+{q:[['阿樂買了一瓶果汁。下面哪一項也要算進果汁的碳足跡？',['回收空瓶子','阿樂的身高','果汁的顏色','商店的名字'],'從種水果到回收瓶子都要算。'],
+ ['一件棉花做的衣服，水足跡很大。水主要用在哪裡？',['種棉花和染布','把衣服掛起來','摺衣服','拍照'],'種植和製造都要用很多淡水。'],
+ ['遙控器一按，電視馬上就亮。沒看電視的時候，其實它正在做什麼？',['待機，還在用電','發電給冰箱','完全休息','幫忙省電'],'所以長時間不看，要關掉電源。']]},
+{sc:'prt',w:'h',t:'守護地球動起來！蓋汙水處理廠、少用水，能愛護水資源。',p:{k:1},d:500,fx:'pop'},
+{w:'b',t:'汽機車定期檢驗排氣，多騎腳踏車，空氣就更乾淨。',p:{k:2},d:500,fx:'pop'},
+{w:'g',t:'還有設立國家公園、參加淨灘，保育大家的家園。',p:{k:3},d:500,fx:'pop'},
+{sc:'net',w:'h',t:'臺灣在 2023 年通過氣候變遷因應法，希望 2050 年做到淨零排放。',p:{k:1}},
+{w:'b',m:'q',t:'淨零，是完全不能排放嗎？',p:{k:2},d:0},
+{w:'h',t:'不是喔！先把排放量減到最少，再用技術或森林吸收，讓兩邊一樣多。',p:{},d:0,seq:[[600,{e:.5},2400],[3200,{a:1},2000],[5400,{k:3},0,null,null,'ding']]},
+{sc:'chi',w:'h',t:'有位科學家珍古德，在東非長期研究黑猩猩。'},
+{w:'g',m:'ex',t:'她發現黑猩猩會製造和使用工具！像拿樹枝去沾白蟻來吃。',p:{k:1},d:0,fx:'pop'},
+{w:'h',t:'她推動根與芽計畫，認為保護生物，也要考量當地社區和環境的需求。',p:{k:2},d:0,fx:'pop'},
+{sc:'spc',w:'h',t:'臺灣也有很多珍貴的生物。只分布在某個區域的，叫做特有種。',p:{k:1},d:300},
+{w:'h',t:'瀕臨絕種或珍貴稀有的，會列為保育類。特有種不一定是保育類。',p:{k:2},d:300},
+{w:'g',t:'臺灣獼猴數量穩定，是特有種，但不是保育類。不過還是不能隨意捕捉喔。',p:{k:3},d:600,fx:'pop'},
+{w:'b',t:'帝雉、臺灣藍鵲、臺灣黑熊和翡翠樹蛙，兩種都是！',p:{},d:0,seq:[[200,{k:4},450,null,null,'pop'],[1100,{k:5},450,null,null,'pop'],[2200,{k:6},450,null,null,'pop'],[3200,{k:7},450,null,null,'pop']]},
+{w:'h',m:'slow',t:'臺灣雲豹已經滅絕了。所以我們更要守護生物的家。',p:{k:8},d:900},
+{q:[['工廠每年排放 100 噸溫室氣體，要種樹吸收多少，才算淨零？',['100 噸','10 噸','50 噸','不用吸收'],'排放量和移除量要一樣多。'],
+ ['「臺灣藍鵲只有臺灣才有」，這句話說明牠是什麼？',['特有種','外來種','入侵種','分解者'],'只分布在特定區域，就是特有種。'],
+ ['珍古德的發現，改變了大家原本的哪一個想法？',['只有人類會使用工具','猩猩住在海裡','樹木會走路','地球是方的'],'黑猩猩也會自己做工具。']]},
+{sc:'glb',w:'h',m:'ex',t:'信讀完了！從隨手關燈、騎車上學開始，你就是地球的好朋友。',p:{ha:1,gm:'hap',bm:'hap',gwv:1,bwv:1}}
+];
+
+/* ================= 六下 南一版 第 2、3 單元：沿用 u3/u3b 的場景，加上幾個新場景 ================= */
+const E1=SCRIPTS.eco1,E2=SCRIPTS.eco2,E3=SCRIPTS.eco3,GLB0=(t)=>({sc:'glb',w:'h',m:'ex',t,p:{lt:1},fx:'pop'}),GLBZ=(t)=>({sc:'glb',w:'h',m:'ex',t,p:{ha:1,gm:'hap',bm:'hap',gwv:1,bwv:1}});
+const panS=(q,n)=>g(q[3]||'',q[1],'transform="translate(0 0)"');
+/* ---------- 池塘：族群和群集 ---------- */
+SC.pnd={d:{n:6,s:0,mx:0,ot:1,nw:0,hx:180,hy:160,hs:1},
+ v:()=>R(0,0,1600,900,0,'url(#sky)')+cloud(520,100,.9)+cloud(1320,130,1)+D('M0 330Q400 280 800 320T1600 310V900H0Z','url(#grs)')+tree(1480,430,1.1)+D('M120 470Q420 380 860 400Q1400 400 1500 600Q1540 820 1000 850Q360 870 140 740Q40 600 120 470Z','url(#sea)')+D('M120 470Q420 380 860 400Q1400 400 1500 600Q1380 440 860 432Q420 420 120 470Z','#a5dcf5')+kelp(330,745,120)+kelp(1240,740,120)+
+  [[520,470],[1120,500]].map((q,k)=>g('lt'+k,E(0,0,64,18,'#40a35c')+E(-70,14,46,13,'#4fb56a')+[-40,-20,0,20,40].map(a=>E(0,-26,9,24,'#ff8fab','transform="rotate('+a+')"')).join(''),'transform="translate('+q[0]+' '+q[1]+')"')).join('')+
+  Array.from({length:12},(_,k)=>fishA('f'+k,'#8a99a6','#f1f3f5')).join('')+duck('du')+bird('nb',{c:'#fff',bk:0,leg:40,neck:1,tail:0,bc:'#212529',lc:'#343a40',bl:70})+g('rg',E(0,0,520,125,'none','stroke="#e03131" stroke-width="8" stroke-dasharray="26 18"'),'transform="translate(830 592)"')+
+  tag('t1',830,260,'族群：同一種生物，住在同一個地方','#e03131',40)+tag('t2',830,260,'群集：各種生物住在一起','#2b8a3e',40)+tag('t3',830,260,'出生、搬進來 → 變多','#1c7ed6',42)+tag('t4',830,260,'死亡、搬出去 → 變少','#d9480f',42)+host('h'),
+ u(p,t){for(let k=0;k<12;k++){op('f'+k,p.n-k);const a=t*(.3+k%4*.05)+k*1.9;fishU('f'+k,830+cos(a)*(150+k*24),590+sin(a*1.3)*(50+k*4),t,.5+(k>7?-.12:0),-sin(a)>0?1:-1)}op('du',p.ot);birdU('du',980+sin(t*.4)*90,456,t,{s:.8,f:cos(t*.4)>0?1:-1});op('lt0',p.ot);op('lt1',p.ot);op('nb',p.nw);birdU('nb',330,470,t,{s:.9,b:3});op('rg',p.s===1?1:0);for(let k=1;k<5;k++)op('t'+k,p.s===k?1:0);hostU('h',p,t)}};
+/* ---------- 樣區：數幾格，推算全部 ---------- */
+const GD=Array.from({length:40},(_,k)=>1+((k*7+Math.floor(k/8)*3)%5));
+SC.grd={d:{gl:0,o:0,s:0,hx:150,hy:150,hs:1},
+ v:()=>R(0,0,1600,900,0,'url(#sky)')+R(0,130,1600,770,0,'#8fcf6a')+GD.map((n,i)=>g('',Array.from({length:n},(_,j)=>flower(-46+(j%3)*46,-14+Math.floor(j/3)*40,'#ffd43b')).join(''),'transform="translate('+(382+(i%8)*140)+' '+(208+Math.floor(i/8)*112)+')"')).join('')+
+  g('gl',Array.from({length:9},(_,k)=>L(312+k*140,152,312+k*140,712,'#fff',6)).join('')+Array.from({length:6},(_,k)=>L(312,152+k*112,1432,152+k*112,'#fff',6)).join(''))+[2,12,23,34].map((i,k)=>R(312+(i%8)*140,152+Math.floor(i/8)*112,140,112,0,'#ff8787','opacity="0" stroke="#e03131" stroke-width="8" id="oc'+k+'"')).join('')+
+  tag('t1',870,74,'範圍太大，先畫出一樣大的方格','#1c7ed6',40)+tag('t2',870,74,'數其中 4 格：平均每格 3 棵','#d9480f',40)+tag('t3',870,74,'3 × 40 格 ＝ 大約 120 棵','#2b8a3e',44)+host('h'),
+ u(p,t){op('gl',p.gl);for(let k=0;k<4;k++)op('oc'+k,p.o>k?.42:0);for(let k=1;k<4;k++)op('t'+k,p.s===k?1:0);hostU('h',p,t)}};
+/* ---------- 五種交互作用 ---------- */
+const anem=(id)=>g(id,E(0,30,86,24,'#c2255c')+Array.from({length:9},(_,k)=>Ln('M'+(-64+k*16)+' 22Q'+(-80+k*20)+' -30 '+(-72+k*18)+' -66','#ff8fab',14,'id="'+id+k+'"')).join(''));
+const clown=(id)=>fishA(id,'#ff7a1a','#ffb066',D('M-14 -34Q-4 0 -14 32L4 34Q16 0 4 -36ZM34 -34Q46 -4 36 28L46 26Q58 -4 46 -30Z','#fff'));
+const remo=(id)=>fishA(id,'#5f7180','#dfe7ee',R(14,-46,44,12,6,'#343a40'));
+const PLN=['掠食：吃別種生物','競爭：搶食物、空間、配偶','互利共生：兩個都有好處','片利共生：一個有好處','寄生：一個受到傷害'],PLC=['#d9480f','#495057','#2b8a3e','#1c7ed6','#9c36b5'],PLB=['#fff8ec','#eef5ff','#dff4ff','#dff1ff','#f8f0ff'];
+SC.rel={d:{k:0,hx:120,hy:120,hs:.9},
+ v:()=>R(0,0,1600,900,0,'#eef8ee')+T(800,72,'生物之間有哪些關係？',52,'#2b8a3e')+[
+  R(-246,70,492,100,0,'#cfe39a')+quad('rz',{b:'#fff',k:'#343a40',b2:'#fff',ear:'pt',tail:'lo',x:stripes(6,'#343a40'),sn:'#495057',f:'#343a40'})+quad('rl',{b:'#f0b65a',k:'#d9963a',b2:'#ffe8bf',ear:'rd',tail:'lo',mane:'#a8611f',tt:'#a8611f'}),
+  R(-246,80,492,90,0,'#a6dd7c')+quad('d1',{b:'#c98a5a',k:'#a8703a',ear:'pt',tail:'sh',hx:Ln('M-16 -34L-30 -78M-24 -58L-44 -66M18 -34L32 -78M26 -58L46 -66','#7a5326',7)})+quad('d2',{b:'#b5764a',k:'#8f5c2c',ear:'pt',tail:'sh',hx:Ln('M-16 -34L-30 -78M-24 -58L-44 -66M18 -34L32 -78M26 -58L46 -66','#7a5326',7)})+g('bz',D('M0 -34L10 -10L36 -10L16 6L24 32L0 16L-24 32L-16 6L-36 -10L-10 -10Z','#ffd43b')),
+  R(-246,40,492,130,0,'#e9d8a6')+anem('an')+clown('cl')+T(-150,-60,'躲敵人',30,'#d9480f')+T(150,-60,'得到養分',30,'#c2255c'),
+  g('shk',D('M-190 0Q-80 -80 80 -50Q160 -30 190 4Q120 44 0 44Q-110 40 -190 0Z','#7c93a6')+D('M-190 0Q-60 30 180 6Q120 44 0 44Q-110 40 -190 0Z','#e6edf3')+D('M-20 -60L10 -120L46 -56Z','#7c93a6')+D('M-180 0L-236 -60L-214 0L-236 46Z','#7c93a6')+C(130,-18,7,'#212529')+Ln('M120 18Q150 22 172 10','#495057',5))+remo('rm')+T(0,-118,'鯊魚沒有影響',30,'#1c7ed6'),
+  R(-246,80,492,90,0,'#d9c8f0')+quad('dg',{b:'#e8c79a',k:'#c98a5a',ear:'rd',tail:'sh'})+[0,1,2].map(k=>g('tk'+k,E(0,0,13,16,'#6b2b2b')+Ln('M-12 -6L-22 -12M-13 2L-24 2M12 -6L22 -12M13 2L24 2','#6b2b2b',4))).join('')+T(120,-70,'壁蝨吸血',30,'#9c36b5')
+ ].map((s,k)=>pan('r'+k,0,0,500,350,PLN[k],PLC[k],PLB[k],s)).join('')+host('h'),
+ u(p,t){[[400,264],[840,264],[1280,264],[620,574],[1060,574]].forEach((q,k)=>panU('r'+k,p.k,k,q[0],q[1],.84));quadU('rz',90+sin(t)*10,100,t,{s:.62,w:16});quadU('rl',-110+sin(t)*10,104,t,{s:.66,w:15});const z=Math.abs(sin(t*2))*16;quadU('d1',-96+z,104,t,{s:.66});quadU('d2',96-z,104,t,{s:.66,f:-1});mv('bz',0,-24,0,.6+Math.abs(cos(t*2))*.5);mv('an',0,44,0,1);for(let k=0;k<9;k++)at('an'+k,'transform','rotate('+F1(sin(t*2+k)*5)+' '+(-64+k*16)+' 22)');fishU('cl',sin(t*1.2)*46,0,t,.62,cos(t*1.2)>0?1:-1);mv('shk',sin(t*.8)*20,-4+sin(t*1.6)*4,0,.98);fishU('rm',10+sin(t*.8)*20,66,t,.5,1);quadU('dg',-60,104,t,{s:.8});[[-108,20],[-74,8],[-40,24]].forEach((q,k)=>mv('tk'+k,q[0],q[1]+sin(t*3+k)*2,0,.8));hostU('h',p,t)}};
+/* ---------- 食物鏈和能量 ---------- */
+const locu=(id)=>g(id,D('M-50 6Q-20 -26 40 -12Q60 -4 54 10Q10 22 -50 6Z','#74b816')+Ln('M-10 8L-34 -34L-60 26M20 12L26 34M4 12L0 34','#5c940d',7)+C(46,-6,5,'#212529')+Ln('M52 -10Q70 -26 82 -22','#5c940d',4));
+const frog=(id)=>g(id,E(-40,-10,24,14,'#3fa552')+E(44,-10,24,14,'#3fa552')+E(0,-24,42,28,'#51c066')+C(-20,-50,14,'#51c066')+C(22,-50,14,'#51c066')+C(-20,-52,7,'#fff')+C(22,-52,7,'#fff')+C(-20,-52,4,'#212529')+C(22,-52,4,'#212529')+Ln('M-18 -26Q1 -14 20 -26','#2b7a3b',4));
+const snak=(id)=>g(id,Ln('M-90 20Q-60 -20 -30 10T30 10T76 -16','#8a6d3b',22)+Ln('M-90 20Q-60 -20 -30 10T30 10T76 -16','#d9b56a',6,'stroke-dasharray="12 16"')+E(88,-22,24,16,'#8a6d3b')+C(94,-28,4.5,'#212529')+Ln('M110 -20L126 -18M126 -18L134 -24M126 -18L134 -12','#e03131',4));
+SC.enr={d:{k:0,e:0,s:0,hx:140,hy:140,hs:1},
+ v:()=>R(0,0,1600,900,0,'#fffbe9')+[[620,0,'生產者','#8ce99a','水稻','10000'],[480,1,'一級消費者','#ffe066','稻蝗','1000'],[350,2,'二級消費者','#ffc078','青蛙','100'],[230,3,'三級消費者','#ffa8a8','蛇','10']].map(q=>g('e'+q[1],D('M'+(-q[0])+' 78L'+(-q[0]+68)+' -78H'+(q[0]-68)+'L'+q[0]+' 78Z',q[3],'stroke="#fff" stroke-width="8"')+T(q[1]===3?0:150,q[1]===3?64:-8,q[2],q[1]===3?30:38,'#33261c')+(q[1]===3?'':T(150,42,q[4],34,'#5c4a2a')),'')+g('w'+q[1],tag('wt'+q[1],0,0,'能量 '+q[5],'#d9480f',36),'')).join('')+
+  g('ri',[0,1,2,3].map(k=>grass(-60+k*34,40,80,'#5fae4f')+C(-56+k*34,-46,8,'#ffd43b')+C(-46+k*34,-34,8,'#ffd43b')).join(''))+locu('lo')+frog('fg')+snak('sn')+mush(110,716,1.2)+mush(170,722,.8,'#f08c00')+tag('dt',130,580,'分解者','#7048e8',38)+[0,1,2].map(k=>arr('ar'+k,'#f08c00')).join('')+tag('t1',800,70,'食物鏈：箭頭指向吃的那一方','#d9480f',42)+tag('t2',800,70,'每傳一級，大約只剩十分之一','#d9480f',42)+host('h'),
+ u(p,t){[655,515,375,235].forEach((y,k)=>{const v=Math.max(0,Math.min(1,p.k-k));op('e'+k,v);mv('e'+k,760,y+(1-v)*50,0,.86);op('w'+k,p.e>k?1:0);mv('w'+k,1430,y-(k===0?20:0)*0);});op('w0',p.e>0?1:0);const it=(id,k,x,y,s)=>{op(id,Math.max(0,Math.min(1,p.k-k)));mv(id,x,y+sin(t*2+k)*4,0,s)};it('ri',0,610,660,1.05);it('lo',1,610,515,1);it('fg',2,640,400,.92);it('sn',3,760,214,.85);for(let k=0;k<3;k++){if(p.s===1&&p.k>k+1.5)arrow('ar'+k,[305,385,460][k],[628,488,348][k],-62,62,12);else op('ar'+k,0)}op('t1',p.s===1?1:0);op('t2',p.s===2?1:0);op('dt',p.s?1:0);hostU('h',p,t)}};
+/* ---------- 石虎過馬路 ---------- */
+SC.cat={d:{x:180,tn:0,sl:0,s:0,cz:0,z:0,hx:170,hy:130,hs:1},
+ v:()=>R(0,0,1600,900,0,'#22304f')+C(1380,110,54,'#fff3bf')+[[320,90],[520,150],[1060,110],[1500,240]].map(q=>C(q[0],q[1],4,'#fff')).join('')+[60,220,390,1240,1400,1550].map((x,k)=>conif(x,640+(k%2)*20,1.2,k%2?'#1f5a3c':'#276b48')).join('')+D('M430 700L560 500H1040L1170 700Z','#7a6a58')+D('M620 330H980L1040 500H560Z','#495057')+D('M560 500H1040V520H560Z','#343a40')+Ln('M800 336V492','#ffe066',9,'stroke-dasharray="26 20"')+R(0,690,1600,210,0,'#2f6b46')+
+  g('tn',R(434,586,732,114,16,'#adb5bd')+R(446,598,708,98,10,'#343a40')+T(800,574,'動物通道',30,'#fff','class="pl"'))+g('sg',R(-6,0,12,130,3,'#adb5bd')+D('M0 -80L64 30H-64Z','#ffd43b','stroke="#e03131" stroke-width="10" stroke-linejoin="round"')+T(0,14,'慢',46,'#212529'),'transform="translate(490 400)"')+
+  g('cr',D('M-120 40V-20Q-120 -44 -96 -48L-70 -104H70L96 -48Q120 -44 120 -20V40Z','#e03131')+D('M-76 -50L-58 -92H58L76 -50Z','#a5d8ff')+C(-84,-12,18,'#fff3bf')+C(84,-12,18,'#fff3bf')+R(-46,-10,92,26,8,'#495057')+R(-108,34,40,34,8,'#212529')+R(68,34,40,34,8,'#212529'))+
+  quad('lc',{b:'#d9a05a',k:'#b57b38',b2:'#fff3e0',ear:'rd',tail:'lo',x:[[-60,-92],[-34,-104],[-6,-94],[24,-108],[52,-92],[-46,-72],[8,-72],[40,-74]].map(q=>E(q[0],q[1],9,6,'#5c3310')).join(''),hx:Ln('M-8 -36V-20M12 -36V-20','#fff',6)+Ln('M2 -38V-22','#5c3310',5),e2:'#fff'})+
+  tag('t1',800,250,'石虎的家，被道路切開了','#d9480f',42)+tag('t2',800,250,'路殺：動物過馬路時被車撞到','#e03131',42)+tag('t3',800,250,'減速，再加上動物通道','#2b8a3e',44)+host('h'),
+ u(p,t){op('tn',p.tn);op('sg',p.sl);const x=p.x,h=p.tn>.5?0:Math.max(0,Math.min(1,Math.min((x-430)/130,(1170-x)/130)));quadU('lc',x,698-198*h,t,{s:.62,w:p.z?12:0});op('cr',p.cz);const s=.4+.55*p.cz;mv('cr',800,350+110*p.cz+Math.abs(sin(t*20))*1.5,0,s);for(let k=1;k<4;k++)op('t'+k,p.s===k?1:0);hostU('h',p,t)}};
+/* ---------- 水圈、岩石圈、大氣圈 ---------- */
+SC.sph={d:{k:0,hx:140,hy:130,hs:1},
+ v:()=>R(0,0,1600,900,0,'#eef6ff')+T(800,120,'生物住在三個圈裡',56,'#1c5d99')+[['水圈：海洋、河流、冰','#1c7ed6',R(-231,-40,462,250,0,'#74c0fc')+[0,1,2].map(k=>Ln('M'+(-210+k*150)+' -40q24 -16 48 0t48 0','#fff',7)).join('')+D('M40 -30L90 -110L130 -80L170 -30Z','#fff')+fishA('sf','#ff922b')],['岩石圈：岩石和土壤','#a0703a',D('M-231 40L-130 -110L-40 20L60 -150L231 40V210H-231Z','#b08a5a')+R(-231,60,462,150,0,'#8a5a33')+g('',Ln('M0 0V50M0 10L-26 44M0 14L28 48','#f1dfc3',7),'transform="translate(-10 70)"')+tree(-10,72,.6)],['大氣圈：愈高愈稀薄','#5f7fd6',R(-231,-240,462,150,0,'#364fc7')+R(-231,-90,462,150,0,'#74a9ff')+R(-231,60,462,150,0,'#cfe4ff')+cloud(-60,40,.8)+bird('sb',{c:'#fff',w:'#dee2e6'})+[[-150,-190],[20,-210],[160,-170]].map(q=>C(q[0],q[1],4,'#fff')).join('')]].map((q,k)=>pan('sp'+k,0,0,470,480,q[0],q[1],'#dff1ff',q[2])).join('')+host('h'),
+ u(p,t){for(let k=0;k<3;k++)panU('sp'+k,p.k,k,290+k*510,480);fishU('sf',sin(t*.8)*120,60,t,.7,cos(t*.8)>0?1:-1);birdU('sb',80+sin(t*.7)*60,90,t,{s:.6,fly:8});hostU('h',p,t)}};
+/* ---------- 綠色消費四種做法 ---------- */
+SC.buy={d:{k:0,hx:120,hy:120,hs:.9},
+ v:()=>R(0,0,1600,900,0,'#f1fbf0')+T(800,76,'綠色消費，四種做法',54,'#2b8a3e')+[['減量：一開始就少用','#d9480f',D('M-60 -70H60L48 80H-48Z','#ffe066')+Ln('M-30 -70Q-30 -120 0 -120Q30 -120 30 -70','#e8a21a',9)+g('',xx('y0'),'transform="scale(.9)"')],['重複使用：自己帶','#1c7ed6',R(-44,-60,88,140,16,'#4dabf7')+R(-30,-92,60,36,8,'#1864ab')+R(-44,-10,88,34,0,'#fff')+D('M110 -10H200L190 80H120Z','#ffa94d')+R(104,-24,102,18,8,'#e8590c')],['回收再生：做成新的','#2b8a3e',R(-160,-50,60,120,14,'#a5d8ff')+R(-146,-76,32,28,6,'#4dabf7')+g('rc',[0,120,240].map(a=>D('M-10 -70L30 -50L6 -26L2 -40L-28 -40Z','#40c057','transform="rotate('+a+')"')).join(''))+D('M110 -50L150 -70L180 -56L210 -70L250 -50L232 -14L214 -22V70H146V-22L128 -14Z','#69db7c','transform="translate(-30 0)"')],['環保購物：看標章','#7048e8',R(-90,-100,180,190,14,'#f8f9fa','stroke="#adb5bd" stroke-width="6"')+C(0,-20,50,'#8ce99a')+D('M-24 -4Q-22 -50 28 -54Q30 -2 -24 -4ZM-24 -4L-36 14','#2b8a3e','stroke="#2b8a3e" stroke-width="5"')+T(0,68,'省電',32,'#495057')]].map((q,k)=>pan('by'+k,0,0,560,330,q[0],q[1],'#fff',q[2])).join('')+host('h'),
+ u(p,t){[[560,262],[1060,262],[560,568],[1060,568]].forEach((q,k)=>panU('by'+k,p.k,k,q[0],q[1],.86));mv('y0',0,0,0,1+sin(t*3)*.05);mv('rc',0,0,t*40,1);hostU('h',p,t)}};
+/* ================= 六節的劇本 ================= */
+SCRIPTS.nlife1=[
+GLB0('嗨，我是地球寶寶！今天先去我身上的一座小池塘，看看誰住在一起。'),
+{sc:'pnd',w:'b',t:'哇，池塘裡有好多大肚魚！'},
+{w:'h',t:'同一種生物，在同一段時間住在同一個地方，合起來就叫做族群。',p:{s:1},fx:'pop'},
+{w:'g',m:'q',t:'那水草、鴨子和魚，也算是一個族群嗎？',p:{s:0}},
+{w:'h',t:'不是喔！牠們是不同種的生物。住在同一個地方的所有族群，合起來叫做群集。',p:{s:2},fx:'pop'},
+{q:[['花圃裡有 20 隻紋白蝶，牠們合起來叫做什麼？',['一個族群','一個群集','一個生態系','一條食物鏈'],'都是同一種蝴蝶，又住在同一個花圃。'],
+ ['下面哪一句話是在說「群集」？',['這片樹林裡住著松鼠、蟬和樟樹','這片樹林裡住著 8 隻松鼠','動物園裡的一隻獅子','我家養的兩隻貓'],'群集裡要有不同種的生物。'],
+ ['甲湖和乙湖都有鯉魚，牠們是幾個族群？',['兩個','一個','沒有族群','要看魚的大小'],'住在不同的地方，要分開算。']]},
+{sc:'pnd',w:'h',t:'族群的大小會改變。有小魚出生，或是從別的地方搬進來，數量就會變多。',p:{s:3,n:12},d:2600},
+{w:'b',t:'可是有的魚死掉了，有的游走了，數量又會變少。',p:{s:4,n:4},d:2600},
+{w:'g',t:'你看，有大鳥飛來過冬了！搬進來的叫遷入，離開的叫遷出。',p:{s:0,nw:1},d:900,fx:'pop'},
+{w:'h',t:'池塘的食物和空間有限，所以族群也不會一直變大。'},
+{sc:'sys',w:'h',t:'環境會影響生物能不能活下去，生物也會改變環境。像蚯蚓鑽土，土就變鬆了。',p:{cu:1}},
+{q:[['池塘原本有 30 隻蝌蚪，後來出生 10 隻、死掉 15 隻，沒有搬進搬出。現在有幾隻？',['25 隻','55 隻','35 隻','5 隻'],'30 加 10，再減 15。'],
+ ['秋天時一大群燕子飛離小鎮，對小鎮的燕子族群來說，這叫做什麼？',['遷出','遷入','出生','分解'],'離開原來的地方，就是遷出。'],
+ ['大樹長高以後，樹下變得陰涼，這是什麼影響了什麼？',['生物影響了環境','環境影響了石頭','天氣影響了月亮','土壤影響了太陽'],'樹是生物，它讓地面的光和溫度改變了。']]},
+{sc:'grd',w:'b',m:'think',t:'這片草地有好多花，一朵一朵數，要數到什麼時候？'},
+{w:'h',t:'可以用樣區調查！先把草地畫成一樣大的方格。',p:{gl:1,s:1},d:1200,fx:'pop'},
+{w:'g',t:'隨機選幾格來數就好。這 4 格一共有 12 棵，平均一格 3 棵。',p:{},d:0,seq:[[300,{o:1},0,null,null,'pop'],[1100,{o:2},0,null,null,'pop'],[1900,{o:3},0,null,null,'pop'],[2700,{o:4,s:2},0,null,null,'pop']]},
+{w:'h',t:'草地一共有 40 格，3 乘以 40，大約就是 120 棵。',p:{s:3},d:300,fx:'ding'},
+{w:'h',t:'選的格子愈多、愈分散，推算出來就愈準。看完石頭下的小動物，記得把石頭放回去。'},
+{q:[['操場的草皮分成 50 格，數了幾格，平均一格有 4 棵酢漿草。整片大約有幾棵？',['200 棵','54 棵','50 棵','4 棵'],'4 乘以 50。'],
+ ['調查樣區時，只挑花最多的那幾格來數，會怎樣？',['推算的結果會太多','推算的結果會太少','推算會剛剛好','花會變得更多'],'要隨機選，才能代表整片草地。'],
+ ['調查完一片草地，下面哪一件事應該做？',['把翻開的石頭放回原位','把花全部摘回家','把昆蟲帶回教室養','把樣區的草拔光'],'不要破壞牠們的家。']]},
+GLBZ('族群、群集都懂了！下次走過草地，也停下來看看誰住在那裡。')
+];
+SCRIPTS.nlife2=[
+GLB0('我身上的生物，每天都在互相影響。有的互相幫忙，有的搶來搶去！'),
+{sc:'rel',w:'h',t:'一種生物抓另一種生物來吃，叫做掠食，像獅子和斑馬。',p:{k:1},d:600,fx:'pop'},
+{w:'b',t:'兩隻公鹿在打架！牠們搶食物、空間或配偶，這叫競爭。',p:{k:2},d:600,fx:'pop'},
+{w:'g',t:'同一種生物會競爭，不同種的生物也會競爭喔。'},
+{w:'h',t:'兩種生物住在一起，雙方都有好處，是互利共生，像小丑魚和海葵。',p:{k:3},d:600,fx:'pop'},
+{w:'h',t:'鮣魚吸在鯊魚身上，撿食物碎屑，鯊魚沒有影響，這是片利共生。',p:{k:4},d:600,fx:'pop'},
+{w:'b',t:'壁蝨吸狗的血，狗受到傷害，這是寄生。被住的狗，就叫做寄主。',p:{k:5},d:600,fx:'pop'},
+{q:[['貓頭鷹晚上抓田鼠來吃，這是哪一種關係？',['掠食','互利共生','片利共生','寄生'],'貓頭鷹把田鼠當作食物。'],
+ ['榕果小蜂幫榕樹授粉，榕樹讓牠在果子裡長大。這是什麼關係？',['互利共生','寄生','競爭','掠食'],'兩邊都得到好處。'],
+ ['判斷兩種生物的關係時，最先要想什麼？',['誰得到好處、誰受到傷害','誰的身體比較大','誰的顏色比較漂亮','誰跑得比較快'],'看好處和壞處，就能分出來。']]},
+{sc:'enr',w:'h',t:'生物還有吃和被吃的關係。會行光合作用、自己製造養分的，是生產者。',p:{k:1},d:600,fx:'pop'},
+{w:'h',t:'吃植物的稻蝗是一級消費者，吃稻蝗的青蛙是二級，再來的蛇就是三級。',p:{},d:0,seq:[[300,{k:2},500,null,null,'pop'],[2700,{k:3},500,null,null,'pop'],[4600,{k:4},500,null,null,'pop']]},
+{w:'g',t:'用箭頭連起來，就是食物鏈。真菌和細菌會分解遺體，是分解者。',p:{s:1},d:600,fx:'pop'},
+{w:'h',t:'能量也會跟著傳下去。可是每傳一級，大約只剩下十分之一。',p:{s:2},d:0,seq:[[300,{e:1},0,null,null,'pop'],[1300,{e:2},0,null,null,'pop'],[2300,{e:3},0,null,null,'pop'],[3300,{e:4},0,null,null,'pop']]},
+{w:'b',m:'ex',t:'難怪愈上面的動物，數量愈少！'},
+{q:[['浮游植物被小蝦吃，小蝦被小魚吃。小魚是什麼？',['二級消費者','生產者','一級消費者','分解者'],'小蝦是一級，吃小蝦的小魚是二級。'],
+ ['水草得到的能量是 5000，吃水草的蝸牛大約得到多少？',['500','5000','2500','50000'],'大約是十分之一。'],
+ ['地上的落葉不見了，養分回到土裡。這是誰的功勞？',['細菌和真菌','老鷹','蛇','太陽'],'它們是分解者。']]},
+{sc:'web',w:'h',t:'很多食物鏈連在一起，關係就更複雜。少了一種，大家都會受到影響。',p:{s:0}},
+{w:'b',m:'think',t:'如果老鷹不見了，會怎麼樣？',p:{hw:0},d:1500},
+{w:'h',m:'slow',t:'松鼠沒有天敵，愈來愈多，把植物都吃光，最後松鼠自己也沒有食物了。',p:{sq:6},d:1800,seq:[[2200,{tr:1},2200]]},
+{q:[['池塘的大魚全部被釣走，牠們吃的小蝦最可能怎麼樣？',['先變多','馬上全部死掉','變成大魚','數量都不變'],'少了吃牠的大魚，小蝦會先變多。'],
+ ['人們把蛇抓光，下面哪一種動物會先變多？',['被蛇吃的田鼠','吃蛇的大冠鷲','土裡的石頭','天上的雲'],'田鼠少了天敵。'],
+ ['為什麼草原上的獅子比斑馬少很多？',['能量傳到獅子時剩下很少','獅子不喜歡草原','獅子每天只睡覺','斑馬會吃獅子'],'愈上面得到的能量愈少，養不起那麼多隻。']]},
+GLBZ('每一種生物都連在一起。照顧好一種，也是照顧大家！')
+];
+SCRIPTS.nlife3=[
+GLB0('我是地球寶寶，今天帶你環遊世界，看看我身上不同的生態系！'),
+{w:'h',t:'我的表面大約七成是水、三成是陸地。',p:{hx:640,pi:1,lt:0},d:900,fx:'pop'},
+{sc:'sph',w:'h',t:'生物住在哪裡呢？有海洋、河流和冰的地方，是水圈。',p:{k:1},d:600,fx:'pop'},
+{w:'g',t:'地球外面硬硬的岩石和土壤，是岩石圈。',p:{k:2},d:600,fx:'pop'},
+{w:'h',t:'包圍地球的空氣，是大氣圈，愈往高處愈稀薄。',p:{k:3},d:600,fx:'pop'},
+...E1.slice(2,6),
+{q:[['下面哪一個可以算是一個生態系？',['池塘裡的生物和它的環境','一隻魚','一顆石頭','一杯開水'],'要有生物，也要有牠們生存的環境。'],
+ ['颱風來時，強風是哪一個圈在流動？',['大氣圈','水圈','岩石圈','都不是'],'風就是流動的空氣。'],
+ ['蚯蚓和樹根都住在哪一個圈的土壤裡？',['岩石圈','大氣圈','水圈','月球'],'土壤屬於岩石圈。']]},
+...E1.slice(7,9),
+{w:'h',t:'陽光只能照到水面下大約 200 公尺，所以再往下就愈來愈暗，生物也比較少。'},
+...E1.slice(9,25),E1[25],
+GLBZ('環遊世界結束！每個地方的生物，都有自己適應環境的好方法。')
+];
+SCRIPTS.nearth1=[
+GLB0('今天要來看看我身上一座很特別的小島，臺灣！'),
+...E1.slice(31,35),
+{q:[['下面哪一個原因，讓臺灣住著這麼多種生物？',['從海邊到高山，環境變化很大','全島都是沙漠','每一天都下雪','島上只有一種樹'],'環境多樣，不同的生物都找得到家。'],
+ ['紅樹林長在臺灣的什麼地方？',['西部河口的泥灘地','玉山的山頂','沙漠的中央','大海的最深處'],'河口有泥灘，水又鹹又淡。'],
+ ['高山上的植物為什麼大多矮矮的？',['山上風大又冷','山上沒有陽光','山上的土是藍色的','山上的水是甜的'],'長得矮，比較不怕強風。']]},
+{sc:'spc',w:'h',t:'只分布在某個區域的生物，叫做特有種。',p:{k:1},d:300},
+{w:'h',t:'數量稀少或有危險的，會列為保育類，用法律來保護。',p:{k:2},d:300},
+{w:'g',t:'臺灣獼猴是特有種，但是數量穩定，已經不是保育類了。',p:{k:3},d:600,fx:'pop'},
+{w:'b',t:'帝雉和臺灣藍鵲，兩種都是！',p:{},d:0,seq:[[200,{k:4},450,null,null,'pop'],[1500,{k:5},450,null,null,'pop']]},
+{sc:'cat',w:'h',t:'石虎住在淺山。人們開了新的路，就把牠的家切成好幾塊。',p:{s:1}},
+{w:'b',m:'slow',t:'晚上牠出來找食物，要穿過馬路，好危險！動物這樣被車撞到，叫做路殺。',p:{s:2,z:1,x:610,cz:1},d:2600,seq:[[2600,{z:0},0,null,null,'bad']]},
+{w:'g',t:'所以要提醒大家減速，再蓋動物通道，讓牠從下面走過去。',p:{x:180,cz:.6,sl:1,tn:1,s:3},d:0,seq:[[900,{z:1,x:1420},3800],[4800,{z:0},0,null,null,'ding']]},
+{q:[['山路旁立了「小心動物，請慢行」的牌子，主要想減少什麼？',['路殺','地震','下雨','廢水'],'車子慢一點，才來得及停下來。'],
+ ['有一種蝴蝶只在臺灣才找得到，牠一定是什麼？',['特有種','外來種','保育類','分解者'],'只在一個地方才有，就是特有種。'],
+ ['樹林被切成很多小塊，對石虎有什麼影響？',['找食物、找同伴都更困難','每天都能吃得更飽','身體會變成綠色','不用再怕車子'],'牠要冒險穿過馬路。']]},
+...E2.slice(7,15),
+{q:[['阿樂家的巴西龜長太大了，養不下，他應該怎麼做？',['幫牠找願意飼養的人','丟進學校水池','放到大排水溝','偷偷放在公園'],'放到野外，可能會傷害本地的生物。'],
+ ['「外來入侵種」和「一般外來種」最大的差別是什麼？',['會不會危害本地的生物和環境','會不會開花','住在哪一個城市','身體大不大'],'兩種都是人引進的，差別在有沒有造成危害。'],
+ ['小花蔓澤蘭爬滿了樹頂，樹會怎麼樣？',['照不到陽光，慢慢枯死','長得更快更高','開出更多的花','變成小花蔓澤蘭'],'它把陽光都擋住了。']]},
+GLBZ('謝謝你認識我的小島！開車慢一點、不放生，牠們就能平安長大。')
+];
+SCRIPTS.nearth2=[
+{sc:'glb',w:'h',t:'哈啾！我最近不太舒服，發燒又咳嗽。你可以幫我找出原因嗎？',p:{lt:1,gm:'q',bm:'q'},fx:'pop'},
+{sc:'hum',w:'h',t:'車子和工廠排出廢氣，會汙染空氣。廢水沒有處理就排進河裡，魚蝦會死掉。',p:{},d:0,seq:[[600,{k:1},500,null,null,'pop'],[3600,{k:2},500,null,null,'pop']]},
+{w:'h',t:'抓太多魚，海洋的生物會變少；把樹砍光，動物就沒有家了。',p:{},d:0,seq:[[200,{k:3},500,null,null,'pop'],[2800,{k:4},500,null,null,'pop']]},
+{w:'b',m:'think',t:'山上沒有樹根抓住泥土，一下大雨，就容易發生土石流！'},
+{q:[['工廠想把廢水排進河裡，之前要先做什麼？',['處理乾淨','加上顏色','加熱到很燙','等到晚上'],'先處理，河裡的生物才不會受害。'],
+ ['兩座山都下大雨，甲山長滿大樹，乙山的樹都砍光了。哪一座容易發生土石流？',['乙山','甲山','兩座都一樣','兩座都不會'],'樹根可以抓住泥土。'],
+ ['馬路上的車子排出很多廢氣，走在路邊的人可能會怎樣？',['咳嗽、不舒服','跑得更快','長得更高','聽得更清楚'],'髒空氣會傷害身體。']]},
+...E2.slice(20,26),E2[26],
+...E2.slice(27,33),
+{w:'h',m:'slow',t:'海水太熱，珊瑚身體裡的共生藻會離開，珊瑚就會變白，這叫珊瑚白化。'},
+E2[33],
+GLBZ('原來原因是溫室氣體太多了！少用一點電、少開一點車，我就會慢慢退燒。')
+];
+SCRIPTS.nearth3=[
+GLB0('想讓我健康，要從每天用的電、水，還有買的東西開始！'),
+...E3.slice(1,6),
+{q:[['下面哪一種發電，會因為「今天沒有風」而受影響？',['風車發電','燒煤發電','燒天然氣發電','核能發電'],'再生能源的缺點，就是要看天氣。'],
+ ['小島上陽光很強，又不想要有廢氣，最適合裝什麼？',['太陽能板','燃油發電機','燃煤電廠','加油站'],'陽光可以一直利用，也沒有廢氣。'],
+ ['「非再生能源」是什麼意思？',['用完了，短時間不會再有','可以一直循環利用','只能在晚上使用','不能用來發電'],'像煤、石油和天然氣，愈用愈少。']]},
+...E3.slice(10,17),
+{w:'h',t:'買東西時，看看產品上的碳標籤，選排放比較少的商品。',p:{}},
+{sc:'wat',w:'h',t:'水足跡，是生產或消費一樣東西，需要用掉的淡水，還有稀釋汙染的水。',p:{w:1},d:2600},
+{w:'g',t:'用了土壤裡的雨水是綠色，用了河水、水庫的水是藍色，稀釋髒水是灰色。'},
+E3[20],
+{sc:'buy',w:'b',t:'買東西也可以愛地球！先想想需不需要，一開始就少用，這是減量。',p:{k:1},d:600,fx:'pop'},
+{w:'g',t:'自己帶水壺和環保杯，用過還能再用，這是重複使用。',p:{k:2},d:600,fx:'pop'},
+{w:'h',t:'把瓶子做成新的東西，是回收再生。買有環保標章的，是環保購物。',p:{},d:0,seq:[[200,{k:3},600,null,null,'pop'],[2900,{k:4},600,null,null,'pop']]},
+...E3.slice(24,27),
+{w:'g',t:'森林、海洋和土壤都能把碳存起來，叫做碳匯。'},
+{q:[['小鎮每年排放 80 噸，樹林可以吸收 30 噸。要做到淨零，還要減少多少排放？',['50 噸','30 噸','80 噸','110 噸'],'80 減 30，剩下 50 噸要想辦法減少。'],
+ ['小岑把舊牛仔褲改成提袋，一用就是三年。這是哪一種做法？',['重複使用','回收再生','掩埋','丟棄'],'沒有做成新的材料，直接再利用。'],
+ ['買文具時想做到「減量」，下面哪一種做法最好？',['先看看家裡還有沒有可以用的','每種顏色都買一枝','買包裝最漂亮的','買最新款，舊的丟掉'],'不需要的就不買，是最好的減量。']]},
+GLBZ('從隨手關燈、自己帶水壺開始，你就是地球的好朋友！')
+];
+
+const S=SCRIPTS['nlife1'];
+/* ================= 配音：自動挑最好的國語（台灣）聲音，三個角色用不同音高和語速 ================= */
+const say=t=>{let s=String(t).replace(/<[^>]+>/g,'').replace(/[『』「」]/g,'').replace(/÷/g,'除以').replace(/×/g,'乘以').replace(/＝/g,'等於').replace(/＞/g,'大於').replace(/＜/g,'小於').replace(/[＋+]/g,'加').replace(/dB/g,'分貝').replace(/(\d)～(\d)/g,'$1到$2').replace(/……/g,'，').replace(/～/g,'！').replace(/→/g,'，');try{s=s.replace(/\p{Extended_Pictographic}|\uFE0F/gu,'')}catch(e){}return s};
+let voOn=true;try{voOn=localStorage.getItem('mvn-vo')!=='0'}catch(e){}
+let VV=null;function voice(){if(VV)return VV;let vs=[];try{vs=speechSynthesis.getVoices()||[]}catch(e){}let b=null,bs=-1;vs.forEach(v=>{const l=(v.lang||'').replace('_','-').toLowerCase(),n=v.name||'';if(!/^(zh|cmn)/.test(l))return;if(/hk|yue/.test(l)||/粵|廣東|Cantonese|Hong ?Kong/i.test(n))return;
+ let s=(/tw|hant/.test(l)||/臺灣|台灣|Taiwan|Meijia|美佳|HsiaoChen|HsiaoYu|Yating|Hanhan|Zhiwei/i.test(n))?100:20;if(/Premium|Enhanced|增強|優化|高音質|Natural|Neural|Online/i.test(n))s+=30;if(/Google/i.test(n))s+=10;
+ if(/Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley|Bahh|Bells|Boing|Bubbles|Cellos|Wobble|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Zarvox|Albert|Fred|Junior|Ralph|Kathy/i.test(n))s-=80;if(s>bs){b=v;bs=s}});VV=b;return b}
+try{speechSynthesis.addEventListener('voiceschanged',()=>{VV=null})}catch(e){}
+const VOX={h:{p:1.3,r:1.02},g:{p:1.12,r:1},b:{p:.88,r:1.04}},MOOD={ex:{p:.1,r:.08},slow:{p:0,r:-.13},q:{p:.08,r:0},think:{p:-.05,r:-.1}};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function talking(w,on){TALK=on?w:'';$('#cap').classList.toggle('talking',on)}
+let spTok=0;
+function speak(t,cb,w,m){const tok=++spTok;const fin=()=>{if(tok===spTok){talking(w,false);if(cb)cb()}};const txt=say(t);try{speechSynthesis.cancel()}catch(e){}
+ if(!voOn||!('speechSynthesis' in window)){talking(w,true);setTimeout(fin,Math.max(2200,txt.length*210));return}
+ const parts=(txt.match(/[^。！？!?]+[。！？!?]*/g)||[txt]).map(s=>s.trim()).filter(Boolean);const b=VOX[w]||VOX.h,md=MOOD[m]||{p:0,r:0},pit=clamp(b.p+md.p,.5,1.6),rat=clamp(b.r+md.r,.7,1.3);let k=0;
+ const one=()=>{if(tok!==spTok)return;if(k>=parts.length){setTimeout(fin,300);return}const u=new SpeechSynthesisUtterance(parts[k++]);u.lang='zh-TW';const v=voice();if(v){u.voice=v;u.lang=v.lang}u.rate=rat;u.pitch=pit;
+  let ended=false;const go=()=>{if(ended)return;ended=true;if(tok===spTok)setTimeout(one,140)};u.onstart=()=>{if(tok===spTok)talking(w,true)};u.onend=go;u.onerror=go;try{speechSynthesis.speak(u)}catch(e){go()}setTimeout(go,Math.max(2600,u.text.length*330/rat))};
+ talking(w,true);one()}
+const speakP=(t,w,m)=>new Promise(r=>speak(t,r,w,m));
+function cap(w,t){$('#who').innerHTML=FACE(w);const n=$('#nm');n.textContent=CAST[w]||'';n.className='nm '+w;const x=$('#tx');x.className=String(t||'').length>35?'lg':'';x.innerHTML=t||''}
+/* ================= 播放流程 ================= */
+let i=0,runTok=0,lineDone=false,total=0,correct=0,nAns=0,fast=0,busy=false,auto=true,paused=false,away=0,awaySec=0,awT=0,rew=0,miss=0;const done=new Set();
+function goTo(k){spTok++;runTok++;try{speechSynthesis.cancel()}catch(e){}cancelAll();i=k;restore(k);play()}
+function play(){const st=S[i];$('#pr').style.width=(i/(S.length-1)*100)+'%';
+ if(st.q){if(!done.has(i)){quiz(st);return}lineDone=true;next();return}
+ lineDone=false;const tok=++runTok;cap(st.w,st.t);
+ Promise.all([runStep(st,tok),speakP(st.t,st.w,st.m)]).then(()=>{if(tok!==runTok)return;lineDone=true;if(auto&&!busy&&!paused&&!document.querySelector('.fstar'))setTimer(next,350)});
+ if(i%6===4&&!done.has('f'+i))fstar()}
+function next(){if(busy)return;if(i<S.length-1){const was=lineDone;spTok++;runTok++;cancelAll();i++;if(!was)restore(i);play()}else finish()}
+function fstar(){const k=i;done.add('f'+k);const b=document.createElement('button');b.type='button';b.className='fstar';b.textContent='⭐ 點我！';b.style.left=(10+Math.random()*70)+'%';b.style.top=(12+Math.random()*40)+'%';ST.appendChild(b);
+ const t=setTimeout(()=>{if(!b.isConnected)return;b.remove();if(paused)return;miss++;let j=Math.max(0,i-1);while(j>0&&S[j].q)j--;const m=document.createElement('div');m.className='awm';m.innerHTML='😴 星星沒被點到，倒退一句再聽一次！';ST.appendChild(m);spTok++;runTok++;try{speechSynthesis.cancel()}catch(e){}cancelAll();setTimeout(()=>{m.remove();if(!busy)goTo(j)},1800)},8000);
+ b.onclick=e=>{e.stopPropagation();clearTimeout(t);b.remove();tone(990,.15,'sine',.08);if(lineDone&&!busy&&!paused&&auto)setTimeout(next,400)}}
+function quiz(st){busy=true;lineDone=false;const qs=st.q;let k=0,t0=Date.now(),first=true;const cp=document.createElement('div');cp.className='cp';W.appendChild(cp);cap('h','🤔 換你想一想！');
+ const draw=()=>{const Q=qs[k%qs.length];const ord=Q[1].map((o,j)=>[o,j]).sort(()=>Math.random()-.5);cp.innerHTML='<div class="box pop"><h3>🤔 想一想</h3><p>'+Q[0]+'</p><div class="os">'+ord.map(([o,j])=>'<button type="button" data-j="'+j+'">'+o+'</button>').join('')+'</div><div class="fb"></div></div>';speak(Q[0],null,'h','q');t0=Date.now();
+  cp.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();if(cp.dataset.lock)return;const ok=+b.dataset.j===0;nAns++;if(Date.now()-t0<2000)fast++;if(first){total++;if(ok)correct++}const fb=cp.querySelector('.fb');cp.dataset.lock='1';
+   if(ok){b.classList.add('good');SFX.ding();fb.innerHTML='✅ 答對了！'+(Q[2]||'');fb.style.color='#2f9a5d';let gone=false;
+    const go=()=>{if(gone)return;gone=true;cp.remove();busy=false;done.add(i);lineDone=true;if(!paused)next();else if(i<S.length-1)i++};speak('答對了！'+(Q[2]||''),()=>setTimeout(go,300),'h','ex');setTimeout(go,Math.max(3500,say(Q[2]||'').length*330))}
+   else{b.classList.add('bad');SFX.bad();first=false;fb.innerHTML='❌ 再想想！換一題類似的…';fb.style.color='#c0392b';setTimeout(()=>{delete cp.dataset.lock;k++;draw()},1300)}})};draw()}
+function finish(){busy=true;spTok++;try{speechSynthesis.cancel()}catch(e){}const e=document.createElement('div');e.className='end';e.innerHTML='<b>🎉 看完了！</b><div style="font-size:20px;font-weight:700">想一想答對 '+correct+' / '+total+' 題</div><div style="color:#7a5a30">關掉動畫，就可以去讀課本重點囉！</div>';ST.appendChild(e);tone(660,.2);setTimeout(()=>tone(990,.3),220);
+ try{parent.postMessage({type:'vn-done',key:VN_KEY,sec:VN_SEC,total,correct,n:nAns,fast,away,awaySec,miss,chk:total,play:1},'*')}catch(x){}}
+ST.onclick=()=>{if(paused){setP(false);return}if(busy)return;spTok++;runTok++;next()};
+$('#nx').onclick=e=>{e.stopPropagation();if(busy)return;spTok++;runTok++;next()};
+$('#back').onclick=e=>{e.stopPropagation();if(busy)return;let k=i-1;while(k>0&&S[k].q)k--;if(k>=0)goTo(k)};
+$('#vo').onclick=e=>{e.stopPropagation();voOn=!voOn;try{localStorage.setItem('mvn-vo',voOn?'1':'0')}catch(x){}$('#vo').textContent='🔊 配音：'+(voOn?'開':'關');if(!voOn)try{speechSynthesis.cancel()}catch(x){}};$('#vo').textContent='🔊 配音：'+(voOn?'開':'關');
+document.addEventListener('keydown',e=>{if(e.key===' '||e.key==='ArrowRight'){e.preventDefault();if(!busy){spTok++;runTok++;next()}}});
+const setP=v=>{paused=v;$('#ap').textContent=v?'▶ 繼續播放':'⏸ 暫停';if(v){spTok++;runTok++;try{speechSynthesis.cancel()}catch(e){}cancelAll()}else if(!busy)goTo(i)};
+$('#ap').onclick=e=>{e.stopPropagation();setP(!paused)};
+/* 🕵️ 不專心偵測：切到別的分頁、別的視窗就暫停，回來時倒退兩句重看 */
+const leave=()=>{if(awT||document.querySelector('.end')||document.querySelector('.awm.gate'))return;awT=Date.now();away++;setP(true)};
+const back2=()=>{if(!awT)return;const sec=Math.round((Date.now()-awT)/1000);awT=0;awaySec+=sec;if(sec<2||busy){setP(false);return}rew++;i=Math.max(0,i-2);while(i>0&&S[i].q)i--;const m=document.createElement('div');m.className='awm';m.innerHTML='👀 剛剛離開了 '+sec+' 秒，影片倒退兩句，再看一次喔！<br><small>看動畫時不要切換分頁或開別的視窗</small>';ST.appendChild(m);setTimeout(()=>{m.remove();setP(false)},2600)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)leave();else back2()});window.addEventListener('blur',leave);window.addEventListener('focus',back2);
+addEventListener('pagehide',()=>{try{speechSynthesis.cancel()}catch(e){}});
+window.addEventListener('message',ev=>{const d=ev.data||{};if(d.type!=='vn-again')return;const e=document.querySelector('.end');if(!e)return;const r=document.createElement('div');r.style.cssText='font-size:16px;font-weight:700;color:#5a3a10;background:#fff6dc;border-radius:12px;padding:8px 14px;max-width:560px';r.innerHTML=(d.reward||'')+(d.why?'<br>'+d.why:'')+(d.ok?'<br>💡 想刷更好的裝備？再專心看一次、答對更多題就有機會！':'');e.appendChild(r);
+ if(d.ok){const b=document.createElement('button');b.type='button';b.textContent=d.lab||'🔁 再看一次';b.style.cssText='font:inherit;font-size:18px;font-weight:900;padding:8px 22px;border-radius:14px;border:0;background:#ffb84a;color:#4a2a00;cursor:pointer;min-height:44px';b.onclick=x=>{x.stopPropagation();e.remove();done.clear();total=correct=nAns=fast=away=awaySec=rew=miss=0;busy=false;goTo(0)};e.appendChild(b)}});
+/* 等比例縮放 */
+function fit(){const k=ST.clientWidth/1600;if(k>0)W.style.transform='scale('+k+')'}fit();addEventListener('resize',fit);try{new ResizeObserver(fit).observe(ST)}catch(e){}
+restore(0);loop();
+(function(){const g=document.createElement('div');g.className='awm gate';g.innerHTML='<div style="font-size:54px">▶</div>點一下開始播放<br><small>動畫會自動播放、邊播邊抽問；中途切換分頁或視窗會暫停並倒退喔！</small>';ST.appendChild(g);g.onclick=e=>{e.stopPropagation();g.remove();ac();try{speechSynthesis.getVoices();window.focus()}catch(_){}goTo(0)}})();
+
+</script></body></html>
